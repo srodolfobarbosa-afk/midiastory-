@@ -516,3 +516,10 @@ Read docs/OBJETIVO_ESTRATEGICO_E_MEMORIA.md first for the current business north
 - Adicionado docs/google0d5d816cac7fbaaa.html com o token exato; os 28 ImageObjects nas 14 paginas incluem license e acquireLicensePage.
 - Deploy via firebase.cmd no projeto midiastory-df6a0 concluido; Home e verificacao HTTP 200. SHA-256 de google7f3bae0a2f8f091c.html, image-sitemap.xml e go/play/index.html permaneceu inalterado.
 - Sem alteracoes em app/ e sem Gradle. Commit e push desta tarefa para feat/v2.9.0-motor-app.
+
+## Publicacao llms.txt - 2026-11-29
+
+- Adicionado `docs/llms.txt` no formato Markdown llms.txt, com 14 URLs do site, Play Store, politicas de privacidade e contato.
+- Registrados fatos de tamanho do AAB, processamento local de midia e confirmacao de exclusao. O H.265/HEVC Pro consta como implementado, com validacao ponta a ponta pendente e suporte dependente do dispositivo.
+- Deploy via `firebase.cmd` em `midiastory-df6a0`; `/llms.txt` e os quatro recursos protegidos responderam HTTP 200 e mantiveram hashes locais/remotos iguais.
+- `app/` intacta; Gradle nao executado.

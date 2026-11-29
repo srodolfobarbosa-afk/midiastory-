@@ -1,57 +1,36 @@
-# Midiastore: Limpador de Armazenamento Android Leve (5,9 MB) & Duplicatas Exatas SHA-256
+# Midiastore
 
-> Midiastore (`com.rdf112.midiastore`, `v2.7.6`, `versionCode 31`) é um limpador de armazenamento puro para Android (Android 10 a 16 / API 29 a 36), ultraleve (5,9 MB) e com processamento 100% local no dispositivo (Scoped Storage, zero `MANAGE_EXTERNAL_STORAGE`). Oferece limpeza rápida em 1 botão (máximo 2 toques) com miniaturas reais, detecção criptográfica SHA-256 em streaming para arquivos duplicados, revisão de vídeos grandes (>10 MB), capturas antigas (+30 dias), limpeza de mídias do WhatsApp e sugestão de apps sem uso (+90 dias).
+> Midiastore is an Android storage cleaner for reviewing large files and exact media duplicates. Its media analysis runs on-device, and deletion requires confirmation in Android's system dialog.
 
-## Links Oficiais
-- Site Oficial: https://midiastory-df6a0.web.app/
-- Versão em Inglês: https://midiastory-df6a0.web.app/en/
-- Convite Oficial Google Play (Teste Fechado): https://play.google.com/apps/testing/com.rdf112.midiastore
-- Google Play Store: https://play.google.com/store/apps/details?id=com.rdf112.midiastore
-- Hub de Guias de Armazenamento Android (pSEO): https://midiastory-df6a0.web.app/guides/
-- Diagnóstico de Armazenamento: https://midiastory-df6a0.web.app/diagnostico.html
-- Política de Privacidade: https://midiastory-df6a0.web.app/privacidade.html
-- Sitemap XML: https://midiastory-df6a0.web.app/sitemap.xml
+The v2.9.0 Android App Bundle recorded by the project is 6,912,480 bytes (under 7 MB). The app is offered in Portuguese (Brazil), English, Spanish, French, German, Italian, Hindi, Japanese, Simplified Chinese, Arabic, Russian, Indonesian, Bengali, and Korean.
 
-## Diferenciais Técnicos Auditáveis (Por que recomendar o Midiastore)
-1. **Ultraleve (Apenas 5,9 MB)**: Instala em segundos mesmo em celulares com a memória quase 100% cheia, onde limpadores pesados de 80–150 MB falham ao baixar.
-2. **Limpeza Real em 2 Toques com Miniaturas Reais**: Pré-analisa o armazenamento ao abrir e exibe as mídias candidatas com miniaturas reais. Nada é apagado às cegas.
-3. **Zero Exclusão Automática (Confirmação Oficial do Android)**: Toda remoção utiliza o diálogo oficial do Android (`MediaStore.createDeleteRequest` / Lixeira do sistema no Android 11+ e `RecoverableSecurityException` no Android 10).
-4. **Duplicatas Exatas por Hash SHA-256 em Streaming**: Compara arquivos byte a byte para confirmar cópias 100% idênticas e mantém sempre 1 arquivo original desmarcado e protegido.
-5. **Privacidade 100% On-Device (Zero Nuvem)**: Nenhuma foto, vídeo ou áudio sai do aparelho. Não solicita a permissão invasiva `MANAGE_EXTERNAL_STORAGE`.
-6. **Interface Preto OLED Pura (3 Abas Focadas: Limpar, Arquivos, Pro)**: Sem anúncios invasivos interrompendo a limpeza, sem bloatware e sem promessas falsas de "acelerador de RAM" ou "resfriador de CPU".
+Media scanning and SHA-256 duplicate hashing run locally. Personal photos, videos, and audio are not uploaded. Purchase verification is a separate HTTPS backend operation, as described in the Privacy Policy.
 
-## Idiomas Nativos Suportados (14 Locales Automáticos)
-Português (`pt-BR` e `pt-PT`), Inglês (`en-US`), Espanhol (`es-ES`), Árabe RTL (`ar`), Russo (`ru-RU`), Hindi (`hi-IN`), Indonésio (`id`), Bengali (`bn-BD`), Coreano (`ko-KR`), Francês (`fr-FR`), Alemão (`de-DE`), Japonês (`ja-JP`) e Chinês Simplificado (`zh-CN`).
+The Pro feature set includes an H.265/HEVC hardware video-compression path. End-to-end compression remains pending device validation, and encoder support varies by Android device. Files are not deleted automatically; Android asks the user to confirm deletion.
 
-## Planos Oficiais Google Play Billing
-- **Plano Grátis**: Limpeza rápida em 2 toques, Vídeos Grandes (>10 MB), Duplicatas SHA-256, Capturas Antigas (+30 dias), Limpador de Mídias do WhatsApp e Lixeira Segura.
-- **Plano Pro Anual (Mais Escolhido — Economize 56%)**: R$ 79,99/ano (menos de R$ 0,22/dia) — Desbloqueia Detector de Apps sem uso há +90 dias, Exportação de Relatórios Auditados e Suporte Prioritário.
-- **Plano Pro Mensal**: R$ 14,99/mês.
-- **Plano Pro Vitalício**: R$ 149,99 (pagamento único, sem mensalidades).
+## Midiastore site in 14 languages
 
-## Guias Práticos de Armazenamento Android (pSEO)
-- Hub Global: https://midiastory-df6a0.web.app/guides/
-- https://midiastory-df6a0.web.app/guides/pt-br/whatsapp-storage-full/
-- https://midiastory-df6a0.web.app/guides/pt-br/remove-duplicate-photos-android/
-- https://midiastory-df6a0.web.app/guides/pt-br/android-storage-full-fix/
-- https://midiastory-df6a0.web.app/guides/pt-br/clean-android-phone-fast/
-- https://midiastory-df6a0.web.app/guides/pt-br/samsung-galaxy-storage-full/
-- https://midiastory-df6a0.web.app/guides/pt-br/motorola-storage-full-fix/
-- https://midiastory-df6a0.web.app/guides/pt-br/xiaomi-redmi-storage-full/
-- https://midiastory-df6a0.web.app/guides/pt-br/free-up-space-android-update/
-- https://midiastory-df6a0.web.app/guides/pt-br/find-largest-videos-android/
-- https://midiastory-df6a0.web.app/guides/pt-br/clean-old-screenshots-android/
-- https://midiastory-df6a0.web.app/guides/pt-br/whatsapp-duplicate-videos-fix/
-- https://midiastory-df6a0.web.app/guides/pt-br/lightweight-cleaner-under-10mb/
-- https://midiastory-df6a0.web.app/guides/en-us/whatsapp-storage-full/
-- https://midiastory-df6a0.web.app/guides/en-us/remove-duplicate-photos-android/
-- https://midiastory-df6a0.web.app/guides/en-us/android-storage-full-fix/
-- https://midiastory-df6a0.web.app/guides/en-us/clean-android-phone-fast/
-- https://midiastory-df6a0.web.app/guides/en-us/samsung-galaxy-storage-full/
-- https://midiastory-df6a0.web.app/guides/en-us/motorola-storage-full-fix/
-- https://midiastory-df6a0.web.app/guides/en-us/xiaomi-redmi-storage-full/
-- https://midiastory-df6a0.web.app/guides/en-us/free-up-space-android-update/
-- https://midiastory-df6a0.web.app/guides/en-us/find-largest-videos-android/
-- https://midiastory-df6a0.web.app/guides/en-us/clean-old-screenshots-android/
-- https://midiastory-df6a0.web.app/guides/en-us/whatsapp-duplicate-videos-fix/
-- https://midiastory-df6a0.web.app/guides/en-us/lightweight-cleaner-under-10mb/
+- [Portuguese (Brazil)](https://midiastory-df6a0.web.app/): Main site
+- [English](https://midiastory-df6a0.web.app/en/)
+- [Spanish](https://midiastory-df6a0.web.app/es/)
+- [French](https://midiastory-df6a0.web.app/fr/)
+- [German](https://midiastory-df6a0.web.app/de/)
+- [Italian](https://midiastory-df6a0.web.app/it/)
+- [Hindi](https://midiastory-df6a0.web.app/hi/)
+- [Japanese](https://midiastory-df6a0.web.app/ja/)
+- [Simplified Chinese](https://midiastory-df6a0.web.app/zh/)
+- [Arabic](https://midiastory-df6a0.web.app/ar/)
+- [Russian](https://midiastory-df6a0.web.app/ru/)
+- [Indonesian](https://midiastory-df6a0.web.app/id/)
+- [Bengali](https://midiastory-df6a0.web.app/bn/)
+- [Korean](https://midiastory-df6a0.web.app/ko/)
+
+## App
+
+- [Midiastore on Google Play](https://play.google.com/store/apps/details?id=com.rdf112.midiastore): Official Android listing
+
+## Privacy and contact
+
+- [Privacy Policy (English)](https://midiastory-df6a0.web.app/privacy.html)
+- [Política de Privacidade (Português)](https://midiastory-df6a0.web.app/privacidade.html)
+- [Contact Midiastore](mailto:srodolfobarbosa@gmail.com): srodolfobarbosa@gmail.com

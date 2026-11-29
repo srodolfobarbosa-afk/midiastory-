@@ -3628,3 +3628,13 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #593
 
 ---
+
+### 📍 [29/11/2026, 08:41:18] Publicar llms.txt oficial do Midiastore
+- **📖 Estudou / Leu:** Formato oficial llms.txt, politicas de privacidade, QA v2.9.0 e handoff do site
+- **⚙️ Tentou / Executou:** Criar docs/llms.txt com 14 idiomas, Play, privacidade e contato; deploy Firebase; verificar HTTP 200 e hashes dos quatro arquivos protegidos
+- **⚠️ Erros Encontrados:** QA de compressao H.265 ponta a ponta ainda pendente
+- **🔧 Como Corrigiu:** Registrada a limitacao de compatibilidade/validacao; deploy concluiu apesar do aviso serviceusage
+- **🎯 Conclusão:** llms.txt publicado e validado; app intacto; Gradle nao executado
+- *Registro Supabase:* Memory #594
+
+---
