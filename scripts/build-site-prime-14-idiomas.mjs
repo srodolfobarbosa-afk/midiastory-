@@ -41,7 +41,7 @@ const html = (l) => {
     { '@type': 'WebSite', name: 'Midiastore', url, inLanguage: l.code },
     { '@type': 'Organization', name: 'Midiastore', url: origin, logo, sameAs: [play, 'https://github.com/srodolfobarbosa-afk/midiastory-', 'https://www.instagram.com/aconteceunobr/'] },
     { '@type': 'MobileApplication', name: 'Midiastore', operatingSystem: 'Android', applicationCategory: 'UtilitiesApplication', url, downloadUrl: play, inLanguage: l.code, description: l.lead, image: desktop, offers: { '@type': 'Offer', price: '0', priceCurrency: l.currency } },
-    ...[desktop, mobile].map((image) => ({ '@type': 'ImageObject', contentUrl: image, creator: { '@type': 'Organization', name: 'Midiastore' }, creditText: 'Midiastore', copyrightNotice: 'Midiastore' })),
+    ...[desktop, mobile].map((image) => ({ '@type': 'ImageObject', contentUrl: image, creator: { '@type': 'Organization', name: 'Midiastore' }, creditText: 'Midiastore', copyrightNotice: 'Midiastore', license: 'https://midiastory-df6a0.web.app/privacy.html', acquireLicensePage: 'https://midiastory-df6a0.web.app/' })),
   ] };
   return `<!doctype html>
 <html lang="${l.code}"${l.dir === 'rtl' ? ' dir="rtl"' : ''}>

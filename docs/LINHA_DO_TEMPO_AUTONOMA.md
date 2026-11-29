@@ -3618,3 +3618,13 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #592
 
 ---
+
+### 📍 [29/11/2026, 08:02:03] Publicar Google verification e licenca ImageObject em 14 idiomas
+- **📖 Estudou / Leu:** INDICE_MESTRE, CONTINUATION_HANDOFF, LINHA_DO_TEMPO, memoria Supabase e gerador Prime
+- **⚙️ Tentou / Executou:** Atualizar gerador e 14 paginas; deploy firebase.cmd; validar JSON-LD, HTTP 200 e hashes protegidos; preparar commit na feat/v2.9.0-motor-app
+- **⚠️ Erros Encontrados:** Nenhum bloqueio; aviso serviceusage sem permissao nao impediu o deploy
+- **🔧 Como Corrigiu:** Deploy concluiu; 28 ImageObjects validados; tres arquivos protegidos mantiveram SHA-256
+- **🎯 Conclusão:** Google verification e Home retornam HTTP 200; app intacta; Gradle nao executado
+- *Registro Supabase:* Memory #593
+
+---

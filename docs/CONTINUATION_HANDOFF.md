@@ -510,3 +510,9 @@ Read docs/OBJETIVO_ESTRATEGICO_E_MEMORIA.md first for the current business north
 - Deploy final pelo `firebase.cmd` no projeto `midiastory-df6a0`: 171 arquivos publicados. As 14 rotas, os dois PNGs, `image-sitemap.xml` e a verificação Google responderam HTTP 200. O aviso de permissão `serviceusage` não impediu a publicação.
 - SHA-256 de `docs/google7f3bae0a2f8f091c.html` e `docs/image-sitemap.xml` permaneceu inalterado. `app/` não foi tocada e Gradle não foi executado.
 - Commit `96bd449` enviado para `feat/v2.9.0-motor-app`; alteração preexistente em `docs/MOTOR_CRESCIMENTO_META.md` e cache `.firebase/` ficaram fora do commit.
+
+## Publicacao SEO Prime - 2026-11-29
+
+- Adicionado docs/google0d5d816cac7fbaaa.html com o token exato; os 28 ImageObjects nas 14 paginas incluem license e acquireLicensePage.
+- Deploy via firebase.cmd no projeto midiastory-df6a0 concluido; Home e verificacao HTTP 200. SHA-256 de google7f3bae0a2f8f091c.html, image-sitemap.xml e go/play/index.html permaneceu inalterado.
+- Sem alteracoes em app/ e sem Gradle. Commit e push desta tarefa para feat/v2.9.0-motor-app.
