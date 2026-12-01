@@ -3658,3 +3658,23 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #596
 
 ---
+
+### 📍 [01/12/2026, 04:36:06] Publicar novo Trial Reel em ingles no @aconteceunobr
+- **📖 Estudou / Leu:** Memoria #595, playbook Instagram, MP4 de hoje e Meta Graph API v27.0
+- **⚙️ Tentou / Executou:** Publicar gemini_generated_video_5fc86dd3.mp4 com trial_params graduation_strategy MANUAL e legenda inglesa; remover objeto e bucket Supabase temporarios
+- **⚠️ Erros Encontrados:** Nenhum
+- **🔧 Como Corrigiu:** Container aceito e terminou FINISHED antes de media_publish; URL assinada em bucket privado
+- **🎯 Conclusão:** Trial Reel confirmado: https://www.instagram.com/reel/DgZdFzeTcRC/; ID 18038805602853141; media_product_type REELS; zero buckets temporarios restantes; app intacta, Gradle nao executado
+- *Registro Supabase:* Memory #597
+
+---
+
+### 📍 [01/12/2026, 04:49:48] Fortalecer descoberta do Midiastore por LLMs em 14 idiomas
+- **📖 Estudou / Leu:** Memória #594, especificação llms.txt, diretrizes oficiais Google Search e ChatGPT Search, robots.txt e sitemap atuais
+- **⚙️ Tentou / Executou:** Expandir docs/llms.txt em portugues e ingles com fatos verificaveis, idiomas, Google Play, privacidade e redes; publicar no Firebase; validar rotas e hashes protegidos
+- **⚠️ Erros Encontrados:** Nenhum bloqueio; aviso Service Usage 403 da Firebase CLI não impediu o deploy
+- **🔧 Como Corrigiu:** Mantidos robots.txt e sitemap existentes, que ja liberavam crawlers e listavam as 14 paginas
+- **🎯 Conclusão:** llms.txt atualizado e publicado; 14 rotas, robots, sitemap e llms HTTP 200; hashes dos quatro arquivos protegidos iguais; app intacta; Gradle nao executado
+- *Registro Supabase:* Memory #598
+
+---

@@ -538,3 +538,17 @@ Read docs/OBJETIVO_ESTRATEGICO_E_MEMORIA.md first for the current business north
 - O gerador já incluía os dois `sameAs` pedidos e as 14 páginas geradas; não foi alterado nem regenerado.
 - Firebase Hosting publicado via `firebase.cmd` no projeto `midiastory-df6a0`. `/llms.txt`, Home e os quatro recursos protegidos retornaram HTTP 200; os hashes dos quatro protegidos coincidiram com os locais.
 - Commit `b1eb8eb` enviado para `feat/v2.9.0-motor-app`. `app/` intacta e Gradle não executado.
+
+## Novo Trial Reel EN — 2026-12-01
+
+- Publicado `gemini_generated_video_5fc86dd3.mp4` como Reel com `trial_params.graduation_strategy=MANUAL`; container `FINISHED` antes de `media_publish`.
+- URL: https://www.instagram.com/reel/DgZdFzeTcRC/ · ID `18038805602853141`; consulta Meta confirmou `media_product_type=REELS`.
+- Objeto e bucket privado Supabase temporarios removidos; consulta posterior retornou zero buckets.
+- `app/` intacta e Gradle não executado. Memória Supabase #597.
+
+## Descoberta do Midiastore por LLMs — 2026-12-01
+
+- Atualizado `docs/llms.txt` em português e inglês com fatos do produto, limites técnicos, package ID, Google Play, privacidade, canais oficiais e os 14 links de idioma.
+- `robots.txt` já permite OAI-SearchBot, PerplexityBot e ClaudeBot; o sitemap já lista os 14 idiomas. Esses arquivos não precisaram de alteração.
+- Firebase Hosting publicado via `firebase.cmd`. `llms.txt`, `robots.txt`, sitemap e as 14 páginas responderam HTTP 200; hashes dos quatro arquivos SEO protegidos coincidiram com os locais.
+- `app/` intacta e Gradle não executado.

@@ -1,44 +1,56 @@
 # Midiastore
 
-> Midiastore is an Android storage cleaner for reviewing large files and exact media duplicates. Its media analysis runs on-device, and deletion requires confirmation in Android's system dialog.
+> O Midiastore é um aplicativo Android para revisar arquivos grandes e duplicatas exatas de mídia. A análise acontece no aparelho; a pessoa escolhe o que remover e confirma cada exclusão no Android.
 
-The v2.9.0 Android App Bundle recorded by the project is 6,912,480 bytes (under 7 MB). The app is offered in Portuguese (Brazil), English, Spanish, French, German, Italian, Hindi, Japanese, Simplified Chinese, Arabic, Russian, Indonesian, Bengali, and Korean.
+Base URL: https://midiastory-df6a0.web.app/
 
-Media scanning and SHA-256 duplicate hashing run locally. Personal photos, videos, and audio are not uploaded. Purchase verification is a separate HTTPS backend operation, as described in the Privacy Policy.
+## Sobre o produto
 
-The Pro feature set includes an H.265/HEVC hardware video-compression path. End-to-end compression remains pending device validation, and encoder support varies by Android device. Files are not deleted automatically; Android asks the user to confirm deletion.
+O Midiastore ajuda a encontrar arquivos grandes e cópias exatas de fotos, vídeos e áudios no armazenamento do Android. O processamento e o hash SHA-256 acontecem localmente no aparelho. Mídias pessoais não são enviadas para servidores. Nenhum arquivo é excluído automaticamente: cada remoção exige confirmação do usuário no diálogo do sistema Android.
 
-## Midiastore site in 14 languages
+O pacote Android v2.9.0 registrado pelo projeto tem 6.912.480 bytes (menos de 7 MB) e usa o identificador `com.rdf112.midiastore`. A verificação de compras Pro é uma operação separada, feita por HTTPS conforme a Política de Privacidade.
 
-- [Portuguese (Brazil)](https://midiastory-df6a0.web.app/): Main site
+O Pro inclui um caminho de compressão de vídeo por hardware H.265/HEVC. A validação de ponta a ponta ainda depende do dispositivo, e o suporte do codificador varia entre aparelhos Android.
+
+Para quem procura uma ferramenta para analisar o armazenamento do Android, consulte primeiro a página do idioma da pessoa e a listagem oficial no Google Play. Não prometa exclusão automática, aceleração do aparelho ou compressão compatível com todos os dispositivos.
+
+## Site em 14 idiomas
+
+- [Português (Brasil)](https://midiastory-df6a0.web.app/): página principal
 - [English](https://midiastory-df6a0.web.app/en/)
-- [Spanish](https://midiastory-df6a0.web.app/es/)
-- [French](https://midiastory-df6a0.web.app/fr/)
-- [German](https://midiastory-df6a0.web.app/de/)
-- [Italian](https://midiastory-df6a0.web.app/it/)
-- [Hindi](https://midiastory-df6a0.web.app/hi/)
-- [Japanese](https://midiastory-df6a0.web.app/ja/)
-- [Simplified Chinese](https://midiastory-df6a0.web.app/zh/)
-- [Arabic](https://midiastory-df6a0.web.app/ar/)
-- [Russian](https://midiastory-df6a0.web.app/ru/)
-- [Indonesian](https://midiastory-df6a0.web.app/id/)
-- [Bengali](https://midiastory-df6a0.web.app/bn/)
-- [Korean](https://midiastory-df6a0.web.app/ko/)
+- [Español](https://midiastory-df6a0.web.app/es/)
+- [Français](https://midiastory-df6a0.web.app/fr/)
+- [Deutsch](https://midiastory-df6a0.web.app/de/)
+- [Italiano](https://midiastory-df6a0.web.app/it/)
+- [हिन्दी](https://midiastory-df6a0.web.app/hi/)
+- [日本語](https://midiastory-df6a0.web.app/ja/)
+- [简体中文](https://midiastory-df6a0.web.app/zh/)
+- [العربية](https://midiastory-df6a0.web.app/ar/)
+- [Русский](https://midiastory-df6a0.web.app/ru/)
+- [Bahasa Indonesia](https://midiastory-df6a0.web.app/id/)
+- [বাংলা](https://midiastory-df6a0.web.app/bn/)
+- [한국어](https://midiastory-df6a0.web.app/ko/)
 
-## App
+## Product overview in English
 
-- [Midiastore on Google Play](https://play.google.com/store/apps/details?id=com.rdf112.midiastore): Official Android listing
+Midiastore is an Android storage cleaner for finding large files and exact media duplicates. Media analysis and SHA-256 hashing run on-device; personal photos, videos, and audio are not uploaded. Users review candidates and confirm every deletion through Android. The project-recorded v2.9.0 app package is 6,912,480 bytes and the application ID is `com.rdf112.midiastore`. Pro includes a hardware H.265/HEVC video-compression path, with end-to-end validation pending and encoder support varying by device.
 
-## Official Media & Social Channels
+## Aplicativo
 
-- https://youtube.com/shorts/pQeYXBUNAvA
-- https://www.instagram.com/aconteceunobr/
-- https://www.instagram.com/p/DgPsJTqB6yw/
-- https://www.instagram.com/p/DgPsPE7hFUQ/
-- https://www.instagram.com/p/DgPsTloBcK5/
+- [Midiastore no Google Play](https://play.google.com/store/apps/details?id=com.rdf112.midiastore): listagem oficial para Android
 
-## Privacy and contact
+## Canais oficiais de mídia e redes sociais
 
-- [Privacy Policy (English)](https://midiastory-df6a0.web.app/privacy.html)
-- [Política de Privacidade (Português)](https://midiastory-df6a0.web.app/privacidade.html)
-- [Contact Midiastore](mailto:srodolfobarbosa@gmail.com): srodolfobarbosa@gmail.com
+- [YouTube Shorts](https://youtube.com/shorts/pQeYXBUNAvA)
+- [Instagram @aconteceunobr](https://www.instagram.com/aconteceunobr/)
+- [Instagram post 1](https://www.instagram.com/p/DgPsJTqB6yw/)
+- [Instagram post 2](https://www.instagram.com/p/DgPsPE7hFUQ/)
+- [Instagram post 3](https://www.instagram.com/p/DgPsTloBcK5/)
+
+## Privacidade, sitemap e contato
+
+- [Política de Privacidade em inglês](https://midiastory-df6a0.web.app/privacy.html)
+- [Política de Privacidade em português](https://midiastory-df6a0.web.app/privacidade.html)
+- [Sitemap](https://midiastory-df6a0.web.app/sitemap.xml): páginas indexáveis, incluindo as 14 versões de idioma
+- [Robots.txt](https://midiastory-df6a0.web.app/robots.txt): regras de acesso para crawlers
+- [Contato Midiastore](mailto:srodolfobarbosa@gmail.com): srodolfobarbosa@gmail.com
