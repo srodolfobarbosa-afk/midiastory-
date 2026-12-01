@@ -34,8 +34,8 @@ const LANGUAGES = [
     hreflang: "pt-BR",
     htmlLang: "pt-BR",
     name: "Português (Brasil)",
-    cta: "Baixar Midiastore grátis no Google Play (5,9 MB)",
-    badge: "5,9 MB • 100% Offline • SHA-256 • Zero Bloatware",
+    cta: "Baixar Midiastore grátis no Google Play (6,9 MB)",
+    badge: "6,9 MB • 100% Offline • SHA-256 • Zero Bloatware",
     faqTitle: "Perguntas Frequentes",
     stepsTitle: "Como resolver em menos de 60 segundos",
     relatedTitle: "Outros Guias Práticos",
@@ -46,8 +46,8 @@ const LANGUAGES = [
     hreflang: "en-US",
     htmlLang: "en",
     name: "English (US)",
-    cta: "Download Midiastore Free on Google Play (5.9 MB)",
-    badge: "5.9 MB • 100% On-Device • SHA-256 • Zero Bloatware",
+    cta: "Download Midiastore Free on Google Play (6.9 MB)",
+    badge: "6.9 MB • 100% On-Device • SHA-256 • Zero Bloatware",
     faqTitle: "Frequently Asked Questions",
     stepsTitle: "How to fix it in under 60 seconds",
     relatedTitle: "Related Storage Guides",
@@ -58,8 +58,8 @@ const LANGUAGES = [
     hreflang: "es-419",
     htmlLang: "es",
     name: "Español (LATAM)",
-    cta: "Descargar Midiastore gratis en Google Play (5,9 MB)",
-    badge: "5,9 MB • 100% Local • SHA-256 • Sin Bloatware",
+    cta: "Descargar Midiastore gratis en Google Play (6,9 MB)",
+    badge: "6,9 MB • 100% Local • SHA-256 • Sin Bloatware",
     faqTitle: "Preguntas Frecuentes",
     stepsTitle: "Cómo solucionarlo en menos de 60 segundos",
     relatedTitle: "Otras Guías Prácticas",
@@ -70,8 +70,8 @@ const LANGUAGES = [
     hreflang: "hi-IN",
     htmlLang: "hi",
     name: "हिन्दी (भारत)",
-    cta: "Google Play पर Midiastore मुफ़्त डाउनलोड करें (5.9 MB)",
-    badge: "5.9 MB • 100% ऑफ़लाइन • SHA-256 • सुरक्षित",
+    cta: "Google Play पर Midiastore मुफ़्त डाउनलोड करें (6.9 MB)",
+    badge: "6.9 MB • 100% ऑफ़लाइन • SHA-256 • सुरक्षित",
     faqTitle: "अक्सर पूछे जाने वाले प्रश्न",
     stepsTitle: "60 सेकंड से कम में स्टोरेज खाली करें",
     relatedTitle: "अन्य स्टोरेज गाइड",
@@ -111,10 +111,10 @@ const LONG_TAIL_TOPICS = [
   {
     slug: "clean-android-phone-fast",
     kw: {
-      "pt-br": { title: "Melhor Limpador Leve para Android (5,9 MB) — Zero Bloatware", h1: "O Limpador de Armazenamento Leve (5,9 MB) Sem Anúncios Invasivos", pain: "Limpadores comuns pesam 100 MB e prometem milagres falsos; o Midiastore tem 5,9 MB e foco real." },
-      "en-us": { title: "Lightweight Android Storage Cleaner (5.9 MB) — Zero Bloatware", h1: "A 5.9 MB Android Storage Cleaner Built for Speed & Privacy", pain: "Skip 100 MB scareware cleaners; get pure OLED UI, exact SHA-256 and zero bloatware." },
-      "es-419": { title: "Limpiador Ligero para Android (5,9 MB) — Rápido y Sin Bloatware", h1: "El Limpiador de Android de 5,9 MB: Rápido, Privado y Claro", pain: "Sin anuncios invasivos ni promesas falsas; solo 3 pestañas limpias para recuperar gigas." },
-      "hi-in": { title: "Android के लिए सबसे हल्का स्टोरेज क्लीनर (5.9 MB) — तेज़ और सुरक्षित", h1: "सिर्फ 5.9 MB का Android स्टोरेज क्लीनर — तेज़ और भरोसेमंद", pain: "भारी ब्लोटवेयर से छुटकारा पाएं और 100% ऑफ़लाइन असली स्टोरेज खाली करें।" },
+      "pt-br": { title: "Melhor Limpador Leve para Android (6,9 MB) — Zero Bloatware", h1: "O Limpador de Armazenamento Leve (6,9 MB) Sem Anúncios Invasivos", pain: "Limpadores comuns pesam 100 MB e prometem milagres falsos; o Midiastore tem 6,9 MB e foco real." },
+      "en-us": { title: "Lightweight Android Storage Cleaner (6.9 MB) — Zero Bloatware", h1: "A 6.9 MB Android Storage Cleaner Built for Speed & Privacy", pain: "Skip 100 MB scareware cleaners; get pure OLED UI, exact SHA-256 and zero bloatware." },
+      "es-419": { title: "Limpiador Ligero para Android (6,9 MB) — Rápido y Sin Bloatware", h1: "El Limpiador de Android de 6,9 MB: Rápido, Privado y Claro", pain: "Sin anuncios invasivos ni promesas falsas; solo 3 pestañas limpias para recuperar gigas." },
+      "hi-in": { title: "Android के लिए सबसे हल्का स्टोरेज क्लीनर (6.9 MB) — तेज़ और सुरक्षित", h1: "सिर्फ 6.9 MB का Android स्टोरेज क्लीनर — तेज़ और भरोसेमंद", pain: "भारी ब्लोटवेयर से छुटकारा पाएं और 100% ऑफ़लाइन असली स्टोरेज खाली करें।" },
     },
   },
   {
@@ -130,27 +130,27 @@ const LONG_TAIL_TOPICS = [
     slug: "motorola-storage-full-fix",
     kw: {
       "pt-br": { title: "Motorola Moto G Armazenamento Cheio: Como Limpar Rápido e Seguro", h1: "Motorola Moto G Sem Espaço? Libere Memória Real Sem Travar", pain: "Testado em hardware Motorola real (Moto G84 5G): encontre arquivos gigantes e duplicatas SHA-256 em segundos." },
-      "en-us": { title: "Motorola Moto G Storage Full Fix: Clean Space Safely (5.9 MB)", h1: "Motorola Phone Out of Storage? Free Up Gigabytes Safely", pain: "Tested on real Motorola hardware: surface oversized videos and exact duplicates with a 5.9 MB app." },
+      "en-us": { title: "Motorola Moto G Storage Full Fix: Clean Space Safely (6.9 MB)", h1: "Motorola Phone Out of Storage? Free Up Gigabytes Safely", pain: "Tested on real Motorola hardware: surface oversized videos and exact duplicates with a 6.9 MB app." },
       "es-419": { title: "Motorola Moto G Almacenamiento Lleno: Cómo Liberar Espacio Rápido", h1: "¿Motorola Moto G Sin Espacio? Recupera Gigabytes Sin Formatear", pain: "Probado en equipos Motorola reales: detecta videos pesados y duplicados SHA-256 sin ralentizar el equipo." },
-      "hi-in": { title: "Motorola Moto G स्टोरेज फुल समस्या का तेज़ और सुरक्षित समाधान", h1: "Motorola फ़ोन में जगह कम है? 5.9 MB ऐप से GB खाली करें", pain: "असली Motorola डिवाइस पर टेस्टेड: बड़े वीडियो और डुप्लीकेट फ़ाइलें तुरंत साफ करें।" },
+      "hi-in": { title: "Motorola Moto G स्टोरेज फुल समस्या का तेज़ और सुरक्षित समाधान", h1: "Motorola फ़ोन में जगह कम है? 6.9 MB ऐप से GB खाली करें", pain: "असली Motorola डिवाइस पर टेस्टेड: बड़े वीडियो और डुप्लीकेट फ़ाइलें तुरंत साफ करें।" },
     },
   },
   {
     slug: "xiaomi-redmi-storage-full",
     kw: {
       "pt-br": { title: "Xiaomi Redmi Memória Cheia: Como Limpar Vídeos e Duplicatas Sem Anúncios", h1: "Xiaomi / Redmi / Poco Sem Espaço? Limpe Sem Anúncios Invasivos", pain: "No Xiaomi/Redmi/Poco, vídeos baixados, prints acumulados e cópias do WhatsApp lotam a memória rapidamente." },
-      "en-us": { title: "Xiaomi Redmi Storage Full Fix Without Annoying Ads (5.9 MB)", h1: "Xiaomi / Redmi / Poco Out of Space? Clean Fast With Zero Ads", pain: "Skip ad-heavy system cleaners on Xiaomi & Redmi; review large media and exact duplicates cleanly." },
+      "en-us": { title: "Xiaomi Redmi Storage Full Fix Without Annoying Ads (6.9 MB)", h1: "Xiaomi / Redmi / Poco Out of Space? Clean Fast With Zero Ads", pain: "Skip ad-heavy system cleaners on Xiaomi & Redmi; review large media and exact duplicates cleanly." },
       "es-419": { title: "Xiaomi Redmi Memoria Llena: Cómo Liberar Espacio Sin Anuncios", h1: "¿Xiaomi o Redmi Sin Memoria? Libera Espacio Real Sin Publicidad", pain: "Encuentra videos grandes, capturas viejas y duplicados exactos en tu Xiaomi, Redmi o Poco." },
-      "hi-in": { title: "Xiaomi Redmi Poco स्टोरेज फुल कैसे खाली करें — बिना विज्ञापनों के", h1: "Xiaomi / Redmi / Poco स्टोरेज फुल? बिना Ads के साफ करें", pain: "विज्ञापनों से भरे क्लीनर छोड़ें और 5.9 MB Midiastore से असली स्पेस खाली करें।" },
+      "hi-in": { title: "Xiaomi Redmi Poco स्टोरेज फुल कैसे खाली करें — बिना विज्ञापनों के", h1: "Xiaomi / Redmi / Poco स्टोरेज फुल? बिना Ads के साफ करें", pain: "विज्ञापनों से भरे क्लीनर छोड़ें और 6.9 MB Midiastore से असली स्पेस खाली करें।" },
     },
   },
   {
     slug: "free-up-space-android-update",
     kw: {
-      "pt-br": { title: "Sem Espaço para Atualizar Apps na Play Store: Como Liberar GBs Agora", h1: "Não Consegue Atualizar Apps na Play Store por Falta de Espaço?", pain: "Quando o Android bloqueia atualizações por falta de memória, você precisa de um limpador de apenas 5,9 MB." },
-      "en-us": { title: "Not Enough Space to Update Apps on Google Play: Quick Fix", h1: "Can't Update Apps on Play Store Due to Low Storage? Fix It Now", pain: "When Play Store blocks updates, install a tiny 5.9 MB tool to clear gigabytes of large videos and duplicates." },
-      "es-419": { title: "Sin Espacio para Actualizar Apps en Play Store: Solución en 1 Minuto", h1: "¿Play Store No Te Deja Actualizar Apps por Falta de Espacio?", pain: "Con solo 5,9 MB, Midiastore cabe incluso en celulares llenos y te devuelve gigas al instante." },
-      "hi-in": { title: "Play Store पर ऐप्स अपडेट करने के लिए जगह नहीं है? तुरंत समाधान", h1: "स्टोरेज कम होने से Play Store ऐप्स अपडेट नहीं हो रहे? अभी ठीक करें", pain: "सिर्फ 5.9 MB का Midiastore कम जगह में भी इंस्टॉल होकर GB खाली करता है।" },
+      "pt-br": { title: "Sem Espaço para Atualizar Apps na Play Store: Como Liberar GBs Agora", h1: "Não Consegue Atualizar Apps na Play Store por Falta de Espaço?", pain: "Quando o Android bloqueia atualizações por falta de memória, você precisa de um limpador de apenas 6,9 MB." },
+      "en-us": { title: "Not Enough Space to Update Apps on Google Play: Quick Fix", h1: "Can't Update Apps on Play Store Due to Low Storage? Fix It Now", pain: "When Play Store blocks updates, install a tiny 6.9 MB tool to clear gigabytes of large videos and duplicates." },
+      "es-419": { title: "Sin Espacio para Actualizar Apps en Play Store: Solución en 1 Minuto", h1: "¿Play Store No Te Deja Actualizar Apps por Falta de Espacio?", pain: "Con solo 6,9 MB, Midiastore cabe incluso en celulares llenos y te devuelve gigas al instante." },
+      "hi-in": { title: "Play Store पर ऐप्स अपडेट करने के लिए जगह नहीं है? तुरंत समाधान", h1: "स्टोरेज कम होने से Play Store ऐप्स अपडेट नहीं हो रहे? अभी ठीक करें", pain: "सिर्फ 6.9 MB का Midiastore कम जगह में भी इंस्टॉल होकर GB खाली करता है।" },
     },
   },
   {
@@ -183,10 +183,10 @@ const LONG_TAIL_TOPICS = [
   {
     slug: "lightweight-cleaner-under-10mb",
     kw: {
-      "pt-br": { title: "Limpador de Celular Leve com Menos de 10 MB para Android (5,9 MB)", h1: "Por Que o Midiastore Pesa Apenas 5,9 MB (Limpador Ultra Leve)", pain: "Feito para celulares com 32 GB ou 64 GB: instala rápido, economiza bateria no tema OLED e roda 100% offline." },
-      "en-us": { title: "Best Android Storage Cleaner Under 10 MB (Only 5.9 MB, Private)", h1: "Why Midiastore Is Only 5.9 MB — Ultra-Lightweight Android Cleaner", pain: "Built for 32 GB and 64 GB phones: installs in seconds, pure OLED dark mode, 100% on-device." },
-      "es-419": { title: "Limpiador de Celular Ligero de Menos de 10 MB para Android (5,9 MB)", h1: "Por Qué Midiastore Pesa Solo 5,9 MB (Limpiador Ultraligero)", pain: "Ideal para celulares de 32 GB o 64 GB: modo oscuro OLED, rápido y 100% offline." },
-      "hi-in": { title: "10 MB से कम का सबसे हल्का Android क्लीनर (सिर्फ 5.9 MB)", h1: "सिर्फ 5.9 MB का अल्ट्रा-लाइट Android स्टोरेज क्लीनर", pain: "32 GB और 64 GB फ़ोनों के लिए खास: तेज़ इंस्टॉल, OLED डार्क मोड और 100% ऑफ़लाइन।" },
+      "pt-br": { title: "Limpador de Celular Leve com Menos de 10 MB para Android (6,9 MB)", h1: "Por Que o Midiastore Pesa Apenas 6,9 MB (Limpador Ultra Leve)", pain: "Feito para celulares com 32 GB ou 64 GB: instala rápido, economiza bateria no tema OLED e roda 100% offline." },
+      "en-us": { title: "Best Android Storage Cleaner Under 10 MB (Only 6.9 MB, Private)", h1: "Why Midiastore Is Only 6.9 MB — Ultra-Lightweight Android Cleaner", pain: "Built for 32 GB and 64 GB phones: installs in seconds, pure OLED dark mode, 100% on-device." },
+      "es-419": { title: "Limpiador de Celular Ligero de Menos de 10 MB para Android (6,9 MB)", h1: "Por Qué Midiastore Pesa Solo 6,9 MB (Limpiador Ultraligero)", pain: "Ideal para celulares de 32 GB o 64 GB: modo oscuro OLED, rápido y 100% offline." },
+      "hi-in": { title: "10 MB से कम का सबसे हल्का Android क्लीनर (सिर्फ 6.9 MB)", h1: "सिर्फ 6.9 MB का अल्ट्रा-लाइट Android स्टोरेज क्लीनर", pain: "32 GB और 64 GB फ़ोनों के लिए खास: तेज़ इंस्टॉल, OLED डार्क मोड और 100% ऑफ़लाइन।" },
     },
   },
 ];
@@ -202,27 +202,27 @@ function escapeHtml(str) {
 function getSteps(langCode) {
   if (langCode === "pt-br") {
     return [
-      "Instale o Midiastore (apenas 5,9 MB — cabe até em celulares quase lotados).",
+      "Instale o Midiastore (apenas 6,9 MB — cabe até em celulares quase lotados).",
       "Toque em Analisar Espaço para encontrar vídeos grandes, capturas antigas e duplicatas SHA-256.",
       "Revise os arquivos sugeridos e confirme a exclusão pelo diálogo oficial do Android.",
     ];
   }
   if (langCode === "es-419") {
     return [
-      "Instala Midiastore (solo 5,9 MB — ideal incluso cuando casi no queda memoria).",
+      "Instala Midiastore (solo 6,9 MB — ideal incluso cuando casi no queda memoria).",
       "Toca Analizar Espacio para encontrar videos pesados, capturas viejas y duplicados SHA-256.",
       "Revisa cada archivo y confirma la limpieza con el diálogo oficial de Android.",
     ];
   }
   if (langCode === "hi-in") {
     return [
-      "Midiastore इंस्टॉल करें (सिर्फ 5.9 MB — कम स्टोरेज में भी आसानी से इंस्टॉल होता है)।",
+      "Midiastore इंस्टॉल करें (सिर्फ 6.9 MB — कम स्टोरेज में भी आसानी से इंस्टॉल होता है)।",
       "बड़े वीडियो, पुराने स्क्रीनशॉट और SHA-256 डुप्लीकेट खोजने के लिए स्कैन करें।",
       "फ़ाइलें जांचें और Android की आधिकारिक पुष्टि के साथ सुरक्षित डिलीट करें।",
     ];
   }
   return [
-    "Install Midiastore (only 5.9 MB — fits easily even when storage is critical).",
+    "Install Midiastore (only 6.9 MB — fits easily even when storage is critical).",
     "Tap Analyze Space to surface large videos, old screenshots, and exact SHA-256 duplicates.",
     "Review every candidate and confirm deletion via Android's official system dialog.",
   ];
@@ -240,7 +240,7 @@ function getFaqs(langCode) {
     return [
       { q: "¿Midiastore borra fotos automáticamente?", a: "Nunca. Siempre revisas los archivos y confirmas con el diálogo oficial de Android." },
       { q: "¿Mis archivos se suben a la nube?", a: "No. El análisis y la verificación SHA-256 funcionan 100% en tu dispositivo." },
-      { q: "¿Cuánto pesa la app?", a: "Solo 5,9 MB, diseñada para liberar espacio sin ocupar memoria." },
+      { q: "¿Cuánto pesa la app?", a: "Solo 6,9 MB, diseñada para liberar espacio sin ocupar memoria." },
     ];
   }
   if (langCode === "hi-in") {
@@ -252,7 +252,7 @@ function getFaqs(langCode) {
   return [
     { q: "Does Midiastore ever delete files automatically?", a: "Never. Every cleanup requires your visual review and Android's official confirmation dialog." },
     { q: "Are my photos or videos uploaded to the cloud?", a: "No. MediaStore scanning and SHA-256 duplicate hashing run 100% on-device." },
-    { q: "Why is Midiastore only 5.9 MB?", a: "Zero bloatware, zero games, zero invasive ad SDKs — just fast, honest storage cleanup." },
+    { q: "Why is Midiastore only 6.9 MB?", a: "Zero bloatware, zero games, zero invasive ad SDKs — just fast, honest storage cleanup." },
   ];
 }
 
@@ -281,7 +281,7 @@ function renderPage({ langObj, topic, topicIdx }) {
     name: "Midiastore",
     operatingSystem: "Android 10+",
     applicationCategory: "UtilitiesApplication",
-    fileSize: "5.9MB",
+    fileSize: "6.9MB",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     downloadUrl: PLAY_URL_BASE,
     url: canonicalUrl,
@@ -330,7 +330,7 @@ function renderPage({ langObj, topic, topicIdx }) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(copy.title)} | Midiastore</title>
-  <meta name="description" content="${escapeHtml(copy.pain)} Midiastore (5.9 MB, 100% on-device, SHA-256)." />
+  <meta name="description" content="${escapeHtml(copy.pain)} Midiastore (6.9 MB, 100% on-device, SHA-256)." />
   <link rel="canonical" href="${canonicalUrl}" />
 ${hreflangTags}
   <meta property="og:type" content="article" />
@@ -376,7 +376,7 @@ ${hreflangTags}
   <main class="wrap">
     <header class="topbar">
       <a class="brand" href="/">Midiastore</a>
-      <a href="/guides/" style="color:#98989D;text-decoration:none;">All Guides (48)</a>
+      <a href="/guides/" style="color:#98989D;text-decoration:none;">All Guides (120)</a>
     </header>
     <span class="badge">${escapeHtml(langObj.badge)}</span>
     <h1>${escapeHtml(copy.h1)}</h1>
@@ -457,10 +457,19 @@ function updateSitemap(newUrls) {
   if (!fs.existsSync(sitemapPath)) return { updated: false, added: 0, totalUrls: 0 };
   let xml = fs.readFileSync(sitemapPath, "utf8");
   let added = 0;
+  let changed = false;
   const entries = [];
 
   for (const url of newUrls) {
-    if (!xml.includes(`<loc>${url}</loc>`)) {
+    const escapedUrl = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const urlBlock = new RegExp(`<url>([\\s\\S]*?<loc>${escapedUrl}</loc>[\\s\\S]*?)</url>`);
+    if (urlBlock.test(xml)) {
+      xml = xml.replace(urlBlock, (block) => {
+        const updated = block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${TODAY}</lastmod>`);
+        if (updated !== block) changed = true;
+        return updated;
+      });
+    } else {
       entries.push(`  <url>\n    <loc>${url}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`);
       added += 1;
     }
@@ -468,10 +477,13 @@ function updateSitemap(newUrls) {
 
   if (entries.length > 0) {
     xml = xml.replace("</urlset>", `${entries.join("\n")}\n</urlset>`);
+    changed = true;
+  }
+  if (changed) {
     fs.writeFileSync(sitemapPath, xml, "utf8");
   }
   const totalUrls = (xml.match(/<loc>/g) || []).length;
-  return { updated: added > 0, added, totalUrls };
+  return { updated: changed, added, totalUrls };
 }
 
 function updateLlmsTxt(guideUrls) {
@@ -486,7 +498,7 @@ function updateLlmsTxt(guideUrls) {
     "",
     "",
     marker,
-    `- Hub Global (48 guias em PT-BR, EN-US, ES-419, HI-IN): ${SITE_BASE}/guides/`,
+    `- Hub Global (120 guias sobre armazenamento Android): ${SITE_BASE}/guides/`,
     ...guideUrls.slice(0, 24).map((u) => `- ${u}`),
     "",
   ].join("\n");
@@ -515,13 +527,29 @@ export function generatePseoPages() {
     return `<section class="card"><h2>${escapeHtml(l.name)} (${LONG_TAIL_TOPICS.length})</h2><ul>${items}</ul></section>`;
   }).join("\n");
 
+  const deviceSections = LANGUAGES.filter((l) => l.code !== "hi-in").map((l) => {
+    const langDir = path.join(guidesDir, l.code);
+    if (!fs.existsSync(langDir)) return "";
+    const topicSlugs = new Set(LONG_TAIL_TOPICS.map((t) => t.slug));
+    const items = fs.readdirSync(langDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !topicSlugs.has(entry.name))
+      .map((entry) => {
+        const pagePath = path.join(langDir, entry.name, "index.html");
+        if (!fs.existsSync(pagePath)) return "";
+        const source = fs.readFileSync(pagePath, "utf8");
+        const heading = source.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, "").trim();
+        return heading ? `<li><a href="/guides/${l.code}/${entry.name}/">${escapeHtml(heading)}</a></li>` : "";
+      }).filter(Boolean).join("");
+    return items ? `<section class="card"><h2>${escapeHtml(l.name)} device-specific guides</h2><ul>${items}</ul></section>` : "";
+  }).filter(Boolean).join("\n");
+
   const hubHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Midiastore Android Storage Guides (48 Global Guides)</title>
-  <meta name="description" content="48 practical Android storage cleanup guides in Portuguese, English, Spanish and Hindi (Samsung, Motorola, Xiaomi, WhatsApp, SHA-256 duplicates)." />
+  <title>Android Storage Full? 120 Storage Guides | Midiastore</title>
+  <meta name="description" content="120 practical Android storage guides for full phones, large files, duplicate media, WhatsApp and Samsung, Motorola and Xiaomi devices." />
   <link rel="canonical" href="${SITE_BASE}/guides/" />
   <style>
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#000; color:#F5F5F7; }
@@ -534,8 +562,9 @@ export function generatePseoPages() {
 <body>
   <main>
     <p><a href="/">← Midiastore Home</a></p>
-    <h1>Midiastore Global Storage Guides (48)</h1>
+    <h1>Android Storage Guides: Free Up Space and Find Large Files</h1>
     ${hubSections}
+    ${deviceSections}
   </main>
 </body>
 </html>

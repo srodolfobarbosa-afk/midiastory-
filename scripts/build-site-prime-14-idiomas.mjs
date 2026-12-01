@@ -9,6 +9,7 @@ const play = 'https://play.google.com/store/apps/details?id=com.rdf112.midiastor
 const logo = `${origin}/assets/prime/midiastore-logo-oficial-android.png`;
 const desktopBase = 'midiastore-app-android-limpar-celular-16x9.png';
 const mobileBase = 'midiastore-app-android-telefone-pesado-4x5.png';
+const today = new Date().toISOString().slice(0, 10);
 
 const languages = [
   { code: 'pt-BR', folder: '', name: 'Português', native: 'Português', currency: 'BRL', dir: 'ltr', eyebrow: 'Cuidado inteligente para seu Android', title: 'Seu celular mais leve, com segurança.', lead: 'Encontre arquivos grandes e cópias exatas, revise cada item e escolha o que deseja remover. Tudo com a confirmação do Android.', cta: 'Baixar grátis no Google Play', meta: 'Revisão simples · No seu aparelho · Você decide', imageAlt: 'Aplicativo Midiastore para organizar o armazenamento do Android', featuresTitle: 'Mais controle sobre o armazenamento', features: ['Localize arquivos grandes e mídias antigas.', 'Compare cópias exatas identificadas por SHA-256.', 'Revise os itens antes de qualquer remoção.', 'Nenhum arquivo é apagado automaticamente.'], privacy: 'Suas mídias são analisadas no aparelho. A remoção exige sua confirmação.', languageLabel: 'Idioma', footerGuides: 'Guias Android', storage: 'Liberar espaço', duplicates: 'Fotos duplicadas', videos: 'Tamanho de vídeos', privacyLink: 'Privacidade' },
@@ -29,18 +30,35 @@ const languages = [
 
 const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const hrefFor = (l) => l.folder ? `/${l.folder}/` : '/';
+const seoCopy = {
+  'pt-BR': { title: 'Armazenamento cheio no Android? Libere espaço com segurança', description: 'Encontre arquivos grandes e cópias exatas que ocupam espaço no Android. Revise cada item e confirme qualquer remoção pelo sistema.' },
+  en: { title: 'Android Storage Full? Find Large Files and Free Up Space', description: 'Find large files and exact duplicates taking up Android storage. Review every item and confirm any removal through Android.' },
+  es: { title: '¿Almacenamiento lleno en Android? Libera espacio con seguridad', description: 'Encuentra archivos grandes y duplicados exactos que ocupan espacio en Android. Revisa cada elemento y confirma cualquier eliminación.' },
+  fr: { title: 'Stockage Android saturé ? Libérez de l’espace en toute sécurité', description: 'Repérez les fichiers volumineux et les doublons exacts sur Android. Vérifiez chaque élément et confirme toute suppression.' },
+  de: { title: 'Android-Speicher voll? Speicherplatz sicher freigeben', description: 'Finde große Dateien und exakte Duplikate auf Android. Prüfe jeden Eintrag und bestätige jede Entfernung selbst.' },
+  it: { title: 'Memoria Android piena? Libera spazio in sicurezza', description: 'Trova file grandi e duplicati identici su Android. Controlla ogni elemento e conferma personalmente ogni rimozione.' },
+  hi: { title: 'Android स्टोरेज फुल? सुरक्षित रूप से जगह खाली करें', description: 'Android पर बड़ी फ़ाइलें और एक जैसी प्रतियाँ ढूँढें। हर आइटम जाँचें और हटाने की पुष्टि स्वयं करें।' },
+  ja: { title: 'Androidの容量不足を解消｜大きなファイルを確認して空き容量を増やす', description: 'Androidで容量を使う大きなファイルや完全な重複を確認。削除する項目を選び、システム画面で承認できます。' },
+  'zh-Hans': { title: 'Android手机存储空间不足？检查大文件并安全释放空间', description: '查找占用 Android 存储空间的大文件和完全重复项。逐项检查，并由你确认删除。' },
+  ar: { title: 'مساحة هاتف Android ممتلئة؟ أخلِ مساحة بأمان', description: 'اعثر على الملفات الكبيرة والنسخ المتطابقة التي تشغل مساحة Android. راجع كل عنصر وأكد الحذف بنفسك.' },
+  ru: { title: 'Память Android заполнена? Безопасно освободите место', description: 'Найдите большие файлы и точные дубликаты на Android. Проверьте каждый элемент и сами подтвердите удаление.' },
+  id: { title: 'Penyimpanan Android penuh? Kosongkan ruang dengan aman', description: 'Temukan file besar dan duplikat persis yang memenuhi penyimpanan Android. Tinjau tiap item dan konfirmasi penghapusan.' },
+  bn: { title: 'Android স্টোরেজ পূর্ণ? নিরাপদে জায়গা খালি করুন', description: 'Android-এর জায়গা নেওয়া বড় ফাইল ও হুবহু ডুপ্লিকেট খুঁজুন। প্রতিটি আইটেম যাচাই করে মুছতে নিজেই অনুমতি দিন।' },
+  ko: { title: 'Android 저장 공간 부족? 안전하게 공간 확보하기', description: 'Android 저장 공간을 차지하는 큰 파일과 완전히 같은 파일을 찾으세요. 항목을 확인하고 직접 삭제를 승인하세요.' },
+};
 const html = (l) => {
+  const seo = seoCopy[l.code];
   const url = `${origin}${hrefFor(l)}`;
   const desktop = `${origin}/assets/prime/${desktopBase}`;
   const mobile = `${origin}/assets/prime/${mobileBase}`;
   const localized = Boolean(l.folder);
-  const heroCopy = localized ? `<div class="hero-copy" dir="${l.dir}"><p class="hero-eyebrow">${esc(l.eyebrow)}</p><h1>${esc(l.title)}</h1><p class="hero-lead">${esc(l.lead)}</p><span class="hero-badge">${esc(l.cta)}</span></div>` : '';
+  const heroCopy = localized ? `<div class="hero-copy" dir="${l.dir}"><p class="hero-eyebrow">${esc(l.eyebrow)}</p><h1>${esc(seo.title)}</h1><p class="hero-lead">${esc(l.lead)}</p><span class="hero-badge">${esc(l.cta)}</span></div>` : '';
   const langLinks = languages.map((x) => `<a${x.code === l.code ? ' class="active" aria-current="page"' : ''} href="${hrefFor(x)}" lang="${x.code}" hreflang="${x.code}">${esc(x.native)}</a>`).join('\n            ');
   const alternates = languages.map((x) => `  <link rel="alternate" hreflang="${x.code}" href="${origin}${hrefFor(x)}">`).join('\n') + `\n  <link rel="alternate" hreflang="x-default" href="${origin}/">`;
   const graph = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', name: 'Midiastore', url, inLanguage: l.code },
     { '@type': 'Organization', name: 'Midiastore', url: origin, logo, sameAs: [play, 'https://github.com/srodolfobarbosa-afk/midiastory-', 'https://www.instagram.com/aconteceunobr/'] },
-    { '@type': 'MobileApplication', name: 'Midiastore', operatingSystem: 'Android', applicationCategory: 'UtilitiesApplication', url, downloadUrl: play, inLanguage: l.code, description: l.lead, image: desktop, offers: { '@type': 'Offer', price: '0', priceCurrency: l.currency } },
+    { '@type': 'SoftwareApplication', name: 'Midiastore', operatingSystem: 'Android', applicationCategory: 'UtilitiesApplication', url, downloadUrl: play, inLanguage: l.code, description: seo.description, image: desktop, offers: { '@type': 'Offer', price: '0', priceCurrency: l.currency } },
     ...[desktop, mobile].map((image) => ({ '@type': 'ImageObject', contentUrl: image, creator: { '@type': 'Organization', name: 'Midiastore' }, creditText: 'Midiastore', copyrightNotice: 'Midiastore', license: 'https://midiastory-df6a0.web.app/privacy.html', acquireLicensePage: 'https://midiastory-df6a0.web.app/' })),
   ] };
   return `<!doctype html>
@@ -50,15 +68,15 @@ const html = (l) => {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#000000">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <title>${esc(l.title)} — Midiastore</title>
-  <meta name="description" content="${esc(l.lead)}">
+  <title>${esc(seo.title)} — Midiastore</title>
+  <meta name="description" content="${esc(seo.description)}">
   <link rel="canonical" href="${url}">
   <link rel="icon" type="image/png" href="${logo}">
 ${alternates}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Midiastore">
-  <meta property="og:title" content="${esc(l.title)} — Midiastore">
-  <meta property="og:description" content="${esc(l.lead)}">
+  <meta property="og:title" content="${esc(seo.title)} — Midiastore">
+  <meta property="og:description" content="${esc(seo.description)}">
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${desktop}">
   <meta name="twitter:card" content="summary_large_image">
@@ -80,11 +98,11 @@ ${alternates}
     <div class="actions"><details class="language"><summary>${esc(l.languageLabel)}</summary><nav class="menu" aria-label="${esc(l.languageLabel)}">${langLinks}</nav></details><a class="button" href="${play}" target="_blank" rel="noopener">Google Play</a></div>
   </div></header>
   <main class="wrap">
-    <section class="hero${localized ? ' localized' : ''}" aria-label="${esc(l.title)}"><picture><source media="(max-width:680px)" srcset="${mobile}"><img src="${desktop}" alt="${esc(l.imageAlt.replaceAll('Midiastore', '').trim())}" fetchpriority="high"></picture>${heroCopy}</section>
-${localized ? '' : `    <section class="intro"><p class="eyebrow">${esc(l.eyebrow)}</p><h1>${esc(l.title)}</h1><p class="lead">${esc(l.lead)}</p><a class="button" href="${play}" target="_blank" rel="noopener">${esc(l.cta)}</a><p class="meta">${esc(l.meta)}</p></section>`}
+    <section class="hero${localized ? ' localized' : ''}" aria-label="${esc(seo.title)}"><picture><source media="(max-width:680px)" srcset="${mobile}"><img src="${desktop}" alt="${esc(l.imageAlt.replaceAll('Midiastore', '').trim())}" fetchpriority="high"></picture>${heroCopy}</section>
+${localized ? '' : `    <section class="intro"><p class="eyebrow">${esc(l.eyebrow)}</p><h1>${esc(seo.title)}</h1><p class="lead">${esc(seo.description)}</p><a class="button" href="${play}" target="_blank" rel="noopener">${esc(l.cta)}</a><p class="meta">${esc(l.meta)}</p></section>`}
     <section class="features"><h2>${esc(l.featuresTitle)}</h2><div class="feature-grid">${l.features.map((x) => `<p class="feature">${esc(x)}</p>`).join('')}</div><p class="meta" style="text-align:center;margin-top:16px">${esc(l.privacy)}</p></section>
   </main>
-  <footer><div class="wrap foot"><span>© 2026 <span class="notranslate" translate="no">Midiastore</span></span><nav class="foot-links" aria-label="${esc(l.footerGuides)}"><a href="/limpar-armazenamento-android.html">${esc(l.storage)}</a><a href="/apagar-fotos-duplicadas-android.html">${esc(l.duplicates)}</a><a href="/comprimir-videos-android.html">${esc(l.videos)}</a><a href="/privacidade.html">${esc(l.privacyLink)}</a></nav></div></footer>
+  <footer><div class="wrap foot"><span>© 2026 <span class="notranslate" translate="no">Midiastore</span></span><nav class="foot-links" aria-label="${esc(l.footerGuides)}"><a href="/guides/">${esc(l.footerGuides)}</a><a href="/limpar-armazenamento-android.html">${esc(l.storage)}</a><a href="/apagar-fotos-duplicadas-android.html">${esc(l.duplicates)}</a><a href="/comprimir-videos-android.html">${esc(l.videos)}</a><a href="/privacidade.html">${esc(l.privacyLink)}</a></nav></div></footer>
 </body>
 </html>
 `;
@@ -95,4 +113,16 @@ for (const language of languages) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), html(language), 'utf8');
   console.log(`Generated ${language.code}: ${path.relative(root, path.join(dir, 'index.html'))}`);
+}
+
+const sitemapPath = path.join(docs, 'sitemap.xml');
+if (fs.existsSync(sitemapPath)) {
+  let sitemap = fs.readFileSync(sitemapPath, 'utf8');
+  for (const language of languages) {
+    const url = `${origin}${hrefFor(language)}`;
+    const escapedUrl = url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const urlBlock = new RegExp(`<url>([\\s\\S]*?<loc>${escapedUrl}</loc>[\\s\\S]*?)</url>`);
+    sitemap = sitemap.replace(urlBlock, (block) => block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${today}</lastmod>`));
+  }
+  fs.writeFileSync(sitemapPath, sitemap, 'utf8');
 }

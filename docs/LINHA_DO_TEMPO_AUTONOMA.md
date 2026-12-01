@@ -3688,3 +3688,23 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #599
 
 ---
+
+### 📍 [01/12/2026, 08:27:05] Auditoria SEO organico global e correcao de descoberta em 14 idiomas
+- **📖 Estudou / Leu:** INDICE_MESTRE, handoff, timeline, auditoria Google, 14 homes, 120 guias, sitemap, robots, firebase.json, workflows e scripts
+- **⚙️ Tentou / Executou:** Ler Search Console via monitor existente; auditar metadados/hreflang/schema; regenerar homes e guias; validar sitemap e deploy Firebase Hosting
+- **⚠️ Erros Encontrados:** Search Console sem permissao: PENDING_GSC_PERMISSION; CLI Firebase nao consultou Service Usage, mas deploy concluiu
+- **🔧 Como Corrigiu:** Titulos e descricoes com buscas de falta de espaco em 14 idiomas; SoftwareApplication e sameAs; links internos para hub; sitemap com 140 URLs e lastmod atual; tamanho factual arredondado de 6.9 MB; hub inclui 120 guias
+- **🎯 Conclusão:** Deploy Hosting concluido; 25 endpoints HTTP 200; quatro arquivos protegidos preservados; app e Gradle intocados; Google indexacao/posicao nao verificavel sem acesso Search Console
+- *Registro Supabase:* Memory #600
+
+---
+
+### 📍 [01/12/2026, 08:45:07] Play ASO 15 locales e tentativa de IG DM em modo live
+- **📖 Estudou / Leu:** Scripts play-aso-15-idiomas e ig-viral-dm-closer, playbook Instagram, safety gates, memoria operacional e docs de Play
+- **⚙️ Tentou / Executou:** Commit Play edit 15816808134626427417 via API v3; executar ig-viral-dm-closer --live; investigar trava de ficha pública
+- **⚠️ Erros Encontrados:** IG Live: a trava verificava só os primeiros 40000 caracteres embora o identificador esteja no HTML completo; depois da correção Meta retornou 508 Invalid message id no private reply e (#10) mensagem fora da janela nas duas conversas; 0 mensagens enviadas
+- **🔧 Como Corrigiu:** A verificação pública agora pesquisa o HTML inteiro; Play API commit usou ERROR_IF_IN_REVIEW e passou lint 15/15
+- **🎯 Conclusão:** Play listing atualizado em 15 locais incluindo criação it-IT; Instagram não enviou DMs, quota/circuito/permissões estavam válidos, falhas registradas; app e Gradle intocados
+- *Registro Supabase:* Memory #601
+
+---

@@ -558,3 +558,18 @@ Read docs/OBJETIVO_ESTRATEGICO_E_MEMORIA.md first for the current business north
 - Em `scripts/build-site-prime-14-idiomas.mjs`, `.hero-copy` desktop passou a `width:57%` com o gradiente `#e3f4fa` até 88% e fade transparente em LTR; RTL espelha a direção em 270deg.
 - Regeneradas as 14 páginas e publicado o Firebase Hosting (`midiastory-df6a0`). As 14 rotas responderam HTTP 200 e contêm os novos valores CSS.
 - Os quatro arquivos protegidos responderam HTTP 200 e mantiveram os hashes locais. `app/` intacta; Gradle não executado.
+
+## Handoff — auditoria SEO orgânico global — 2026-12-01
+- Branch: `feat/v2.9.0-motor-app`; Firebase Hosting `midiastory-df6a0` deployado com sucesso. CLI exibiu aviso de permissão de `serviceusage.services.get`, mas finalizou `release complete`.
+- Homes regeneradas nos 14 idiomas com titles/descriptions voltados a buscas de armazenamento Android cheio, JSON-LD `SoftwareApplication`, links `sameAs` oficiais e link interno ao hub de guias.
+- `docs/sitemap.xml`: 140 URLs únicas (14 homes, 120 guias e hub, mais 5 páginas pré-existentes); todos os destinos existem localmente. Hub lista 120 guias; copys antigas de 5,9 MB arredondadas para 6,9 MB.
+- Validação ao vivo: 25 rotas HTTP 200 (14 homes, sitemap, llms, hub, quatro amostras de guia e quatro endpoints SEO protegidos). Quatro hashes protegidos coincidem com baseline. `app/` intacta; Gradle não executado.
+- GSC continua `PENDING_GSC_PERMISSION`; não há dados para confirmar indexação, impressões ou consultas. Próximo passo de acesso: adicionar `midiastore-agent@cultivated-pen-469823-p3.iam.gserviceaccount.com` à propriedade `https://midiastory-df6a0.web.app/` e enviar o sitemap; depois comparar impressões orgânicas não relacionadas à marca por página/país após 7 dias completos.
+- Esta missão não fez commit/push. Preservar alterações pré-existentes em `docs/MOTOR_CRESCIMENTO_META.md`, `.firebase/` e `docs/aso/play-reviews-manual-queue.json`.
+- Registro validado em `public.memories` ID #600; timeline atualizada.
+
+## Handoff — Play ASO + Instagram live — 2026-12-01
+- `node scripts/play-aso-15-idiomas.mjs --commit`: sucesso na API Play v3, edit `15816808134626427417`, commit com `ERROR_IF_IN_REVIEW`; lint 15/15, 0 violações; criou listing `it-IT`; queue de reviews ficou com 0 itens.
+- `node scripts/ig-viral-dm-closer.mjs --live`: corrigida a trava que examinava apenas os primeiros 40 KB embora a ficha pública tivesse 1.09 MB e o ID do pacote em posição ~919 KB. Reexecução: gates todos verdes, porém Meta enviou erros; não houve mensagens entregues. Private reply: `508 Invalid message id`; 2 respostas Inbox: `(#10) Essa mensagem foi enviada fora do período permitido.` Registro de falha do comentário permaneceu em `public.ig_dm_closer_dispatches`, dedupe protege nova tentativa.
+- Sem commit Git desta execução; `app/` intocada e Gradle não rodado.
+- Memória registrada como #601.

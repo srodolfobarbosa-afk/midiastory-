@@ -48,21 +48,21 @@ const PAINS = [
         h1Tpl: "{device} com 'Outros' Lotando a Memória? Libere GBs com Segurança",
         subTpl: "No {device} ({ui}), arquivos grandes escondidos, lixeira e cópias repetidas inflam a barra de armazenamento. Veja o que realmente ocupa espaço sem formatar.",
         deviceVs: "Limpador nativo genérico / Apps de 120 MB: anúncios invasivos e exclusão arriscada sem SHA-256.",
-        midiastoreVs: "Midiastore (5,9 MB): 100% offline no {device}, hash SHA-256 exato e confirmação oficial Android.",
+        midiastoreVs: "Midiastore (6,9 MB): 100% offline no {device}, hash SHA-256 exato e confirmação oficial Android.",
       },
       "en-us": {
         titleTpl: "{device} 'Other' Storage Full Fix: Reclaim Real Gigabytes Safely",
         h1Tpl: "{device} 'Other' Storage Taking Up Space? Fix It in 60 Seconds",
         subTpl: "On {device} ({ui}), oversized videos, Trash retention, and exact duplicates silently eat storage. Review every file safely on-device.",
         deviceVs: "Bloated 100+ MB cleaners: scare tactics, fake RAM boosts, and risky auto-delete.",
-        midiastoreVs: "Midiastore (5.9 MB): 100% on-device on {device}, exact SHA-256 duplicates, zero auto-delete.",
+        midiastoreVs: "Midiastore (6.9 MB): 100% on-device on {device}, exact SHA-256 duplicates, zero auto-delete.",
       },
       "es-419": {
         titleTpl: "{device}: Almacenamiento 'Otros' Ocupando Espacio — Solución Real",
         h1Tpl: "¿{device} con 'Otros' Llenando tu Memoria? Libera Gigas Hoy",
         subTpl: "En tu {device} ({ui}), videos pesados, papelera y duplicados llenan el espacio sin avisar. Revisa todo localmente antes de borrar.",
         deviceVs: "Limpiadores pesados con anuncios: prometen milagros falsos y borran sin control.",
-        midiastoreVs: "Midiastore (5,9 MB): 100% local en {device}, verificación SHA-256 y control total.",
+        midiastoreVs: "Midiastore (6,9 MB): 100% local en {device}, verificación SHA-256 y control total.",
       },
     },
   },
@@ -72,23 +72,23 @@ const PAINS = [
       "pt-br": {
         titleTpl: "{device}: WhatsApp Cheio Mesmo Apagando Fotos — Como Liberar Espaço",
         h1Tpl: "WhatsApp Cheio Mesmo Apagando no {device}? Resolva Agora",
-        subTpl: "Mesmo apagando conversas no {device}, vídeos gigantes e cópias duplicadas continuam na galeria e na Lixeira. O Midiastore (5,9 MB) encontra tudo com SHA-256.",
+        subTpl: "Mesmo apagando conversas no {device}, vídeos gigantes e cópias duplicadas continuam na galeria e na Lixeira. O Midiastore (6,9 MB) encontra tudo com SHA-256.",
         deviceVs: "Apagar conversas manualmente no {device}: demorado e ainda deixa cópias repetidas na mídia.",
-        midiastoreVs: "Midiastore (5,9 MB): agrupa duplicatas idênticas (SHA-256) e vídeos gigantes em segundos.",
+        midiastoreVs: "Midiastore (6,9 MB): agrupa duplicatas idênticas (SHA-256) e vídeos gigantes em segundos.",
       },
       "en-us": {
         titleTpl: "{device} WhatsApp Storage Still Full After Deleting Chats: Fix",
         h1Tpl: "WhatsApp Storage Still Full on {device} After Deleting? Real Fix",
         subTpl: "Even after clearing chats on {device}, forwarded videos and exact duplicate copies stay in local storage or Trash. Clear them safely with SHA-256.",
         deviceVs: "Deleting chats one by one on {device}: slow and misses duplicate media files.",
-        midiastoreVs: "Midiastore (5.9 MB): finds byte-exact SHA-256 duplicates & large videos 100% on-device.",
+        midiastoreVs: "Midiastore (6.9 MB): finds byte-exact SHA-256 duplicates & large videos 100% on-device.",
       },
       "es-419": {
         titleTpl: "{device}: WhatsApp Lleno Aunque Borre Fotos — Cómo Liberar Espacio",
         h1Tpl: "¿WhatsApp Sigue Lleno Aunque Borres en tu {device}? Solución Rápida",
-        subTpl: "En tu {device}, videos reenviados y copias repetidas siguen ocupando GBs. Midiastore (5,9 MB) los detecta con SHA-256 sin borrar nada sin permiso.",
+        subTpl: "En tu {device}, videos reenviados y copias repetidas siguen ocupando GBs. Midiastore (6,9 MB) los detecta con SHA-256 sin borrar nada sin permiso.",
         deviceVs: "Borrar chats a mano en {device}: lento y deja copias repetidas en tu galería.",
-        midiastoreVs: "Midiastore (5,9 MB): detecta duplicados exactos SHA-256 y videos gigantes en segundos.",
+        midiastoreVs: "Midiastore (6,9 MB): detecta duplicados exactos SHA-256 y videos gigantes en segundos.",
       },
     },
   },
@@ -98,32 +98,32 @@ const PAINS = [
       "pt-br": {
         titleTpl: "{device}: Erro 'Armazenamento Quase Cheio' (System Storage Fix)",
         h1Tpl: "{device} Travando com 'Armazenamento Quase Cheio'? Resolva Sem Formatar",
-        subTpl: "Não formate seu {device}! Com apenas 5,9 MB, o Midiastore cabe mesmo com a memória no limite e mostra vídeos grandes, prints antigos e duplicatas exatas.",
+        subTpl: "Não formate seu {device}! Com apenas 6,9 MB, o Midiastore cabe mesmo com a memória no limite e mostra vídeos grandes, prints antigos e duplicatas exatas.",
         deviceVs: "Formatar o {device} ou desinstalar apps bancários: dor de cabeça desnecessária.",
-        midiastoreVs: "Midiastore (5,9 MB): libera gigabytes reais mantendo seus apps e fotos originais intactos.",
+        midiastoreVs: "Midiastore (6,9 MB): libera gigabytes reais mantendo seus apps e fotos originais intactos.",
       },
       "en-us": {
         titleTpl: "{device} System Storage Full Fix: Free Up Space Without Reset",
         h1Tpl: "{device} System Storage Full? Reclaim Gigabytes Without Resetting",
-        subTpl: "Don't factory reset your {device}. At just 5.9 MB, Midiastore installs even when space is critical and surfaces huge videos, old screenshots, and exact duplicates.",
+        subTpl: "Don't factory reset your {device}. At just 6.9 MB, Midiastore installs even when space is critical and surfaces huge videos, old screenshots, and exact duplicates.",
         deviceVs: "Factory resetting your {device} or deleting favorite apps: unnecessary friction.",
-        midiastoreVs: "Midiastore (5.9 MB): pure OLED cleaner using Scoped Storage + SHA-256 verification.",
+        midiastoreVs: "Midiastore (6.9 MB): pure OLED cleaner using Scoped Storage + SHA-256 verification.",
       },
       "es-419": {
         titleTpl: "{device}: Error 'Almacenamiento Lleno' — Cómo Liberar Sin Formatear",
         h1Tpl: "¿Tu {device} Dice 'Almacenamiento Lleno'? Libera Espacio Sin Formatear",
-        subTpl: "No reinicies de fábrica tu {device}. Con solo 5,9 MB, Midiastore encuentra videos pesados, capturas viejas y duplicados SHA-256 en menos de 1 minuto.",
+        subTpl: "No reinicies de fábrica tu {device}. Con solo 6,9 MB, Midiastore encuentra videos pesados, capturas viejas y duplicados SHA-256 en menos de 1 minuto.",
         deviceVs: "Formatear tu {device} o desinstalar apps importantes: pérdida de tiempo.",
-        midiastoreVs: "Midiastore (5,9 MB): limpieza real 100% local con confirmación oficial de Android.",
+        midiastoreVs: "Midiastore (6,9 MB): limpieza real 100% local con confirmación oficial de Android.",
       },
     },
   },
 ];
 
 const LANGS = [
-  { code: "pt-br", hreflang: "pt-BR", htmlLang: "pt-BR", cta: "Baixar Midiastore grátis no Google Play (5,9 MB)", compareTitle: "Comparação Direta", faqTitle: "Perguntas Frequentes" },
-  { code: "en-us", hreflang: "en-US", htmlLang: "en", cta: "Download Midiastore Free on Google Play (5.9 MB)", compareTitle: "Direct Comparison", faqTitle: "Frequently Asked Questions" },
-  { code: "es-419", hreflang: "es-419", htmlLang: "es", cta: "Descargar Midiastore gratis en Google Play (5,9 MB)", compareTitle: "Comparación Directa", faqTitle: "Preguntas Frecuentes" },
+  { code: "pt-br", hreflang: "pt-BR", htmlLang: "pt-BR", cta: "Baixar Midiastore grátis no Google Play (6,9 MB)", compareTitle: "Comparação Direta", faqTitle: "Perguntas Frequentes" },
+  { code: "en-us", hreflang: "en-US", htmlLang: "en", cta: "Download Midiastore Free on Google Play (6.9 MB)", compareTitle: "Direct Comparison", faqTitle: "Frequently Asked Questions" },
+  { code: "es-419", hreflang: "es-419", htmlLang: "es", cta: "Descargar Midiastore gratis en Google Play (6,9 MB)", compareTitle: "Comparación Directa", faqTitle: "Preguntas Frecuentes" },
 ];
 
 function esc(s) {
@@ -154,16 +154,16 @@ export function generateDevicePseoPages() {
         const faqs =
           lang.code === "pt-br"
             ? [
-                { q: `O Midiastore funciona bem no ${device.name}?`, a: `Sim! É otimizado para Android 10–16 (${device.ui}), pesa apenas 5,9 MB e roda 100% no aparelho.` },
+                { q: `O Midiastore funciona bem no ${device.name}?`, a: `Sim! É otimizado para Android 10–16 (${device.ui}), pesa apenas 6,9 MB e roda 100% no aparelho.` },
                 { q: `Apagar arquivos no ${device.name} vai direto para a Lixeira?`, a: `No Android 11+, você pode escolher Lixeira ou exclusão permanente. O Midiastore só conta espaço como liberado após a exclusão permanente confirmada.` },
               ]
             : lang.code === "es-419"
               ? [
-                  { q: `¿Midiastore funciona bien en el ${device.name}?`, a: `Sí, pesa solo 5,9 MB, funciona 100% local en ${device.ui} y nunca borra nada sin tu confirmación.` },
+                  { q: `¿Midiastore funciona bien en el ${device.name}?`, a: `Sí, pesa solo 6,9 MB, funciona 100% local en ${device.ui} y nunca borra nada sin tu confirmación.` },
                   { q: `¿Por qué sigue lleno mi ${device.name} después de borrar fotos?`, a: `Mover fotos a la Papelera no libera espacio hasta vaciarla permanentemente; además, videos grandes y duplicados suelen ocupar varios GB.` },
                 ]
               : [
-                  { q: `Is Midiastore safe on ${device.name}?`, a: `Yes. It weighs only 5.9 MB, runs 100% on-device on ${device.ui} via Android Scoped Storage, and never deletes files without your confirmation.` },
+                  { q: `Is Midiastore safe on ${device.name}?`, a: `Yes. It weighs only 6.9 MB, runs 100% on-device on ${device.ui} via Android Scoped Storage, and never deletes files without your confirmation.` },
                   { q: `Why is my ${device.name} still full after deleting photos?`, a: `Moving files to Trash does not free bytes until permanently deleted, and oversized videos or exact SHA-256 duplicates often take up gigabytes.` },
                 ];
 
@@ -182,7 +182,7 @@ export function generateDevicePseoPages() {
           name: "Midiastore",
           operatingSystem: "Android 10+",
           applicationCategory: "UtilitiesApplication",
-          fileSize: "5.9MB",
+          fileSize: "6.9MB",
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
           downloadUrl: PLAY_URL_BASE,
           url: canonical,
@@ -240,7 +240,7 @@ ${hreflangs}
 <body>
   <main class="wrap">
     <header class="top"><a href="/" style="color:#fff;font-weight:700;">Midiastore</a><a href="/guides/">All Guides</a></header>
-    <span class="badge">${esc(device.name)} • ${esc(device.ui)} • 5.9 MB</span>
+    <span class="badge">${esc(device.name)} • ${esc(device.ui)} • 6.9 MB</span>
     <h1>${esc(h1)}</h1>
     <p class="sub">${esc(sub)}</p>
     <a class="cta-btn" href="${playHref}" rel="noopener">${esc(lang.cta)}</a>
@@ -293,15 +293,27 @@ ${hreflangs}
   // Append new device URLs to sitemap.xml idempotently
   let xml = fs.readFileSync(sitemapPath, "utf8");
   let added = 0;
+  let changed = false;
   const entries = [];
   for (const u of urls) {
-    if (!xml.includes(`<loc>${u}</loc>`)) {
+    const escapedUrl = u.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const urlBlock = new RegExp(`<url>([\\s\\S]*?<loc>${escapedUrl}</loc>[\\s\\S]*?)</url>`);
+    if (urlBlock.test(xml)) {
+      xml = xml.replace(urlBlock, (block) => {
+        const updated = block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${TODAY}</lastmod>`);
+        if (updated !== block) changed = true;
+        return updated;
+      });
+    } else {
       entries.push(`  <url>\n    <loc>${u}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`);
       added += 1;
     }
   }
   if (entries.length > 0) {
     xml = xml.replace("</urlset>", `${entries.join("\n")}\n</urlset>`);
+    changed = true;
+  }
+  if (changed) {
     fs.writeFileSync(sitemapPath, xml, "utf8");
   }
   const totalUrls = (xml.match(/<loc>/g) || []).length;

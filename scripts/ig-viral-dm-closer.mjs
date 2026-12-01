@@ -133,8 +133,8 @@ async function checkPublicPlayStoreLive() {
       },
       signal: AbortSignal.timeout(12000),
     });
-    const htmlSnippet = (await res.text()).slice(0, 40000);
-    const hasPackageMarker = htmlSnippet.includes("com.rdf112.midiastore") || htmlSnippet.includes("Midiastore");
+    const html = await res.text();
+    const hasPackageMarker = html.includes("com.rdf112.midiastore") || html.includes("Midiastore");
     return {
       httpStatus: res.status,
       isPublicLive: res.status === 200 && hasPackageMarker,
