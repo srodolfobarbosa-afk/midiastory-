@@ -552,3 +552,9 @@ Read docs/OBJETIVO_ESTRATEGICO_E_MEMORIA.md first for the current business north
 - `robots.txt` já permite OAI-SearchBot, PerplexityBot e ClaudeBot; o sitemap já lista os 14 idiomas. Esses arquivos não precisaram de alteração.
 - Firebase Hosting publicado via `firebase.cmd`. `llms.txt`, `robots.txt`, sitemap e as 14 páginas responderam HTTP 200; hashes dos quatro arquivos SEO protegidos coincidiram com os locais.
 - `app/` intacta e Gradle não executado.
+
+## Ajuste do hero nas 14 páginas — 2026-12-01
+
+- Em `scripts/build-site-prime-14-idiomas.mjs`, `.hero-copy` desktop passou a `width:57%` com o gradiente `#e3f4fa` até 88% e fade transparente em LTR; RTL espelha a direção em 270deg.
+- Regeneradas as 14 páginas e publicado o Firebase Hosting (`midiastory-df6a0`). As 14 rotas responderam HTTP 200 e contêm os novos valores CSS.
+- Os quatro arquivos protegidos responderam HTTP 200 e mantiveram os hashes locais. `app/` intacta; Gradle não executado.

@@ -3678,3 +3678,13 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #598
 
 ---
+
+### 📍 [01/12/2026, 05:01:39] Corrigir vazamento de texto no hero das 13 paginas internacionais
+- **📖 Estudou / Leu:** Memoria operacional de descoberta multilingue, CSS desktop LTR/RTL e gerador prime 14 idiomas
+- **⚙️ Tentou / Executou:** Alterar hero-copy para 57% e gradientes #e3f4fa 88% com fade transparente espelhado; regenerar 14 paginas; deploy Firebase; verificar 14 rotas e quatro hashes protegidos
+- **⚠️ Erros Encontrados:** Aviso firebasehosting API Service Usage 403 nao bloqueou deploy
+- **🔧 Como Corrigiu:** Deploy pelo firebase.cmd concluiu; validacao HTTP confirmou CSS nas 14 rotas
+- **🎯 Conclusão:** Hero atualizado nas 14 paginas; quatro arquivos protegidos preservados; app intacta; Gradle nao executado
+- *Registro Supabase:* Memory #599
+
+---
