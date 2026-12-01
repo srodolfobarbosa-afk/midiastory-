@@ -29,6 +29,14 @@ The Pro feature set includes an H.265/HEVC hardware video-compression path. End-
 
 - [Midiastore on Google Play](https://play.google.com/store/apps/details?id=com.rdf112.midiastore): Official Android listing
 
+## Official Media & Social Channels
+
+- https://youtube.com/shorts/pQeYXBUNAvA
+- https://www.instagram.com/aconteceunobr/
+- https://www.instagram.com/p/DgPsJTqB6yw/
+- https://www.instagram.com/p/DgPsPE7hFUQ/
+- https://www.instagram.com/p/DgPsTloBcK5/
+
 ## Privacy and contact
 
 - [Privacy Policy (English)](https://midiastory-df6a0.web.app/privacy.html)
