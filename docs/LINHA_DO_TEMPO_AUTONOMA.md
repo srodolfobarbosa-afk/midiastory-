@@ -3638,3 +3638,23 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #594
 
 ---
+
+### 📍 [01/12/2026, 04:11:53] Publicar Trial Reel EN do Midiastore no @aconteceunobr
+- **📖 Estudou / Leu:** Memoria Supabase, playbook Instagram, API Meta Graph v27.0 e arquivos MP4 em Downloads
+- **⚙️ Tentou / Executou:** Usar midiastore-reel-enus-2026-11-19.mp4; criar container media_type=REELS com trial_params graduation_strategy MANUAL; publicar e remover upload/bucket temporarios
+- **⚠️ Erros Encontrados:** MP4 mais recente cronologicamente era criativo em portugues; foi escolhido o arquivo EN-US identificado pelo nome
+- **🔧 Como Corrigiu:** Usado URL assinada de bucket privado temporario; nenhuma publicacao fora do modo trial
+- **🎯 Conclusão:** Trial Reel publicado e verificado; media_product_type=REELS; ID 17968050216239528; bucket e objeto removidos; app intacto; Gradle nao executado
+- *Registro Supabase:* Memory #595
+
+---
+
+### 📍 [01/12/2026, 04:31:04] Adicionar canais oficiais ao llms.txt e validar deploy Firebase
+- **📖 Estudou / Leu:** Indice mestre, continuidade, memória #594, gerador de site e hashes SEO protegidos
+- **⚙️ Tentou / Executou:** Adicionar 5 URLs oficiais ao llms.txt; confirmar sameAs em 14 páginas; deploy Firebase Hosting; verificar HTTP 200 e hashes; commit/push
+- **⚠️ Erros Encontrados:** Firebase CLI retornou 403 na consulta Service Usage, mas deploy concluiu normalmente
+- **🔧 Como Corrigiu:** Usado firebase.cmd com projeto midiastory-df6a0; APIs Hosting e deploy responderam sucesso
+- **🎯 Conclusão:** llms.txt publicado; Home, llms e 4 arquivos protegidos HTTP 200 com hashes remotos iguais aos locais; sameAs já correto; commit b1eb8eb enviado; app intacta, Gradle não executado
+- *Registro Supabase:* Memory #596
+
+---

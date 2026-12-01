@@ -523,3 +523,18 @@ Read docs/OBJETIVO_ESTRATEGICO_E_MEMORIA.md first for the current business north
 - Registrados fatos de tamanho do AAB, processamento local de midia e confirmacao de exclusao. O H.265/HEVC Pro consta como implementado, com validacao ponta a ponta pendente e suporte dependente do dispositivo.
 - Deploy via `firebase.cmd` em `midiastory-df6a0`; `/llms.txt` e os quatro recursos protegidos responderam HTTP 200 e mantiveram hashes locais/remotos iguais.
 - `app/` intacta; Gradle nao executado.
+
+## Trial Reel em ingles publicado — 2026-12-01
+
+- Publicado no `@aconteceunobr` via Meta Graph API v27.0 como `REELS`, enviando `trial_params.graduation_strategy=MANUAL`; container terminou em `FINISHED` e `media_publish` retornou ID `17968050216239528`.
+- URL verificada: https://www.instagram.com/reel/DgZaPEKBjST/. Consulta posterior confirmou `media_product_type=REELS`.
+- Criativo usado: `Downloads/google-ads-midiastore/videos/midiastore-reel-enus-2026-11-19.mp4`. O MP4 mais recente por data era outro criativo com texto em portugues; foi preservada a versao EN-US identificada.
+- Objeto e bucket privado temporario do Supabase foram removidos; listagem posterior retornou zero buckets. `app/` intacta e Gradle nao executado.
+- Memoria Supabase registrada; nenhuma alteracao de codigo Android.
+
+## Canais oficiais no llms.txt — 2026-12-01
+
+- `docs/llms.txt` ganhou a seção `Official Media & Social Channels` com o Short oficial e quatro URLs do Instagram.
+- O gerador já incluía os dois `sameAs` pedidos e as 14 páginas geradas; não foi alterado nem regenerado.
+- Firebase Hosting publicado via `firebase.cmd` no projeto `midiastory-df6a0`. `/llms.txt`, Home e os quatro recursos protegidos retornaram HTTP 200; os hashes dos quatro protegidos coincidiram com os locais.
+- Commit `b1eb8eb` enviado para `feat/v2.9.0-motor-app`. `app/` intacta e Gradle não executado.
