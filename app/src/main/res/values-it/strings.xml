@@ -207,7 +207,7 @@ Totale: %3$s</string>
     <string name="whatsapp_cat_videos">Video WhatsApp</string>
     <string name="whatsapp_cat_images">Immagini e foto WhatsApp</string>
     <string name="whatsapp_cat_voice">Messaggi vocali e audio</string>
-    <string name="wa_scanning_message">Scansione dei contenuti WhatsApp e WhatsApp Business tramite MediaStore…</string>
+    <string name="wa_scanning_message">Scansione dei contenuti WhatsApp e WhatsApp Business tramite Midiastore…</string>
     <string name="wa_found_title">Contenuti WhatsApp trovati</string>
     <string name="wa_cat_audio">Audio ricevuti</string>
     <string name="wa_cat_gifs">GIF animate</string>
@@ -323,4 +323,17 @@ Totale: %3$s</string>
     <string name="app_language_title">Lingua dell’app</string>
     <string name="app_language_system_default">Usa la lingua del dispositivo</string>
     <string name="cleanup_dialog_mission_action">Sposta %1$s nel cestino</string>
+    <string name="pro_plan_annual_title">Pro annuale</string>
+    <string name="pro_plan_monthly_title">Pro mensile</string>
+    <string name="pro_plan_lifetime_title">Pro a vita</string>
+    <string name="pro_plan_annual_description">Scansione SHA-256 globale e pulizia illimitata in batch.</string>
+    <string name="pro_plan_monthly_description">Accesso completo alle funzioni Pro con flessibilità mensile.</string>
+    <string name="pro_plan_lifetime_description">Pagamento unico, senza abbonamento. Accesso permanente tramite Google Play Billing.</string>
+    <string name="pro_featured_badge">Consigliato</string>
+    <string name="pro_plan_active">Piano attivo</string>
+    <string name="pro_plan_continue">Continua</string>
+    <string name="local_label">Locale</string>
+    <string name="days_threshold_30">Oltre 30 giorni</string>
+    <string name="days_threshold_90">Oltre 90 giorni</string>
+    <string name="pro_on_device_badge">Sul dispositivo · 0 MB</string>
 </resources>

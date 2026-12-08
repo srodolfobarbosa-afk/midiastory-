@@ -310,18 +310,18 @@ object MariaI18n {
     fun proDefaultGreeting(): String = when (lang()) {
         "it" -> "Ciao! Scopri app inutilizzate, foto sfocate e report verificati con il 56% di sconto sul piano annuale!"
         "it" -> "Ciao! Scopri app inutilizzate, analisi delle foto sfocate e report verificati con il 56% di sconto sul piano annuale!"
-        "pt" -> "Olá! Eu sou a Maria! Destrave Apps sem uso (+90d), Fotos Borradas e Relatórios Auditados com 56% OFF no Anual!"
-        "es" -> "¡Hola! Soy Maria. ¡Desbloquea Apps sin uso (+90d), Fotos Borrosas e Informes Auditados con 56% OFF anual!"
-        "fr" -> "Bonjour ! Débloquez Apps inutilisées (+90j), Photos floues et Rapports audités (-56% sur l'annuel) !"
-        "de" -> "Hallo! Unbenutzte Apps (+90T), Unscharfe Fotos & Prüfberichte mit 56% Rabatt im Jahresabo!"
+        "pt" -> "Olá! Eu sou a Maria! Destrave Apps sem uso (${unusedDaysLabel()}), Fotos Borradas e Relatórios Auditados com 56% OFF no Anual!"
+        "es" -> "¡Hola! Soy Maria. ¡Desbloquea Apps sin uso (${unusedDaysLabel()}), Fotos Borrosas e Informes Auditados con 56% OFF anual!"
+        "fr" -> "Bonjour ! Débloquez Apps inutilisées (${unusedDaysLabel()}), Photos floues et Rapports audités (-56% sur l'annuel) !"
+        "de" -> "Hallo! Unbenutzte Apps (${unusedDaysLabel()}), Unscharfe Fotos & Prüfberichte mit 56% Rabatt im Jahresabo!"
         "zh" -> "您好！解锁闲置应用（+90天）、模糊照片检测与审计报告（年付立省56%）！"
         "ja" -> "未使用アプリ(+90日)・ブレ写真診断・監査レポートを年間プラン56%OFFで解放！"
         "ko" -> "미사용 앱(+90일), 흐린 사진 진단 및 감사 보고서를 연간 플랜 56% 할인으로 이용하세요!"
-        "ru" -> "Откройте поиск неиспользуемых приложений (+90 дн.), размытых фото и отчёты со скидкой 56% на год!"
+        "ru" -> "Откройте поиск неиспользуемых приложений (${unusedDaysLabel()}), размытых фото и отчёты со скидкой 56% на год!"
         "ar" -> "افتح كشف التطبيقات غير المستخدمة (+90 يوماً) والصور الضبابية والتقارير المدققة بخصم 56% سنوياً!"
-        "hi" -> "वार्षिक प्लान पर 56% छूट के साथ अप्रयुक्त ऐप्स (+90d), धुंधली फ़ोटो जाँच और ऑडिट रिपोर्ट अनलॉक करें!"
+        "hi" -> "वार्षिक प्लान पर 56% छूट के साथ अप्रयुक्त ऐप्स (${unusedDaysLabel()}), धुंधली फ़ोटो जाँच और ऑडिट रिपोर्ट अनलॉक करें!"
         "bn" -> "বার্ষিক প্ল্যানে ৫৬% ছাড়ে অব্যবহৃত অ্যাপ (+৯০ দিন), ঝাপসা ছবি যাচাই ও অডিট রিপোর্ট আনলক করুন!"
-        "in", "id" -> "Buka deteksi aplikasi tak terpakai (+90h), foto buram & laporan audit hemat 56% di paket Tahunan!"
+        "in", "id" -> "Buka deteksi aplikasi tak terpakai (${unusedDaysLabel()}), foto buram & laporan audit hemat 56% di paket Tahunan!"
         else -> "Hi! I'm Maria! Unlock Unused Apps (90d+), Blurry Photos & Audited Reports with 56% OFF Annual!"
     }
 
@@ -549,18 +549,18 @@ object MariaI18n {
     }
 
     fun proBannerTitle(): String = when (lang()) {
-        "pt" -> "Apps sem uso (+90d), Fotos Borradas e Relatórios Auditados"
-        "es" -> "Apps sin uso (+90d), Fotos Borrosas e Informes Auditados"
-        "fr" -> "Apps inutilisées (+90j), Photos floues et Rapports audités"
-        "de" -> "Unbenutzte Apps (+90T), Unscharfe Fotos & Prüfberichte"
+        "pt" -> "Apps sem uso (${unusedDaysLabel()}), Fotos Borradas e Relatórios Auditados"
+        "es" -> "Apps sin uso (${unusedDaysLabel()}), Fotos Borrosas e Informes Auditados"
+        "fr" -> "Apps inutilisées (${unusedDaysLabel()}), Photos floues et Rapports audités"
+        "de" -> "Unbenutzte Apps (${unusedDaysLabel()}), Unscharfe Fotos & Prüfberichte"
         "zh" -> "闲置应用（+90天）、模糊照片检测与审计报告"
         "ja" -> "未使用アプリ(+90日)・ブレ写真診断・監査レポート"
         "ko" -> "미사용 앱(+90일), 흐린 사진 진단 및 감사 보고서"
-        "ru" -> "Неиспользуемые приложения (+90 дн.), размытые фото и отчёты"
+        "ru" -> "Неиспользуемые приложения (${unusedDaysLabel()}), размытые фото и отчёты"
         "ar" -> "تطبيقات غير مستخدمة (+90 يوماً) وصور ضبابية وتقارير مدققة"
-        "hi" -> "अप्रयुक्त ऐप्स (+90d), धुंधली फ़ोटो और ऑडिट रिपोर्ट"
+        "hi" -> "अप्रयुक्त ऐप्स (${unusedDaysLabel()}), धुंधली फ़ोटो और ऑडिट रिपोर्ट"
         "bn" -> "অব্যবহৃত অ্যাপ (+৯০ দিন), ঝাপসা ছবি ও অডিট রিপোর্ট"
-        "in", "id" -> "Aplikasi tak terpakai (+90h), Foto Buram & Laporan Audit"
+        "in", "id" -> "Aplikasi tak terpakai (${unusedDaysLabel()}), Foto Buram & Laporan Audit"
         else -> "Unused Apps (90d+), Blurry Photos & Audited Reports"
     }
 
@@ -1249,7 +1249,7 @@ fun FilesMariaHeaderSection(
             ) {
                 MariaSquareTile(
                     label = MariaI18n.socialChatTileTitle(),
-                    highlight = chatsSizeLabel?.takeIf { it.isNotBlank() && it != "—" } ?: "MediaStore",
+                    highlight = chatsSizeLabel?.takeIf { it.isNotBlank() && it != "—" } ?: "Midiastore",
                     highlightColor = Color(0xFF30D158),
                     subtitle = MariaI18n.socialChatTileSub(),
                     onClick = {
@@ -1360,11 +1360,11 @@ fun ProMariaHeaderSection(
                 )
                 MariaSquareTile(
                     label = MariaI18n.unusedAppsTitle(),
-                    highlight = "+90d",
+                    highlight = MariaI18n.unusedDaysLabel(),
                     highlightColor = Color(0xFFBF5AF2),
                     subtitle = MariaI18n.quickReviewSub(),
                     onClick = {
-                        caption = MariaI18n.unusedAppsTitle() + " (+90d)"
+                        caption = MariaI18n.unusedAppsTitle() + " (" + MariaI18n.unusedDaysLabel() + ")"
                         activeAudioRes = R.raw.maria_pro
                         speechNonce++
                         onRunUnusedApps()
@@ -1440,7 +1440,7 @@ fun ProGeminiNanoBottomCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = MariaI18n.assistantBadge() + " • ON-DEVICE (0 MB)",
+                    text = MariaI18n.assistantBadge() + " • " + stringResource(R.string.pro_on_device_badge),
                     color = Color(0xFF64D2FF),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,

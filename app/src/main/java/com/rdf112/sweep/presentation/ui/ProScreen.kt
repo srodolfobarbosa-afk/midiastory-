@@ -31,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.rdf112.sweep.R
 import com.rdf112.sweep.presentation.ui.theme.MidiastoreColors
 
 @Composable
@@ -46,22 +48,22 @@ fun ProScreen(
         listOf(
             ProPlanUiModel(
                 productId = "sweep_pro_annual",
-                title = "Pro Anual",
-                priceLabel = "R$ 79,99/ano",
-                description = "Melhor custo-benefício. Varredura global SHA-256 e limpeza em lote ilimitada.",
+                title = stringResource(R.string.pro_plan_annual_title),
+                priceLabel = stringResource(R.string.plan_annual_unavailable),
+                description = stringResource(R.string.pro_plan_annual_description),
                 isFeatured = true,
             ),
             ProPlanUiModel(
                 productId = "sweep_pro_monthly",
-                title = "Pro Mensal",
-                priceLabel = "R$ 14,99/mês",
-                description = "Acesso completo aos recursos Pro com flexibilidade mensal.",
+                title = stringResource(R.string.pro_plan_monthly_title),
+                priceLabel = stringResource(R.string.plan_monthly_unavailable),
+                description = stringResource(R.string.pro_plan_monthly_description),
             ),
             ProPlanUiModel(
                 productId = "sweep_pro_lifetime",
-                title = "Pro Vitalício",
-                priceLabel = "R$ 149,99",
-                description = "Pagamento único sem assinatura. Acesso permanente via Google Play Billing.",
+                title = stringResource(R.string.pro_plan_lifetime_title),
+                priceLabel = stringResource(R.string.plan_lifetime_unavailable),
+                description = stringResource(R.string.pro_plan_lifetime_description),
             ),
         )
     }
@@ -100,7 +102,7 @@ fun ProScreen(
                             modifier = Modifier.padding(bottom = 8.dp),
                         ) {
                             Text(
-                                text = "MAIS ESCOLHIDO • ECONOMIZE 55%",
+                                text = stringResource(R.string.pro_featured_badge),
                                 color = MidiastoreColors.GreenSegment,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.ExtraBold,
@@ -145,7 +147,7 @@ fun ProScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
-                            text = if (state.isProActive) "Plano ativo" else "Continuar",
+                            text = if (state.isProActive) stringResource(R.string.pro_plan_active) else stringResource(R.string.pro_plan_continue),
                             fontWeight = FontWeight.Bold,
                         )
                     }
@@ -161,7 +163,7 @@ fun ProScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "Restaurar compras",
+                    text = stringResource(R.string.restore_purchases_button),
                     color = MidiastoreColors.TextPrimary,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -174,7 +176,7 @@ fun ProScreen(
 
         item {
             Text(
-                text = "Assinaturas renovam automaticamente até serem canceladas na Google Play Store. Nenhuma mídia é apagada sem sua confirmação no diálogo oficial do Android.",
+                text = stringResource(R.string.pro_billing_terms_disclosure),
                 color = MidiastoreColors.TextSubtle,
                 fontSize = 11.sp,
                 lineHeight = 16.sp,

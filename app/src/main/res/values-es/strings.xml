@@ -82,9 +82,9 @@ Total: %3$s</string>
     <string name="pro_status_free">Plan actual: Gratis · Incluye análisis básico y limpieza segura.</string>
     <string name="pro_status_active">Midiastore Pro activo</string>
     <string name="pro_status_pending">Compra pendiente de confirmación en Google Play</string>
-    <string name="pro_card_subtitle">La limpieza esencial es gratis para siempre. Elige un plan Pro para diagnóstico avanzado, apps sin uso (+90d) e informes auditados.</string>
-    <string name="pro_free_included">GRATIS PARA SIEMPRE · WhatsApp, duplicados exactos SHA-256, archivos grandes (&gt;10 MB), capturas antiguas (+30d) y papelera segura.</string>
-    <string name="pro_paid_included">PRO · Detector de apps sin uso (+90d), diagnóstico de fotos borrosas, informes auditados y soporte prioritario.</string>
+    <string name="pro_card_subtitle">La limpieza esencial es gratis para siempre. Elige un plan Pro para diagnóstico avanzado, apps sin uso (+90 días) e informes auditados.</string>
+    <string name="pro_free_included">GRATIS PARA SIEMPRE · WhatsApp, duplicados exactos SHA-256, archivos grandes (&gt;10 MB), capturas antiguas (+30 días) y papelera segura.</string>
+    <string name="pro_paid_included">PRO · Detector de apps sin uso (+90 días), diagnóstico de fotos borrosas, informes auditados y soporte prioritario.</string>
     <string name="home_cleanup_primary">Liberar espacio</string>
     <string name="share_app_chooser_title">Compartir con</string>
     <string name="share_app_message">Uso Midiastore para liberar espacio en el teléfono. Pruébala: %1$s</string>
@@ -209,7 +209,7 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="whatsapp_cat_videos">Videos de WhatsApp</string>
     <string name="whatsapp_cat_images">Imágenes y fotos de WhatsApp</string>
     <string name="whatsapp_cat_voice">Notas de voz y audio</string>
-    <string name="wa_scanning_message">Analizando archivos de WhatsApp y WhatsApp Business mediante MediaStore...</string>
+    <string name="wa_scanning_message">Analizando archivos de WhatsApp y WhatsApp Business mediante Midiastore...</string>
     <string name="wa_found_title">Archivos multimedia de WhatsApp encontrados</string>
     <string name="wa_cat_audio">Audio recibido</string>
     <string name="wa_cat_gifs">GIF animados</string>
@@ -258,7 +258,7 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="cleaner_home_items_count">%1$d elementos</string>
     <string name="cleaner_home_fallback_duplicates_title">Duplicados</string>
     <string name="cleaner_home_fallback_duplicates_sub">SHA-256</string>
-    <string name="cleaner_home_fallback_large_videos_title">Videos</string>
+    <string name="cleaner_home_fallback_large_videos_title">Vídeos</string>
     <string name="cleaner_home_fallback_large_videos_sub">&gt; 10 MB</string>
     <string name="cleaner_home_fallback_whatsapp_title">WhatsApp</string>
     <string name="cleaner_home_fallback_whatsapp_sub">Archivos</string>
@@ -268,7 +268,7 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="cleaner_home_fallback_blur_sub">Baja nitidez</string>
     <string name="pro_annual_savings_badge">MÁS ELEGIDO • AHORRA 56%</string>
     <string name="post_cleanup_relief_title">¡Espacio liberado con éxito!</string>
-    <string name="post_cleanup_relief_body">Acabas de liberar %1$s (%2$d archivo(s)) con seguridad.\n\nDesbloquea Midiastore Pro (apps sin uso +90d, informes auditados y soporte prioritario) ahorrando un 56%% en el Plan Anual.</string>
+    <string name="post_cleanup_relief_body">Acabas de liberar %1$s (%2$d archivo(s)) con seguridad.\n\nDesbloquea Midiastore Pro (apps sin uso +90 días, informes auditados y soporte prioritario) ahorrando un 56%% en el Plan Anual.</string>
     <string name="post_cleanup_relief_cta">Ver Plan Anual · Ahorra 56%</string>
     <string name="post_cleanup_relief_later">Ahora no</string>
     <string name="limited_access_banner">Acceso parcial a los archivos. Toca para permitir todas las fotos y videos</string>
@@ -325,4 +325,17 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="app_language_title">Idioma de la aplicación</string>
     <string name="app_language_system_default">Usar idioma del dispositivo</string>
     <string name="cleanup_dialog_mission_action">Mover %1$s a la papelera</string>
+    <string name="pro_plan_annual_title">Pro Anual</string>
+    <string name="pro_plan_monthly_title">Pro Mensual</string>
+    <string name="pro_plan_lifetime_title">Pro de por vida</string>
+    <string name="pro_plan_annual_description">Análisis global SHA-256 y limpieza por lotes ilimitada.</string>
+    <string name="pro_plan_monthly_description">Acceso completo a las funciones Pro con flexibilidad mensual.</string>
+    <string name="pro_plan_lifetime_description">Pago único, sin suscripción. Acceso permanente mediante Google Play Billing.</string>
+    <string name="pro_featured_badge">Recomendado</string>
+    <string name="pro_plan_active">Plan activo</string>
+    <string name="pro_plan_continue">Continuar</string>
+    <string name="local_label">En el dispositivo</string>
+    <string name="days_threshold_30">Más de 30 días</string>
+    <string name="days_threshold_90">Más de 90 días</string>
+    <string name="pro_on_device_badge">En el dispositivo · 0 MB</string>
 </resources>

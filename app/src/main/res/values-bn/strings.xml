@@ -83,7 +83,7 @@
     <string name="pro_status_active">Midiastore Pro সক্রিয়</string>
     <string name="pro_status_pending">Google Play-এ কেনাকাটা নিশ্চিত হওয়ার অপেক্ষায়</string>
     <string name="pro_card_subtitle">প্রয়োজনীয় ক্লিনআপ চিরকাল বিনামূল্যে। উন্নত ডায়াগনস্টিকস, ৯০+ দিন অব্যবহৃত অ্যাপ ও অডিট রিপোর্টের জন্য Pro প্ল্যান বেছে নিন।</string>
-    <string name="pro_free_included">চিরকাল বিনামূল্যে · WhatsApp, SHA-256 ডুপ্লিকেট, বড় ফাইল (&gt;10 MB), পুরনো স্ক্রিনশট (+30d) এবং নিরাপদ ট্র্যাশ।</string>
+    <string name="pro_free_included">চিরকাল বিনামূল্যে · WhatsApp, SHA-256 ডুপ্লিকেট, বড় ফাইল (&gt;10 MB), পুরনো স্ক্রিনশট (+30 দিন) এবং নিরাপদ ট্র্যাশ।</string>
     <string name="pro_paid_included">PRO · ৯০+ দিন অব্যবহৃত অ্যাপ শনাক্তকরণ, ঝাপসা ছবি যাচাই, অডিট রিপোর্ট ও অগ্রাধিকার সহায়তা।</string>
     <string name="home_cleanup_primary">জায়গা খালি করুন</string>
     <string name="share_app_chooser_title">শেয়ার করুন</string>
@@ -209,7 +209,7 @@
     <string name="whatsapp_cat_videos">WhatsApp ভিডিও</string>
     <string name="whatsapp_cat_images">WhatsApp ছবি</string>
     <string name="whatsapp_cat_voice">ভয়েস নোট ও অডিও</string>
-    <string name="wa_scanning_message">MediaStore-এর মাধ্যমে WhatsApp ও WhatsApp Business মিডিয়া স্ক্যান করা হচ্ছে...</string>
+    <string name="wa_scanning_message">Midiastore-এর মাধ্যমে WhatsApp ও WhatsApp Business মিডিয়া স্ক্যান করা হচ্ছে...</string>
     <string name="wa_found_title">WhatsApp মিডিয়া পাওয়া গেছে</string>
     <string name="wa_cat_audio">প্রাপ্ত অডিও</string>
     <string name="wa_cat_gifs">অ্যানিমেটেড GIF</string>
@@ -325,4 +325,17 @@
     <string name="app_language_title">অ্যাপের ভাষা</string>
     <string name="app_language_system_default">ডিভাইসের ভাষা ব্যবহার করুন</string>
     <string name="cleanup_dialog_mission_action">%1$s ট্র্যাশে সরান</string>
+    <string name="pro_plan_annual_title">Pro বার্ষিক প্ল্যান</string>
+    <string name="pro_plan_monthly_title">Pro মাসিক প্ল্যান</string>
+    <string name="pro_plan_lifetime_title">Pro আজীবন প্ল্যান</string>
+    <string name="pro_plan_annual_description">সম্পূর্ণ SHA-256 স্ক্যান ও সীমাহীন ব্যাচ পরিষ্কার।</string>
+    <string name="pro_plan_monthly_description">মাসিক নমনীয়তায় Pro-এর সব সুবিধা ব্যবহার করুন।</string>
+    <string name="pro_plan_lifetime_description">সাবস্ক্রিপশন ছাড়া এককালীন পেমেন্ট। Google Play Billing-এর মাধ্যমে স্থায়ী অ্যাক্সেস।</string>
+    <string name="pro_featured_badge">প্রস্তাবিত</string>
+    <string name="pro_plan_active">প্ল্যান সক্রিয়</string>
+    <string name="pro_plan_continue">চালিয়ে যান</string>
+    <string name="local_label">স্থানীয়</string>
+    <string name="days_threshold_30">৩০ দিনের বেশি</string>
+    <string name="days_threshold_90">৯০ দিনের বেশি</string>
+    <string name="pro_on_device_badge">ডিভাইসেই · ০ MB</string>
 </resources>

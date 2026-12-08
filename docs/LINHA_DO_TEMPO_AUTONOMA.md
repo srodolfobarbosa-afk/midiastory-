@@ -3708,3 +3708,13 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #601
 
 ---
+
+### 📍 [08/12/2026, 17:32:11] Corrigir auditoria dos 14 idiomas e bugs críticos v3.0.0 (Etapa 1/3)
+- **📖 Estudou / Leu:** docs/INDICE_MESTRE.md, CONTEXTO_MESTRE.md, README.md, CHECKLIST_PRODUCAO_VIVA.md, CHECKLIST_EVOLUCAO_CARBON.md, CONTINUATION_HANDOFF.md, PLAY_CONSOLE_PRODUCTION_APPLICATION_READY.md, LINHA_DO_TEMPO_AUTONOMA.md, memória Supabase e estado 360°
+- **⚙️ Tentou / Executou:** Criar branch feat/v3.0.0-cerebro-offline; auditar 14 catálogos XML com Node; corrigir traduções e paridade 335/335; ajustar debug gate, trial real do Billing, datas no Locale ativo, loop de permissão parcial e fala da Maria; validar XML e commit
+- **⚠️ Erros Encontrados:** Estado inicial tinha uma edição local em docs/MOTOR_CRESCIMENTO_META.md e .firebase/ não rastreada; preservados e excluídos do staging. Nenhum build local executado por instrução.
+- **🔧 Como Corrigiu:** Traduções ampliadas em italiano, coreano, bengali, russo, indonésio, hindi e francês; todas as 14 localidades ficaram com 335/335 chaves. Trial só é sinalizado quando ProductDetails retorna oferta gratuita real; preview de Pro limitado por BuildConfig.DEBUG; sessão parcial reconhecida ao voltar das Configurações; datas usam Locale do app; TTS expande abreviações e mantém QUEUE_FLUSH; UI Pro usa recursos localizados.
+- **🎯 Conclusão:** Commit 9881967 criado na feat/v3.0.0-cerebro-offline com a mensagem solicitada. Node validou os 14 XMLs, zero chaves ausentes/extras, zero vazamento exato não permitido e zero MediaStore visível. Tag v2.8.2-carbon-baseline presente e intocada; CI/build ainda não executado.
+- *Registro Supabase:* Memory #602
+
+---

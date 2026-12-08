@@ -1,3 +1,15 @@
+# Checkpoint 2026-12-08 — v3.0.0 Etapa 1/3 (paridade de idiomas e bugs críticos)
+
+- Branch: `feat/v3.0.0-cerebro-offline`.
+- Commit: `fix(v3.0): 14-locale parity, permission loop, debug gate, and Maria TTS`.
+- Catálogos Android: Node validou XML válido e 335/335 chaves em cada uma das 14 localidades; zero ausentes/extras, zero correspondências exatas de inglês fora de nomes/marcas/termos técnicos permitidos e zero ocorrência visível de `MediaStore`.
+- Corrigidos textos em `values-it`, `values-ko`, `values-bn`, `values-ru`, `values-in`, `values-hi` e `values-fr`; datas e limites usam a localidade/unidade do idioma. `ProScreen` e badge de IA no aparelho passaram a usar recursos localizados.
+- Preview de Pro fica protegido por `BuildConfig.DEBUG`. Trial só aparece quando o catálogo Play Billing fornece uma oferta gratuita real. Acesso parcial fica reconhecido após continuar com a seleção ou voltar às Configurações. TTS expande limites de 90 dias e interrompe a fala anterior com `QUEUE_FLUSH`/stop na troca de aba.
+- Verificação executada: auditoria Node dos XMLs e `git diff --check`. Gradle/build local não executado conforme instrução; validação CI ainda pendente. Tag `v2.8.2-carbon-baseline` permanece presente e intocada.
+- O diff inicial em `docs/MOTOR_CRESCIMENTO_META.md` e `.firebase/` foram preservados fora do commit. Nenhum script temporário permaneceu no repositório.
+- Registro de memória Supabase: #602; linha do tempo atualizada em `docs/LINHA_DO_TEMPO_AUTONOMA.md`.
+
+---
 ## Checkpoint 2026-11-28 (Atualização 2) — Erro Meta `2534041` Resolvido (`200 OK`) + Funil Maria 3-Mensagens na Inbox Direct
 
 - **Meta Graph API `/conversations?platform=instagram` Destravada (`HTTP 200 OK`):** após o fundador ativar *Permitir acesso às mensagens* no `@aconteceunobr`, o `errorSubcode: 2534041` desapareceu (`messagingEndpointProbe.ok = true`).

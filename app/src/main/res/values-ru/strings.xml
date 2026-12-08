@@ -114,7 +114,7 @@
     <string name="pro_unused_apps_never_used">Не открывался последние 90 дней</string>
     <string name="pro_unused_apps_permission_denied">Доступ к использованию не разрешен.</string>
     <string name="pro_purchase_unavailable_notice">Не удалось загрузить планы из Google Play.</string>
-    <string name="plan_annual_default">Midiastore Pro Annual Best Value · See local price</string>
+    <string name="plan_annual_default">Midiastore Pro на год (рекомендуем) · узнать местную цену</string>
     <string name="plan_annual_with_price">Midiastore Pro на год · %1$s/год</string>
     <string name="plan_annual_with_price_and_discount">Midiastore Pro на год (экономия %2$d%%) · %1$s/год</string>
     <string name="plan_monthly_default">Midiastore Pro Ежемесячно · Посмотреть цену в местном магазине Play Store</string>
@@ -201,13 +201,15 @@
     <string name="select_all_page_button">☑ Select page (%1$d)</string>
     <string name="tester_vip_activate_button">Активировать бесплатный план Pro (бонус тестера)</string>
     <string name="tester_vip_active_button">VIP-бонус для тестера активен (разблокирован план Pro)</string>
-    <string name="tester_vip_status_badge">Pro VIP Plan Active (Official Tester Bonus)</string>
+    <string name="tester_vip_status_badge">План Pro активен (бонус официального тестировщика)</string>
     <string name="whatsapp_cleaner_title">Smart WhatsApp Cleaner</string>
-    <string name="whatsapp_cleaner_empty">No WhatsApp media files were found in authorized folders on this device.\n\nYou can scan for Large Files or browse all files in the Files tab.</string>
+    <string name="whatsapp_cleaner_empty">На этом устройстве не найдены медиафайлы WhatsApp.
+
+Можно найти большие файлы или просмотреть все файлы на вкладке «Файлы».</string>
     <string name="whatsapp_cat_videos">Видео в WhatsApp</string>
     <string name="whatsapp_cat_images">Изображения и фотографии WhatsApp</string>
     <string name="whatsapp_cat_voice">Голосовые заметки и аудио</string>
-    <string name="wa_scanning_message">Сканирование медиафайлов WhatsApp и WhatsApp Business через MediaStore...</string>
+    <string name="wa_scanning_message">Сканирование медиафайлов WhatsApp и WhatsApp Business через Midiastore...</string>
     <string name="wa_found_title">WhatsApp Media найден</string>
     <string name="wa_cat_audio">Получено аудио</string>
     <string name="wa_cat_gifs">Анимированные GIF-файлы</string>
@@ -323,4 +325,17 @@
     <string name="app_language_title">Язык приложения</string>
     <string name="app_language_system_default">Язык устройства</string>
     <string name="cleanup_dialog_mission_action">Переместить %1$s в корзину</string>
+    <string name="pro_plan_annual_title">Pro на год</string>
+    <string name="pro_plan_monthly_title">Pro на месяц</string>
+    <string name="pro_plan_lifetime_title">Pro навсегда</string>
+    <string name="pro_plan_annual_description">Полное сканирование SHA-256 и неограниченная пакетная очистка.</string>
+    <string name="pro_plan_monthly_description">Полный доступ к Pro с помесячной оплатой.</string>
+    <string name="pro_plan_lifetime_description">Разовый платёж без подписки. Постоянный доступ через Google Play Billing.</string>
+    <string name="pro_featured_badge">Рекомендуем</string>
+    <string name="pro_plan_active">План активен</string>
+    <string name="pro_plan_continue">Продолжить</string>
+    <string name="local_label">Локально</string>
+    <string name="days_threshold_30">Более 30 дней</string>
+    <string name="days_threshold_90">Более 90 дней</string>
+    <string name="pro_on_device_badge">На устройстве · 0 МБ</string>
 </resources>

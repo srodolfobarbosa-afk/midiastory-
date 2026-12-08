@@ -207,7 +207,7 @@
     <string name="whatsapp_cat_videos">WhatsApp 動画</string>
     <string name="whatsapp_cat_images">WhatsApp 画像・写真</string>
     <string name="whatsapp_cat_voice">ボイスメッセージ・音声</string>
-    <string name="wa_scanning_message">MediaStore経由でWhatsAppメディアをスキャン中...</string>
+    <string name="wa_scanning_message">Midiastore経由でWhatsAppメディアをスキャン中...</string>
     <string name="wa_found_title">WhatsAppメディアが見つかりました</string>
     <string name="wa_cat_audio">受信した音声</string>
     <string name="wa_cat_gifs">アニメGIF</string>
@@ -323,4 +323,17 @@
     <string name="app_language_title">アプリの言語</string>
     <string name="app_language_system_default">端末の言語を使用</string>
     <string name="cleanup_dialog_mission_action">%1$s をゴミ箱に移動</string>
+    <string name="pro_plan_annual_title">Pro 年間プラン</string>
+    <string name="pro_plan_monthly_title">Pro 月間プラン</string>
+    <string name="pro_plan_lifetime_title">Pro 永久プラン</string>
+    <string name="pro_plan_annual_description">SHA-256 の全体スキャンと無制限の一括クリーンアップ。</string>
+    <string name="pro_plan_monthly_description">月ごとの柔軟な支払いで Pro の全機能を利用できます。</string>
+    <string name="pro_plan_lifetime_description">サブスクリプション不要の一回払い。Google Play Billing 経由で永久に利用できます。</string>
+    <string name="pro_featured_badge">おすすめ</string>
+    <string name="pro_plan_active">プラン有効</string>
+    <string name="pro_plan_continue">続行</string>
+    <string name="local_label">ローカル</string>
+    <string name="days_threshold_30">30日以上</string>
+    <string name="days_threshold_90">90日以上</string>
+    <string name="pro_on_device_badge">端末内 · 0 MB</string>
 </resources>

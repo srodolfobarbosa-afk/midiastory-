@@ -49,6 +49,7 @@ internal object MariaLocalizedSpeech {
         if (!contextReady) return false
 
         val requestedLocale = AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
+        val spokenText = expandDayAbbreviations(text, requestedLocale)
         return withContext(Dispatchers.Main.immediate) {
             val engine = tts ?: return@withContext false
             suspendCancellableCoroutine { continuation ->
@@ -66,11 +67,32 @@ internal object MariaLocalizedSpeech {
                 // Resolve the active app locale immediately before each utterance.
                 runCatching { engine.setLanguage(requestedLocale) }
                 val result = runCatching {
-                    engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+                    engine.speak(spokenText, TextToSpeech.QUEUE_FLUSH, null, id)
                 }.getOrDefault(TextToSpeech.ERROR)
                 if (result == TextToSpeech.ERROR) finish(id, false)
             }
         }
+    }
+
+    private fun expandDayAbbreviations(text: String, locale: Locale): String {
+        val days = when (locale.language.lowercase(Locale.ROOT)) {
+            "pt" -> "90 dias"
+            "es" -> "90 días"
+            "fr" -> "90 jours"
+            "de" -> "90 Tage"
+            "it" -> "90 giorni"
+            "id", "in" -> "90 hari"
+            "hi" -> "90 दिन"
+            "ar" -> "90 يومًا"
+            "zh" -> "90天"
+            "ja" -> "90日"
+            "ko" -> "90일"
+            "bn" -> "৯০ দিন"
+            "ru" -> "90 дней"
+            else -> "90 days"
+        }
+        val compactDayCount = Regex("(?:\\+\\s*90\\s*[dDhHtTjJ]|90\\s*[dDhHtTjJ]\\s*\\+)")
+        return compactDayCount.replace(text, days)
     }
 
     private fun initializeResult(context: Context): CompletableDeferred<Boolean> {

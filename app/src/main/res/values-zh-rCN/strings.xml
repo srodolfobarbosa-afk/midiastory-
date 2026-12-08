@@ -207,7 +207,7 @@
     <string name="whatsapp_cat_videos">WhatsApp 视频</string>
     <string name="whatsapp_cat_images">WhatsApp 图片与照片</string>
     <string name="whatsapp_cat_voice">语音消息与音频</string>
-    <string name="wa_scanning_message">正在通过 MediaStore 扫描 WhatsApp 媒体...</string>
+    <string name="wa_scanning_message">正在通过 Midiastore 扫描 WhatsApp 媒体...</string>
     <string name="wa_found_title">已找到 WhatsApp 媒体</string>
     <string name="wa_cat_audio">收到的音频</string>
     <string name="wa_cat_gifs">动态 GIF</string>
@@ -323,4 +323,17 @@
     <string name="app_language_title">应用语言</string>
     <string name="app_language_system_default">跟随系统语言</string>
     <string name="cleanup_dialog_mission_action">将 %1$s 移至回收站</string>
+    <string name="pro_plan_annual_title">Pro 年度版</string>
+    <string name="pro_plan_monthly_title">Pro 月度版</string>
+    <string name="pro_plan_lifetime_title">Pro 终身版</string>
+    <string name="pro_plan_annual_description">全局 SHA-256 扫描和不限量批量清理。</string>
+    <string name="pro_plan_monthly_description">灵活月付，使用全部 Pro 功能。</string>
+    <string name="pro_plan_lifetime_description">一次性付款，无需订阅。通过 Google Play Billing 永久使用。</string>
+    <string name="pro_featured_badge">推荐</string>
+    <string name="pro_plan_active">方案已启用</string>
+    <string name="pro_plan_continue">继续</string>
+    <string name="local_label">本地</string>
+    <string name="days_threshold_30">超过 30 天</string>
+    <string name="days_threshold_90">超过 90 天</string>
+    <string name="pro_on_device_badge">设备本地 · 0 MB</string>
 </resources>

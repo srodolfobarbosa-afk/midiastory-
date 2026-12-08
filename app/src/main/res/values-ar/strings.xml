@@ -209,7 +209,7 @@
     <string name="whatsapp_cat_videos">فيديوهات WhatsApp</string>
     <string name="whatsapp_cat_images">صور WhatsApp</string>
     <string name="whatsapp_cat_voice">رسائل صوتية وملفات صوتية</string>
-    <string name="wa_scanning_message">جارٍ فحص وسائط WhatsApp وWhatsApp Business عبر MediaStore...</string>
+    <string name="wa_scanning_message">جارٍ فحص وسائط WhatsApp وWhatsApp Business عبر Midiastore...</string>
     <string name="wa_found_title">تم العثور على وسائط WhatsApp</string>
     <string name="wa_cat_audio">صوت مستلم</string>
     <string name="wa_cat_gifs">صور GIF متحركة</string>
@@ -325,4 +325,17 @@
     <string name="app_language_title">لغة التطبيق</string>
     <string name="app_language_system_default">استخدام لغة الجهاز</string>
     <string name="cleanup_dialog_mission_action">نقل %1$s إلى المهملات</string>
+    <string name="pro_plan_annual_title">Pro سنوي</string>
+    <string name="pro_plan_monthly_title">Pro شهري</string>
+    <string name="pro_plan_lifetime_title">Pro مدى الحياة</string>
+    <string name="pro_plan_annual_description">فحص SHA-256 شامل وتنظيف مجموعات بلا حدود.</string>
+    <string name="pro_plan_monthly_description">وصول كامل إلى ميزات Pro مع مرونة شهرية.</string>
+    <string name="pro_plan_lifetime_description">دفعة واحدة بلا اشتراك. وصول دائم عبر Google Play Billing.</string>
+    <string name="pro_featured_badge">موصى به</string>
+    <string name="pro_plan_active">الخطة نشطة</string>
+    <string name="pro_plan_continue">متابعة</string>
+    <string name="local_label">محلي</string>
+    <string name="days_threshold_30">أكثر من 30 يومًا</string>
+    <string name="days_threshold_90">أكثر من 90 يومًا</string>
+    <string name="pro_on_device_badge">على الجهاز · 0 ميجابايت</string>
 </resources>

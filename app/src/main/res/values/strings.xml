@@ -26,7 +26,7 @@ Total: %3$s</string>
     <string name="filter_all">All files</string>
     <string name="filter_large_10mb">Large (over 10 MB)</string>
     <string name="filter_same_size">Exact copies (SHA-256)</string>
-    <string name="filter_screenshots_30d">Screenshots (+30d)</string>
+    <string name="filter_screenshots_30d">Screenshots (+30 days)</string>
     <string name="filter_older_30d">Older (+30 days)</string>
     <string name="files_filter_all">All</string>
     <string name="files_filter_duplicates">Duplicates</string>
@@ -83,7 +83,7 @@ Total: %3$s</string>
     <string name="pro_status_active">Midiastore Pro active</string>
     <string name="pro_status_pending">Purchase pending confirmation on Google Play</string>
     <string name="pro_card_subtitle">Essential cleanup is free forever. Choose a Pro plan for 90-day unused apps, blurry photo diagnostics &amp; audited reports.</string>
-    <string name="pro_free_included">FREE FOREVER · WhatsApp, SHA-256 Exact Duplicates, Large Files (&gt;10 MB), Old Screenshots (+30d) &amp; Safe Trash.</string>
+    <string name="pro_free_included">FREE FOREVER · WhatsApp, SHA-256 Exact Duplicates, Large Files (&gt;10 MB), Old Screenshots (+30 days) &amp; Safe Trash.</string>
     <string name="pro_paid_included">PRO · 90-day Unused Apps Detector, Blurry Photo Diagnostics, Audited Reports &amp; Priority Support.</string>
     <string name="home_cleanup_primary">Scan &amp; Clean</string>
     <string name="share_app_chooser_title">Share with</string>
@@ -141,7 +141,7 @@ Total: %3$s</string>
     <string name="oaas_mission_large">Find large files (over 10 MB)</string>
     <string name="oaas_mission_duplicates">Find exact copies (SHA-256) · Free</string>
     <string name="oaas_mission_old">Find files older than 30 days · Free</string>
-    <string name="oaas_mission_screenshots">Find old screenshots (+30d) · Free</string>
+    <string name="oaas_mission_screenshots">Find old screenshots (+30 days) · Free</string>
     <string name="oaas_flywheel_summary">History on this device: %1$d analyses prepared · %2$d items reviewed · %3$s deleted and confirmed</string>
     <string name="oaas_custom_goal_hint">What else would you like to find?</string>
     <string name="oaas_custom_goal_submit">Save suggestion</string>
@@ -207,7 +207,7 @@ Total: %3$s</string>
     <string name="whatsapp_cat_videos">WhatsApp Videos</string>
     <string name="whatsapp_cat_images">WhatsApp Images &amp; Photos</string>
     <string name="whatsapp_cat_voice">Voice Notes &amp; Audio</string>
-    <string name="wa_scanning_message">Scanning WhatsApp and WhatsApp Business media via MediaStore...</string>
+    <string name="wa_scanning_message">Scanning WhatsApp and WhatsApp Business media via Midiastore...</string>
     <string name="wa_found_title">WhatsApp Media Found</string>
     <string name="wa_cat_audio">Received Audio</string>
     <string name="wa_cat_gifs">Animated GIFs</string>
@@ -266,7 +266,7 @@ Total: %3$s</string>
     <string name="cleaner_home_fallback_blur_sub">Low sharpness</string>
     <string name="pro_annual_savings_badge">MOST POPULAR • SAVE 56%</string>
     <string name="post_cleanup_relief_title">Space freed successfully!</string>
-    <string name="post_cleanup_relief_body">You just safely freed %1$s (%2$d file(s)).\n\nUnlock Midiastore Pro (unused apps 90d+, audited reports &amp; priority support) and save 56%% with the Annual Plan.</string>
+    <string name="post_cleanup_relief_body">You just safely freed %1$s (%2$d file(s)).\n\nUnlock Midiastore Pro (unused apps 90 days+, audited reports &amp; priority support) and save 56%% with the Annual Plan.</string>
     <string name="post_cleanup_relief_cta">Unlock Annual Plan · Save 56%</string>
     <string name="post_cleanup_relief_later">Not now</string>
     <string name="limited_access_banner">Partial media access. Tap to allow all photos and videos</string>
@@ -323,4 +323,17 @@ Total: %3$s</string>
     <string name="app_language_title">App language</string>
     <string name="app_language_system_default">Use device language</string>
     <string name="cleanup_dialog_mission_action">Move %1$s to trash</string>
+    <string name="local_label">Local</string>
+    <string name="days_threshold_30">30 days+</string>
+    <string name="days_threshold_90">90 days+</string>
+    <string name="pro_plan_annual_title">Annual Pro</string>
+    <string name="pro_plan_monthly_title">Monthly Pro</string>
+    <string name="pro_plan_lifetime_title">Lifetime Pro</string>
+    <string name="pro_plan_annual_description">Global SHA-256 scan and unlimited batch cleanup.</string>
+    <string name="pro_plan_monthly_description">Full access to Pro features with monthly flexibility.</string>
+    <string name="pro_plan_lifetime_description">One-time payment with no subscription. Permanent access through Google Play Billing.</string>
+    <string name="pro_featured_badge">Recommended</string>
+    <string name="pro_plan_active">Plan active</string>
+    <string name="pro_plan_continue">Continue</string>
+    <string name="pro_on_device_badge">On-device · 0 MB</string>
 </resources>

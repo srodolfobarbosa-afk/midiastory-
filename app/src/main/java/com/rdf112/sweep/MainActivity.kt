@@ -583,6 +583,9 @@ class MainActivity : AppCompatActivity() {
     private var autoRetriedStaleMission: DesiredOutcomeMission? = null
     private var autoInitialCleanupScanLaunched: Boolean = false
 
+    private fun activeAppLocale(): Locale =
+        AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
+
     private fun hasFullVisualAccess(): Boolean = when {
         Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2 ->
             isGranted(Manifest.permission.READ_EXTERNAL_STORAGE)
@@ -599,6 +602,7 @@ class MainActivity : AppCompatActivity() {
         awaitingPermissionSettingsReturn = false
         lastHadFullVisualAccess = nowFullVisual
         if (nowFullVisual) limitedAccessAcknowledged = false
+        else if (returnedFromSettingsWithAccess) limitedAccessAcknowledged = true
         homeComposeState.value = homeComposeState.value.copy(
             needsMediaPermissionPrompt = !nowFullVisual,
         )
@@ -719,8 +723,7 @@ class MainActivity : AppCompatActivity() {
                 val billingAccessState by billingGateway.accessState.collectAsStateWithLifecycle()
                 val catalogMap by billingGateway.catalog.collectAsStateWithLifecycle()
                 val annualItem = catalogMap[BillingStatePolicy.PRODUCT_ANNUAL]
-                val hasAnnualTrialNow = (annualItem?.hasFreeTrialOffer == true) ||
-                    (isDevelopmentBuild && (annualItem == null || !annualItem.isAvailable))
+                val hasAnnualTrialNow = annualItem?.hasFreeTrialOffer == true
                 val isProNow = billingAccessState == ProAccessSummaryState.PRO_GRANTED ||
                     isTesterVipProEnabled() ||
                     (isDevelopmentBuild && debugProPreviewEnabled)
@@ -1780,7 +1783,7 @@ class MainActivity : AppCompatActivity() {
             addView(label(getString(R.string.pro_purchase_unavailable_notice), 10.5f, R.color.sweep_muted, false), top(6))
         }
 
-        if (isDevelopmentBuild) {
+        if (BuildConfig.DEBUG) {
             val debugPreviewButton = button(getString(R.string.pro_debug_preview_off)) {
                 debugProPreviewEnabled = !debugProPreviewEnabled
                 debugProPreviewButton?.text = getString(
@@ -1925,21 +1928,21 @@ class MainActivity : AppCompatActivity() {
             mission = CleanMission.OLD_SCREENSHOTS,
             title = getString(R.string.cleaner_home_fallback_screenshots_title),
             subtitle = getString(R.string.cleaner_home_fallback_screenshots_sub),
-            sizeLabel = "> 30d",
+            sizeLabel = getString(R.string.days_threshold_30),
             itemCount = 0,
         ),
         CleanCollectionUiModel(
             mission = CleanMission.WHATSAPP,
             title = getString(R.string.cleaner_home_fallback_whatsapp_title),
             subtitle = getString(R.string.cleaner_home_fallback_whatsapp_sub),
-            sizeLabel = "MediaStore",
+            sizeLabel = "Midiastore",
             itemCount = 0,
         ),
         CleanCollectionUiModel(
             mission = CleanMission.BLURRY_PHOTOS,
             title = getString(R.string.cleaner_home_fallback_blur_title),
             subtitle = getString(R.string.cleaner_home_fallback_blur_sub),
-            sizeLabel = "Local",
+            sizeLabel = getString(R.string.local_label),
             itemCount = 0,
         ),
     )
@@ -2205,10 +2208,9 @@ class MainActivity : AppCompatActivity() {
             stylePlanPurchaseButton(button, (product?.isAvailable == true) || isDevelopmentBuild)
         }
 
-        val isDevFallbackPreview = isDevelopmentBuild && (annual == null || !annual.isAvailable)
-        val hasTrialOffer = (annual?.hasFreeTrialOffer == true) || isDevFallbackPreview
+        val hasTrialOffer = annual?.hasFreeTrialOffer == true
         val displayAnnualPrice = annual?.formattedPrice?.takeIf { it.isNotBlank() }
-            ?: if (isDevFallbackPreview) "R$ 79,99" else null
+            ?: if (BuildConfig.DEBUG && (annual == null || !annual.isAvailable)) "R$ 79,99" else null
         latestAnnualHasFreeTrial = hasTrialOffer && !displayAnnualPrice.isNullOrBlank()
         latestAnnualFormattedPrice = displayAnnualPrice
 
@@ -2228,8 +2230,8 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.plan_annual_with_price, annual.formattedPrice)
                 }
             }
-        } else if (isDevelopmentBuild) {
-            getString(R.string.plan_annual_free_trial_cta, "R$ 79,99")
+        } else if (BuildConfig.DEBUG) {
+            getString(R.string.plan_annual_with_price, "R$ 79,99")
         } else if (annual != null && !annual.isAvailable) {
             getString(R.string.plan_annual_unavailable)
         } else {
@@ -3756,7 +3758,7 @@ class MainActivity : AppCompatActivity() {
                     .show()
                 return@launch
             }
-            val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM)
+            val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, activeAppLocale())
             val labels = suggestions.map { app ->
                 val usage = if (app.lastUsedMillis > 0L) {
                     getString(R.string.pro_unused_apps_last_used, dateFormat.format(Date(app.lastUsedMillis)))
@@ -4164,7 +4166,7 @@ class MainActivity : AppCompatActivity() {
             true,
         ), top(3))
         val date = record.dateModifiedEpochSeconds?.let {
-            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it * 1000L))
+            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, activeAppLocale()).format(Date(it * 1000L))
         } ?: getString(R.string.date_unavailable)
         val shaBadge = if (record.isProtected || record.duplicateReferenceSnapshot != null) {
             getString(R.string.exact_copy_badge)
