@@ -195,7 +195,7 @@ class SystemRepairNavigator(private val context: Context) {
     fun open(target: DoctorRepairTarget): Boolean = when (target) {
         DoctorRepairTarget.STORAGE_SETTINGS -> launchFirst(
             Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
-            Intent(Settings.ACTION_MANAGE_STORAGE),
+            Intent("android.os.storage.action.MANAGE_STORAGE"),
         )
         DoctorRepairTarget.MANAGE_APPS -> launchFirst(
             Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS),
@@ -203,7 +203,7 @@ class SystemRepairNavigator(private val context: Context) {
         )
         DoctorRepairTarget.BATTERY_SETTINGS -> launchFirst(
             Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS),
-            Intent(Settings.ACTION_POWER_USAGE_SUMMARY),
+            Intent("android.intent.action.POWER_USAGE_SUMMARY"),
         )
         DoctorRepairTarget.PRIVACY_SETTINGS -> launchFirst(
             Intent(Settings.ACTION_PRIVACY_SETTINGS),

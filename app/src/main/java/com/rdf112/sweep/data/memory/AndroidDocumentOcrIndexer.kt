@@ -22,7 +22,7 @@ data class ImageCandidate(
 
 /** Queries and OCRs only locally accessible MediaStore images; no remote model or upload is used. */
 class AndroidDocumentOcrIndexer(
-    context: Context,
+    private val context: Context,
     private val store: DocumentIndexStore = DocumentIndexStore(context),
     private val resolver: ContentResolver = context.applicationContext.contentResolver,
 ) {
@@ -51,7 +51,7 @@ class AndroidDocumentOcrIndexer(
 
     private suspend fun recognize(uriString: String): String = suspendCancellableCoroutine { continuation ->
         val task = try {
-            recognizer.process(InputImage.fromFilePath(resolver, Uri.parse(uriString)))
+            recognizer.process(InputImage.fromFilePath(context, Uri.parse(uriString)))
         } catch (error: Exception) {
             continuation.resumeWithException(error)
             return@suspendCancellableCoroutine

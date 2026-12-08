@@ -608,17 +608,19 @@ private fun StorageNowBanner(
                         )
                     } else {
                         val sweepAngle = (state.usedFraction.coerceIn(0f, 1f)) * 360f
+                        val trackColor = MidiastoreColors.CardSurfaceAlt
+                        val progressColor = MidiastoreColors.AccentBlue
                         Canvas(modifier = Modifier.size(50.dp)) {
                             val strokePx = 5.5.dp.toPx()
                             drawArc(
-                                color = MidiastoreColors.CardSurfaceAlt,
+                                color = trackColor,
                                 startAngle = 0f,
                                 sweepAngle = 360f,
                                 useCenter = false,
                                 style = Stroke(width = strokePx),
                             )
                             drawArc(
-                                color = MidiastoreColors.AccentBlue,
+                                color = progressColor,
                                 startAngle = -90f,
                                 sweepAngle = sweepAngle.coerceAtLeast(12f),
                                 useCenter = false,

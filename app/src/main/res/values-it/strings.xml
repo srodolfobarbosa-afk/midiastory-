@@ -266,7 +266,7 @@ Totale: %3$s</string>
     <string name="cleaner_home_fallback_blur_sub">Nitidezza ridotta</string>
     <string name="pro_annual_savings_badge">PIÙ SCELTO · RISPARMIA IL 56%</string>
     <string name="post_cleanup_relief_title">Spazio liberato in sicurezza!</string>
-    <string name="post_cleanup_relief_body">Hai appena liberato in sicurezza %1$s (%2$d file).\n\nSblocca Midiastore Pro (app inutilizzate da oltre 90 giorni, report verificati e assistenza prioritaria) e risparmia il 56% con il piano annuale.</string>
+    <string name="post_cleanup_relief_body">Hai appena liberato in sicurezza %1$s (%2$d file).\n\nSblocca Midiastore Pro (app inutilizzate da oltre 90 giorni, report verificati e assistenza prioritaria) e risparmia il 56%% con il piano annuale.</string>
     <string name="post_cleanup_relief_cta">Sblocca il piano Annuale · Risparmia il 56%</string>
     <string name="post_cleanup_relief_later">Non ora</string>
     <string name="limited_access_banner">Accesso parziale ai contenuti multimediali. Tocca per consentire tutte le foto e i video</string>
