@@ -18,6 +18,7 @@ import com.rdf112.sweep.domain.operations.RestoreReconciliationResult
 import com.rdf112.sweep.domain.operations.RevalidatedMediaItem
 import com.rdf112.sweep.domain.operations.RevalidatedOperationPlan
 import com.rdf112.sweep.domain.operations.TrashRecoveryLedger
+import com.rdf112.sweep.data.memory.DocumentIndexStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -38,8 +39,17 @@ class AndroidTrashOperationCoordinator(
     private val appContext = context.applicationContext
     private val hashRepository: MediaPageRepository = AndroidMediaPageRepository(appContext, resolver)
     private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val documentIndexStore by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        DocumentIndexStore(appContext)
+    }
 
     fun supportsSystemTrash(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+
+    /** Initializes the local protection index off the UI thread before file selection is enabled. */
+    fun warmProtectionIndex(): Boolean = runCatching {
+        documentIndexStore.count()
+        true
+    }.getOrDefault(false)
 
     /** Android 10 supports permanent deletion through RecoverableSecurityException consent. */
     // minSdk is 29, where direct deletion and RecoverableSecurityException are available.
@@ -50,7 +60,7 @@ class AndroidTrashOperationCoordinator(
      * the returned system IntentSender and retry this same URI only after RESULT_OK.
      */
     suspend fun deleteApi29Item(record: MediaRecord): Api29DeleteAttempt = withContext(Dispatchers.IO) {
-        if (Build.VERSION.SDK_INT != Build.VERSION_CODES.Q || !record.isSelectable || record.isProtected) {
+        if (Build.VERSION.SDK_INT != Build.VERSION_CODES.Q || !record.isSelectable || isProtected(record)) {
             return@withContext Api29DeleteAttempt.NotDeleted("unsupported_api_or_ineligible")
         }
         val revalidation = revalidateSingleRecord(record)
@@ -88,7 +98,7 @@ class AndroidTrashOperationCoordinator(
     ): RevalidatedOperationPlan = withContext(Dispatchers.IO) {
         val evaluated = ArrayList<RevalidatedMediaItem>(selectedRecords.size)
         for (record in selectedRecords) {
-            val reason = if (!record.isSelectable || record.isProtected) {
+            val reason = if (!record.isSelectable || isProtected(record)) {
                 ItemRevalidationReason.PROTECTED_OR_INELIGIBLE
             } else {
                 revalidateSingleRecord(record)
@@ -217,6 +227,7 @@ class AndroidTrashOperationCoordinator(
 
     fun createTrashIntentSender(uriBatch: List<String>, moveToTrash: Boolean): IntentSender? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || uriBatch.isEmpty()) return null
+        if (moveToTrash && hasProtectedOrCritical(uriBatch)) return null
         return runCatching {
             val uris = uriBatch.map(Uri::parse)
             MediaStore.createTrashRequest(resolver, uris, moveToTrash).intentSender
@@ -225,6 +236,7 @@ class AndroidTrashOperationCoordinator(
 
     fun createPermanentDeleteIntentSender(uriBatch: List<String>): IntentSender? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || uriBatch.isEmpty()) return null
+        if (hasProtectedOrCritical(uriBatch)) return null
         return runCatching {
             val uris = uriBatch.map(Uri::parse)
             MediaStore.createDeleteRequest(resolver, uris).intentSender
@@ -305,6 +317,17 @@ class AndroidTrashOperationCoordinator(
             }
         }
     }
+
+    /** Local protection metadata is checked again immediately before any destructive request. */
+    private fun isProtected(record: MediaRecord): Boolean =
+        record.isProtected || isProtectedForCleanup(record.uri)
+
+    /** Returns whether a URI is shielded by user protection or a sensitive indexed category. */
+    fun isProtectedForCleanup(uri: String): Boolean =
+        runCatching { documentIndexStore.isProtectedOrCritical(uri) }.getOrDefault(true)
+
+    private fun hasProtectedOrCritical(uris: Collection<String>): Boolean =
+        runCatching { documentIndexStore.hasProtectedOrCritical(uris) }.getOrDefault(true)
 
     companion object {
         private const val MAX_DUPLICATE_REVALIDATION_BYTES = 2L * 1024L * 1024L * 1024L

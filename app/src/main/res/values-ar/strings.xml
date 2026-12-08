@@ -338,4 +338,25 @@
     <string name="days_threshold_30">أكثر من 30 يومًا</string>
     <string name="days_threshold_90">أكثر من 90 يومًا</string>
     <string name="pro_on_device_badge">على الجهاز · 0 ميجابايت</string>
+    <string name="memory_open_button">فتح الذاكرة الفورية</string>
+    <string name="memory_title">الذاكرة الفورية</string>
+    <string name="memory_back">رجوع</string>
+    <string name="memory_search_hint">ابحث عن Pix والفواتير وWi-Fi والوصفات...</string>
+    <string name="memory_category_all">الكل</string>
+    <string name="memory_category_pix_receipt">إيصالات Pix</string>
+    <string name="memory_category_bill_boleto">الفواتير</string>
+    <string name="memory_category_password_wifi">كلمات مرور Wi-Fi</string>
+    <string name="memory_category_doc_health">مستندات صحية</string>
+    <string name="memory_category_other">أخرى</string>
+    <string name="memory_copy_text">نسخ النص</string>
+    <string name="memory_text_copied">تم نسخ النص</string>
+    <string name="memory_protect">حماية</string>
+    <string name="memory_protected">محمِيّ</string>
+    <string name="memory_unprotect">إلغاء الحماية</string>
+    <string name="memory_empty">لا توجد نتائج بعد</string>
+    <string name="memory_no_text">لم يتم العثور على نص في هذه الصورة.</string>
+    <string name="memory_indexing">جارٍ الفهرسة على هذا الجهاز…</string>
+    <string name="memory_free_limit">الخطة المجانية: حتى 100 صورة حديثة و10 عناصر محمية.</string>
+    <string name="memory_preview_description">معاينة الصورة</string>
+    <string name="memory_count_format">%1$d عناصر</string>
 </resources>

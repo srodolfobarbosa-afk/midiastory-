@@ -338,4 +338,25 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="days_threshold_30">Über 30 Tage</string>
     <string name="days_threshold_90">Über 90 Tage</string>
     <string name="pro_on_device_badge">Direkt auf dem Gerät · 0 MB</string>
+    <string name="memory_open_button">Sofortspeicher öffnen</string>
+    <string name="memory_title">Sofortspeicher</string>
+    <string name="memory_back">Zurück</string>
+    <string name="memory_search_hint">Pix, Rechnungen, WLAN, Rezepte suchen…</string>
+    <string name="memory_category_all">Alle</string>
+    <string name="memory_category_pix_receipt">Pix-Belege</string>
+    <string name="memory_category_bill_boleto">Rechnungen</string>
+    <string name="memory_category_password_wifi">WLAN-Passwörter</string>
+    <string name="memory_category_doc_health">Gesundheitsdokumente</string>
+    <string name="memory_category_other">Andere</string>
+    <string name="memory_copy_text">Text kopieren</string>
+    <string name="memory_text_copied">Text kopiert</string>
+    <string name="memory_protect">Schützen</string>
+    <string name="memory_protected">Geschützt</string>
+    <string name="memory_unprotect">Schutz aufheben</string>
+    <string name="memory_empty">Noch keine Ergebnisse</string>
+    <string name="memory_no_text">In diesem Bild wurde kein Text gefunden.</string>
+    <string name="memory_indexing">Wird auf diesem Gerät indexiert…</string>
+    <string name="memory_free_limit">Kostenlos: bis zu 100 aktuelle Bilder und 10 geschützte Elemente.</string>
+    <string name="memory_preview_description">Bildvorschau</string>
+    <string name="memory_count_format">%1$d Elemente</string>
 </resources>

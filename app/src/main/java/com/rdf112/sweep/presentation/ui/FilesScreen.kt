@@ -122,7 +122,7 @@ fun FilesScreen(
                     TrackMediaRow(
                         item = item,
                         selected = selected,
-                        onClick = { onToggleFileSelection(item.id) },
+                        onClick = { if (!item.isProtected) onToggleFileSelection(item.id) },
                     )
                 }
             }
@@ -141,7 +141,7 @@ private fun TrackMediaRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
             .background(if (selected) MidiastoreColors.AccentBlueSoft else Color.Transparent)
-            .clickable(onClick = onClick)
+            .clickable(enabled = !item.isProtected, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -178,6 +178,16 @@ private fun TrackMediaRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (item.isProtected) {
+                Text(
+                    text = stringResource(R.string.memory_protected),
+                    color = MidiastoreColors.AccentBlue,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
 
         Spacer(Modifier.width(10.dp))

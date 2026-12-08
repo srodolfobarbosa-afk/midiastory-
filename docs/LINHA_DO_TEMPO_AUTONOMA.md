@@ -3718,3 +3718,13 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #602
 
 ---
+
+### 📍 [08/12/2026, 18:05:16] Implementar cérebro offline v3.0.0 Etapa 2
+- **📖 Estudou / Leu:** Handoff da Etapa 1, arquitetura de MediaStore, FTS5 SQLite bundled, ML Kit offline, proteção de limpeza, UI Compose e catálogos dos 14 locales
+- **⚙️ Tentou / Executou:** Adicionar OCR local incremental por WorkManager, banco FTS5 em WAL, classificação automática, busca instantânea, cópia de texto, proteção contra lixeira, integração Home e traduções; validar com Node
+- **⚠️ Erros Encontrados:** Device ADB conectado ficou unauthorized; sem inspeção visual ou compilação local conforme regra de não rodar Gradle
+- **🔧 Como Corrigiu:** Validar proteções no plano e antes de criar o pedido de lixeira, bloquear seleção sensível e corrigir placeholders de tradução nos catálogos
+- **🎯 Conclusão:** Node confirmou XML válido e paridade de chaves nos 14 locales mais fallback, referências R.string e imports internos da memória válidos, zero MediaStore visível; Latin OCR não cobre escrita árabe, devanágari e CJK; aguardar CI e QA em dispositivo autorizado
+- *Registro Supabase:* Memory #603
+
+---

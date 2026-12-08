@@ -338,4 +338,25 @@
     <string name="days_threshold_30">30일 초과</string>
     <string name="days_threshold_90">90일 초과</string>
     <string name="pro_on_device_badge">기기 내 처리 · 0MB</string>
+    <string name="memory_open_button">빠른 메모리 열기</string>
+    <string name="memory_title">빠른 메모리</string>
+    <string name="memory_back">뒤로</string>
+    <string name="memory_search_hint">Pix, 청구서, Wi-Fi, 처방전 검색…</string>
+    <string name="memory_category_all">전체</string>
+    <string name="memory_category_pix_receipt">Pix 영수증</string>
+    <string name="memory_category_bill_boleto">청구서 및 송장</string>
+    <string name="memory_category_password_wifi">Wi-Fi 비밀번호</string>
+    <string name="memory_category_doc_health">건강 문서</string>
+    <string name="memory_category_other">기타</string>
+    <string name="memory_copy_text">텍스트 복사</string>
+    <string name="memory_text_copied">텍스트 복사됨</string>
+    <string name="memory_protect">보호</string>
+    <string name="memory_protected">보호됨</string>
+    <string name="memory_unprotect">보호 해제</string>
+    <string name="memory_empty">검색 결과가 없습니다</string>
+    <string name="memory_no_text">이 이미지에서 텍스트를 찾지 못했습니다.</string>
+    <string name="memory_indexing">이 기기에서 색인 중…</string>
+    <string name="memory_free_limit">무료 플랜: 최근 이미지 최대 100개, 보호 항목 10개.</string>
+    <string name="memory_preview_description">이미지 미리보기</string>
+    <string name="memory_count_format">%1$d개 항목</string>
 </resources>

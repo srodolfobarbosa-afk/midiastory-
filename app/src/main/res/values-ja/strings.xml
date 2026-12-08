@@ -336,4 +336,25 @@
     <string name="days_threshold_30">30日以上</string>
     <string name="days_threshold_90">90日以上</string>
     <string name="pro_on_device_badge">端末内 · 0 MB</string>
+    <string name="memory_open_button">インスタントメモリーを開く</string>
+    <string name="memory_title">インスタントメモリー</string>
+    <string name="memory_back">戻る</string>
+    <string name="memory_search_hint">Pix、請求書、Wi-Fi、処方箋を検索…</string>
+    <string name="memory_category_all">すべて</string>
+    <string name="memory_category_pix_receipt">Pixの領収書</string>
+    <string name="memory_category_bill_boleto">請求書</string>
+    <string name="memory_category_password_wifi">Wi-Fiのパスワード</string>
+    <string name="memory_category_doc_health">健康関連の書類</string>
+    <string name="memory_category_other">その他</string>
+    <string name="memory_copy_text">テキストをコピー</string>
+    <string name="memory_text_copied">テキストをコピーしました</string>
+    <string name="memory_protect">保護する</string>
+    <string name="memory_protected">保護済み</string>
+    <string name="memory_unprotect">保護を解除</string>
+    <string name="memory_empty">検索結果はありません</string>
+    <string name="memory_no_text">この画像からテキストを検出できませんでした。</string>
+    <string name="memory_indexing">この端末でインデックス中…</string>
+    <string name="memory_free_limit">無料プラン：最近の画像100件まで、保護は10件まで。</string>
+    <string name="memory_preview_description">画像プレビュー</string>
+    <string name="memory_count_format">%1$d件</string>
 </resources>

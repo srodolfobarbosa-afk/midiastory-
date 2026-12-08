@@ -42,6 +42,8 @@ data class MediaItemUiModel(
     val sizeLabel: String,
     val categoryLabel: String,
     val mimeType: String = "",
+    /** Protected documents cannot be selected for bulk trash or permanent deletion. */
+    val isProtected: Boolean = false,
 )
 
 data class FilesUiState(

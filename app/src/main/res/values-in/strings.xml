@@ -338,4 +338,25 @@ Anda dapat memindai File Besar atau melihat semua file di tab File.</string>
     <string name="days_threshold_30">Lebih dari 30 hari</string>
     <string name="days_threshold_90">Lebih dari 90 hari</string>
     <string name="pro_on_device_badge">Di perangkat · 0 MB</string>
+    <string name="memory_open_button">Buka memori instan</string>
+    <string name="memory_title">Memori instan</string>
+    <string name="memory_back">Kembali</string>
+    <string name="memory_search_hint">Cari Pix, tagihan, Wi-Fi, resep...</string>
+    <string name="memory_category_all">Semua</string>
+    <string name="memory_category_pix_receipt">Bukti Pix</string>
+    <string name="memory_category_bill_boleto">Tagihan dan faktur</string>
+    <string name="memory_category_password_wifi">Kata sandi Wi-Fi</string>
+    <string name="memory_category_doc_health">Dokumen kesehatan</string>
+    <string name="memory_category_other">Lainnya</string>
+    <string name="memory_copy_text">Salin teks</string>
+    <string name="memory_text_copied">Teks disalin</string>
+    <string name="memory_protect">Lindungi</string>
+    <string name="memory_protected">Dilindungi</string>
+    <string name="memory_unprotect">Lepas perlindungan</string>
+    <string name="memory_empty">Belum ada hasil</string>
+    <string name="memory_no_text">Tidak ada teks yang ditemukan di gambar ini.</string>
+    <string name="memory_indexing">Mengindeks di perangkat ini…</string>
+    <string name="memory_free_limit">Paket gratis: hingga 100 gambar terbaru dan 10 item terlindungi.</string>
+    <string name="memory_preview_description">Pratinjau gambar</string>
+    <string name="memory_count_format">%1$d item</string>
 </resources>

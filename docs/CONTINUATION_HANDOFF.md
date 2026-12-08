@@ -585,3 +585,12 @@ Read docs/OBJETIVO_ESTRATEGICO_E_MEMORIA.md first for the current business north
 - `node scripts/ig-viral-dm-closer.mjs --live`: corrigida a trava que examinava apenas os primeiros 40 KB embora a ficha pública tivesse 1.09 MB e o ID do pacote em posição ~919 KB. Reexecução: gates todos verdes, porém Meta enviou erros; não houve mensagens entregues. Private reply: `508 Invalid message id`; 2 respostas Inbox: `(#10) Essa mensagem foi enviada fora do período permitido.` Registro de falha do comentário permaneceu em `public.ig_dm_closer_dispatches`, dedupe protege nova tentativa.
 - Sem commit Git desta execução; `app/` intocada e Gradle não rodado.
 - Memória registrada como #601.
+
+## Handoff — v3.0.0 offline memory (Etapa 2/3) — 2026-12-08
+- Branch: `feat/v3.0.0-cerebro-offline`, base includes Etapa 1 commit `b47a127`.
+- Added bundled ML Kit Latin OCR and AndroidX bundled SQLite FTS5. Local `DocumentIndexStore` uses WAL; WorkManager indexes recent accessible MediaStore images incrementally (Free: 100, Pro: uncapped) and supports cancellation. Search/categories/protection metadata stay on-device.
+- Added Home entry to Instant Memory with FTS search, category counts, image preview, one-tap text copy, and manual shield controls (Free cap 10). Sensitive categories are separately auto-protected from trash; coordinator rechecks protection and operation plans revalidate current MediaStore URIs.
+- Added translated memory strings to the fallback catalog and all 14 locale directories. Node validation: 15 XML files valid, resource keys in parity, all memory keys present, Kotlin resource/project-memory references resolved, and zero visible `MediaStore`.
+- No Gradle/build/tests run. Connected ADB device was unauthorized, so visual/device QA remains pending. Latin bundled OCR does not recognize Arabic, Devanagari, or CJK scripts; classification dictionaries cover terms in the 14 locales.
+- Preserve the pre-existing `docs/MOTOR_CRESCIMENTO_META.md` modification and untracked `.firebase/`; neither belongs in the v3.0.0 commit. Tag `v2.8.2-carbon-baseline` remains untouched.
+- Operational memory stored as Supabase memory #603; local timeline updated.

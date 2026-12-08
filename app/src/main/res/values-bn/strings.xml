@@ -338,4 +338,25 @@
     <string name="days_threshold_30">৩০ দিনের বেশি</string>
     <string name="days_threshold_90">৯০ দিনের বেশি</string>
     <string name="pro_on_device_badge">ডিভাইসেই · ০ MB</string>
+    <string name="memory_open_button">তাৎক্ষণিক মেমরি খুলুন</string>
+    <string name="memory_title">তাৎক্ষণিক মেমরি</string>
+    <string name="memory_back">ফিরে যান</string>
+    <string name="memory_search_hint">Pix, বিল, Wi-Fi, প্রেসক্রিপশন খুঁজুন...</string>
+    <string name="memory_category_all">সব</string>
+    <string name="memory_category_pix_receipt">Pix রসিদ</string>
+    <string name="memory_category_bill_boleto">বিল ও ইনভয়েস</string>
+    <string name="memory_category_password_wifi">Wi-Fi পাসওয়ার্ড</string>
+    <string name="memory_category_doc_health">স্বাস্থ্য নথি</string>
+    <string name="memory_category_other">অন্যান্য</string>
+    <string name="memory_copy_text">লেখা কপি করুন</string>
+    <string name="memory_text_copied">লেখা কপি হয়েছে</string>
+    <string name="memory_protect">সুরক্ষিত করুন</string>
+    <string name="memory_protected">সুরক্ষিত</string>
+    <string name="memory_unprotect">সুরক্ষা সরান</string>
+    <string name="memory_empty">এখনও কোনো ফলাফল নেই</string>
+    <string name="memory_no_text">এই ছবিতে কোনো লেখা পাওয়া যায়নি।</string>
+    <string name="memory_indexing">এই ডিভাইসে ইনডেক্স করা হচ্ছে…</string>
+    <string name="memory_free_limit">বিনামূল্যের প্ল্যান: সাম্প্রতিক ১০০টি ছবি ও ১০টি সুরক্ষিত আইটেম পর্যন্ত।</string>
+    <string name="memory_preview_description">ছবির প্রিভিউ</string>
+    <string name="memory_count_format">%1$dটি আইটেম</string>
 </resources>

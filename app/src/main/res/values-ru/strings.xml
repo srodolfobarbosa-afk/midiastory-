@@ -338,4 +338,25 @@
     <string name="days_threshold_30">Более 30 дней</string>
     <string name="days_threshold_90">Более 90 дней</string>
     <string name="pro_on_device_badge">На устройстве · 0 МБ</string>
+    <string name="memory_open_button">Открыть мгновенную память</string>
+    <string name="memory_title">Мгновенная память</string>
+    <string name="memory_back">Назад</string>
+    <string name="memory_search_hint">Поиск Pix, счетов, Wi-Fi, рецептов...</string>
+    <string name="memory_category_all">Все</string>
+    <string name="memory_category_pix_receipt">Квитанции Pix</string>
+    <string name="memory_category_bill_boleto">Счета и платежки</string>
+    <string name="memory_category_password_wifi">Пароли Wi-Fi</string>
+    <string name="memory_category_doc_health">Медицинские документы</string>
+    <string name="memory_category_other">Другое</string>
+    <string name="memory_copy_text">Копировать текст</string>
+    <string name="memory_text_copied">Текст скопирован</string>
+    <string name="memory_protect">Защитить</string>
+    <string name="memory_protected">Защищено</string>
+    <string name="memory_unprotect">Снять защиту</string>
+    <string name="memory_empty">Пока нет результатов</string>
+    <string name="memory_no_text">В этом изображении текст не найден.</string>
+    <string name="memory_indexing">Индексация на этом устройстве…</string>
+    <string name="memory_free_limit">Бесплатно: до 100 недавних изображений и 10 защищенных элементов.</string>
+    <string name="memory_preview_description">Предпросмотр изображения</string>
+    <string name="memory_count_format">%1$d элементов</string>
 </resources>

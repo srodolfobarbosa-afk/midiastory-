@@ -48,6 +48,7 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -109,6 +110,8 @@ import com.rdf112.sweep.presentation.ui.CleanerHomeScreen
 import com.rdf112.sweep.presentation.ui.FilesMariaHeaderSection
 import com.rdf112.sweep.presentation.ui.HomeUiState
 import com.rdf112.sweep.presentation.ui.MariaI18n
+import com.rdf112.sweep.presentation.memory.MemoryInstantaneaScreen
+import com.rdf112.sweep.presentation.memory.MemorySearchViewModel
 import com.rdf112.sweep.presentation.ui.MediaFullscreenPreviewDialog
 import com.rdf112.sweep.presentation.ui.ProGeminiNanoBottomCard
 import com.rdf112.sweep.presentation.ui.ProMariaHeaderSection
@@ -375,8 +378,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var viewModel: MediaScanViewModel
+    private lateinit var memorySearchViewModel: MemorySearchViewModel
     private lateinit var billingGateway: AndroidPlayBillingGateway
     private lateinit var trashCoordinator: AndroidTrashOperationCoordinator
+    private var protectionIndexReady = false
     private lateinit var outcomeTelemetry: AndroidOutcomeTelemetryStore
     private lateinit var inAppReviewCoordinator: InAppReviewCoordinator
     private lateinit var whatsAppCleaner: WhatsAppCleanerDataSource
@@ -402,6 +407,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var homeSection: LinearLayout
     private lateinit var homeComposeView: ComposeView
     private val homeComposeState = mutableStateOf(HomeUiState())
+    private val memoryScreenOpen = mutableStateOf(false)
     private val livePhotosSizeState = mutableStateOf<String?>(null)
     private val liveVideosSizeState = mutableStateOf<String?>(null)
     private val liveChatsSizeState = mutableStateOf<String?>(null)
@@ -555,7 +561,12 @@ class MainActivity : AppCompatActivity() {
             this,
             MediaScanViewModel.Factory(AndroidMediaPageRepository(applicationContext)),
         )[MediaScanViewModel::class.java]
+        memorySearchViewModel = ViewModelProvider(this)[MemorySearchViewModel::class.java]
         setContentView(createModern2027Layout())
+        lifecycleScope.launch {
+            protectionIndexReady = withContext(Dispatchers.IO) { trashCoordinator.warmProtectionIndex() }
+            updateVisibleCheckboxes(viewModel.state.value)
+        }
         refreshStorageStats()
         updateRestoreButtonState()
         updateSpaceMetricsCard(viewModel.state.value)
@@ -723,25 +734,36 @@ class MainActivity : AppCompatActivity() {
                 val billingAccessState by billingGateway.accessState.collectAsStateWithLifecycle()
                 val catalogMap by billingGateway.catalog.collectAsStateWithLifecycle()
                 val annualItem = catalogMap[BillingStatePolicy.PRODUCT_ANNUAL]
-                val hasAnnualTrialNow = annualItem?.hasFreeTrialOffer == true
+                val hasAnnualTrialNow = annualItem?.hasFreeTrialOffer == true &&
+                    annualItem.freeTrialPeriodIso.equals("P3D", ignoreCase = true)
                 val isProNow = billingAccessState == ProAccessSummaryState.PRO_GRANTED ||
                     isTesterVipProEnabled() ||
                     (isDevelopmentBuild && debugProPreviewEnabled)
                 MidiastoreTheme {
-                    CleanerHomeScreen(
-                        state = homeComposeState.value.copy(
-                            isScanning = scanState.isLoading || scanState.missionProgress?.isRunning == true,
-                        ),
-                        isProActive = isProNow,
-                        onAnalyze = { onHomeCleanupButtonClicked() },
-                        onMissionClick = ::onCleanMissionClick,
-                        onOpenPro = { onHomeProSubscribeClicked() },
-                        onManagePermissions = { requestMediaPermissions(allowSettingsFallback = true) },
-                        onShareResultOrInvite = { bytes -> shareApp(bytes) },
-                        onOpenLanguageSelector = ::showAppLanguagePicker,
-                        hasAnnualFreeTrial = hasAnnualTrialNow,
-                        isTabActive = activeTabComposeState.value == AppTab.HOME,
-                    )
+                    if (memoryScreenOpen.value) {
+                        BackHandler { closeMemoryScreen() }
+                        MemoryInstantaneaScreen(
+                            viewModel = memorySearchViewModel,
+                            isProActive = isProNow,
+                            onBack = { closeMemoryScreen() },
+                        )
+                    } else {
+                        CleanerHomeScreen(
+                            state = homeComposeState.value.copy(
+                                isScanning = scanState.isLoading || scanState.missionProgress?.isRunning == true,
+                            ),
+                            isProActive = isProNow,
+                            onAnalyze = { onHomeCleanupButtonClicked() },
+                            onMissionClick = ::onCleanMissionClick,
+                            onOpenPro = { onHomeProSubscribeClicked() },
+                            onOpenMemory = { memoryScreenOpen.value = true },
+                            onManagePermissions = { requestMediaPermissions(allowSettingsFallback = true) },
+                            onShareResultOrInvite = { bytes -> shareApp(bytes) },
+                            onOpenLanguageSelector = ::showAppLanguagePicker,
+                            hasAnnualFreeTrial = hasAnnualTrialNow,
+                            isTabActive = activeTabComposeState.value == AppTab.HOME,
+                        )
+                    }
                 }
             }
         }
@@ -767,7 +789,9 @@ class MainActivity : AppCompatActivity() {
             setBackgroundColor(Color.parseColor("#0A0A0C"))
             setPadding(dp(8), dp(4), dp(8), dp(6))
         }
-        navHomeBtn = navTabButton(getString(R.string.nav_home)) { switchTab(AppTab.HOME) }.apply {
+        navHomeBtn = navTabButton(getString(R.string.nav_home)) {
+            if (memoryScreenOpen.value) closeMemoryScreen() else switchTab(AppTab.HOME)
+        }.apply {
             icon = ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_apple_clean)
             iconGravity = MaterialButton.ICON_GRAVITY_TOP
             iconSize = dp(22)
@@ -1802,6 +1826,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchTab(tab: AppTab) {
+        if (tab != AppTab.HOME && memoryScreenOpen.value) closeMemoryScreen()
         activeTab = tab
         activeTabComposeState.value = tab
         if (::topBarProButton.isInitialized) {
@@ -1836,6 +1861,11 @@ class MainActivity : AppCompatActivity() {
         btn.setTextColor(tintColor)
         btn.iconTint = android.content.res.ColorStateList.valueOf(tintColor)
         btn.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
+    }
+
+    private fun closeMemoryScreen() {
+        memoryScreenOpen.value = false
+        if (::viewModel.isInitialized) updateVisibleCheckboxes(viewModel.state.value)
     }
 
     private fun showAppLanguagePicker() {
@@ -2208,14 +2238,15 @@ class MainActivity : AppCompatActivity() {
             stylePlanPurchaseButton(button, (product?.isAvailable == true) || isDevelopmentBuild)
         }
 
-        val hasTrialOffer = annual?.hasFreeTrialOffer == true
+        val hasTrialOffer = annual?.hasFreeTrialOffer == true &&
+            annual.freeTrialPeriodIso.equals("P3D", ignoreCase = true)
         val displayAnnualPrice = annual?.formattedPrice?.takeIf { it.isNotBlank() }
             ?: if (BuildConfig.DEBUG && (annual == null || !annual.isAvailable)) "R$ 79,99" else null
         latestAnnualHasFreeTrial = hasTrialOffer && !displayAnnualPrice.isNullOrBlank()
         latestAnnualFormattedPrice = displayAnnualPrice
 
         val annualLabel = if (annual != null && annual.formattedPrice.isNotBlank()) {
-            if (annual.hasFreeTrialOffer) {
+            if (hasTrialOffer) {
                 getString(R.string.plan_annual_free_trial_cta, annual.formattedPrice)
             } else {
                 val realDiscount = BillingStatePolicy.calculateRealAnnualDiscountPercent(
@@ -4179,7 +4210,8 @@ class MainActivity : AppCompatActivity() {
         val check = CheckBox(this).apply {
             isChecked = viewModel.state.value.selection.isSelected(record.uri)
             contentDescription = getString(R.string.select_for_review, name)
-            isEnabled = record.isSelectable && !record.isProtected
+            isEnabled = protectionIndexReady && record.isSelectable && !record.isProtected &&
+                !trashCoordinator.isProtectedForCleanup(record.uri)
             minWidth = dp(48)
             minHeight = dp(48)
             setOnCheckedChangeListener { view, checked ->
@@ -4201,9 +4233,15 @@ class MainActivity : AppCompatActivity() {
         val visibleRecords = state.currentPage?.records?.associateBy { it.uri }.orEmpty()
         checkBoxesByUri.forEach { (uri, checkBox) ->
             val currentRecord = visibleRecords[uri]
+            val protectedForCleanup = !protectionIndexReady || currentRecord == null ||
+                currentRecord.isProtected || trashCoordinator.isProtectedForCleanup(uri)
             checkBox.isEnabled = !state.isLoading && currentRecord != null &&
-                currentRecord.isSelectable && !currentRecord.isProtected
-            val shouldBeChecked = state.selection.isSelected(uri)
+                currentRecord.isSelectable && !protectedForCleanup
+            val selected = state.selection.isSelected(uri)
+            if (selected && protectedForCleanup && currentRecord != null) {
+                viewModel.setSelected(currentRecord, false)
+            }
+            val shouldBeChecked = selected && !protectedForCleanup
             if (checkBox.isChecked != shouldBeChecked) {
                 checkBox.setOnCheckedChangeListener(null)
                 checkBox.isChecked = shouldBeChecked

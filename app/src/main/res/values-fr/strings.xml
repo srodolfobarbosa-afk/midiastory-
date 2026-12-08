@@ -336,4 +336,25 @@ Total : %3$s</string>
     <string name="days_threshold_30">Plus de 30 jours</string>
     <string name="days_threshold_90">Plus de 90 jours</string>
     <string name="pro_on_device_badge">Sur l’appareil · 0 Mo</string>
+    <string name="memory_open_button">Ouvrir la mémoire instantanée</string>
+    <string name="memory_title">Mémoire instantanée</string>
+    <string name="memory_back">Retour</string>
+    <string name="memory_search_hint">Rechercher Pix, factures, Wi-Fi, ordonnances…</string>
+    <string name="memory_category_all">Tout</string>
+    <string name="memory_category_pix_receipt">Reçus Pix</string>
+    <string name="memory_category_bill_boleto">Factures</string>
+    <string name="memory_category_password_wifi">Mots de passe Wi-Fi</string>
+    <string name="memory_category_doc_health">Documents de santé</string>
+    <string name="memory_category_other">Autres</string>
+    <string name="memory_copy_text">Copier le texte</string>
+    <string name="memory_text_copied">Texte copié</string>
+    <string name="memory_protect">Protéger</string>
+    <string name="memory_protected">Protégé</string>
+    <string name="memory_unprotect">Ne plus protéger</string>
+    <string name="memory_empty">Aucun résultat pour le moment</string>
+    <string name="memory_no_text">Aucun texte trouvé dans cette image.</string>
+    <string name="memory_indexing">Indexation sur cet appareil…</string>
+    <string name="memory_free_limit">Offre gratuite : jusqu’à 100 images récentes et 10 éléments protégés.</string>
+    <string name="memory_preview_description">Aperçu de l’image</string>
+    <string name="memory_count_format">%1$d éléments</string>
 </resources>

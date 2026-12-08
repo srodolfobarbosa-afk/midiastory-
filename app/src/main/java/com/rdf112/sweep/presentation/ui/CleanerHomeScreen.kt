@@ -52,6 +52,7 @@ fun CleanerHomeScreen(
     onAnalyze: () -> Unit,
     onMissionClick: (CleanMission) -> Unit,
     onOpenPro: () -> Unit,
+    onOpenMemory: () -> Unit = {},
     onManagePermissions: () -> Unit = {},
     onShareResultOrInvite: (Long) -> Unit = {},
     onOpenLanguageSelector: () -> Unit = {},
@@ -143,6 +144,38 @@ fun CleanerHomeScreen(
                         fontWeight = FontWeight.Bold,
                     )
                 }
+            }
+        }
+
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MidiastoreColors.CardSurface,
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(onClick = onOpenMemory),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.memory_open_button),
+                    color = MidiastoreColors.TextPrimary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "›",
+                    color = MidiastoreColors.AccentBlue,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
 

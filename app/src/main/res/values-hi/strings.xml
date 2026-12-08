@@ -336,4 +336,25 @@
     <string name="days_threshold_30">30 दिनों से अधिक</string>
     <string name="days_threshold_90">90 दिनों से अधिक</string>
     <string name="pro_on_device_badge">डिवाइस पर · 0 MB</string>
+    <string name="memory_open_button">इंस्टेंट मेमोरी खोलें</string>
+    <string name="memory_title">इंस्टेंट मेमोरी</string>
+    <string name="memory_back">वापस जाएँ</string>
+    <string name="memory_search_hint">Pix, बिल, Wi-Fi, नुस्खे खोजें...</string>
+    <string name="memory_category_all">सभी</string>
+    <string name="memory_category_pix_receipt">Pix रसीदें</string>
+    <string name="memory_category_bill_boleto">बिल और चालान</string>
+    <string name="memory_category_password_wifi">Wi-Fi पासवर्ड</string>
+    <string name="memory_category_doc_health">स्वास्थ्य दस्तावेज़</string>
+    <string name="memory_category_other">अन्य</string>
+    <string name="memory_copy_text">टेक्स्ट कॉपी करें</string>
+    <string name="memory_text_copied">टेक्स्ट कॉपी हो गया</string>
+    <string name="memory_protect">सुरक्षित करें</string>
+    <string name="memory_protected">सुरक्षित</string>
+    <string name="memory_unprotect">सुरक्षा हटाएँ</string>
+    <string name="memory_empty">अभी कोई परिणाम नहीं</string>
+    <string name="memory_no_text">इस इमेज में कोई टेक्स्ट नहीं मिला।</string>
+    <string name="memory_indexing">इस डिवाइस पर इंडेक्स हो रहा है…</string>
+    <string name="memory_free_limit">मुफ़्त प्लान: 100 हाल की इमेज और 10 सुरक्षित आइटम तक।</string>
+    <string name="memory_preview_description">इमेज पूर्वावलोकन</string>
+    <string name="memory_count_format">%1$d आइटम</string>
 </resources>

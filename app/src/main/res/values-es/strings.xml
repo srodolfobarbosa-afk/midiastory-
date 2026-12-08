@@ -338,4 +338,25 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="days_threshold_30">Más de 30 días</string>
     <string name="days_threshold_90">Más de 90 días</string>
     <string name="pro_on_device_badge">En el dispositivo · 0 MB</string>
+    <string name="memory_open_button">Abrir memoria instantánea</string>
+    <string name="memory_title">Memoria instantánea</string>
+    <string name="memory_back">Volver</string>
+    <string name="memory_search_hint">Buscar Pix, facturas, Wi-Fi, recetas…</string>
+    <string name="memory_category_all">Todas</string>
+    <string name="memory_category_pix_receipt">Comprobantes Pix</string>
+    <string name="memory_category_bill_boleto">Facturas</string>
+    <string name="memory_category_password_wifi">Contraseñas de Wi-Fi</string>
+    <string name="memory_category_doc_health">Documentos de salud</string>
+    <string name="memory_category_other">Otros</string>
+    <string name="memory_copy_text">Copiar texto</string>
+    <string name="memory_text_copied">Texto copiado</string>
+    <string name="memory_protect">Proteger</string>
+    <string name="memory_protected">Protegido</string>
+    <string name="memory_unprotect">Dejar de proteger</string>
+    <string name="memory_empty">Aún no hay resultados</string>
+    <string name="memory_no_text">No se encontró texto en esta imagen.</string>
+    <string name="memory_indexing">Indexando en este dispositivo…</string>
+    <string name="memory_free_limit">Plan gratis: hasta 100 imágenes recientes y 10 elementos protegidos.</string>
+    <string name="memory_preview_description">Vista previa de la imagen</string>
+    <string name="memory_count_format">%1$d elementos</string>
 </resources>
