@@ -76,8 +76,9 @@ jobs:
             key_file="$RUNNER_TEMP/sweep-upload.jks"
             printf '%s' "$SWEEP_KEYSTORE_BASE64" | base64 --decode > "$key_file"
             chmod 600 "$key_file"
-            SWEEP_STORE_FILE="$key_file" ./gradlew --no-daemon :app:bundleRelease
+            SWEEP_STORE_FILE="$key_file" ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
             rm -f "$key_file"
+            sha256sum app/build/outputs/apk/release/app-release.apk > app/build/outputs/apk/release/app-release.apk.sha256
             aab_bytes=$(stat -c%s app/build/outputs/bundle/release/app-release.aab)
             aab_mb=$(awk "BEGIN {printf \"%.2f\", $aab_bytes / 1048576}")
             echo "📦 Signed R8 Release AAB Size: ${aab_bytes} bytes (${aab_mb} MiB)"
@@ -95,6 +96,18 @@ jobs:
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/debug/app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Publicar APK Release e AAB assinados
+        if: hashFiles('app/build/outputs/apk/release/app-release.apk') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: midiastore-v3-release
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/apk/release/app-release.apk.sha256
+            app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 7
 
