@@ -1,0 +1,147 @@
+package com.rdf112.sweep.presentation.assistant
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.rdf112.sweep.data.doctor.PhoneDoctorRepository
+import com.rdf112.sweep.data.memory.DocumentSearchRepository
+import com.rdf112.sweep.data.memory.IndexedDocument
+import com.rdf112.sweep.domain.assistant.LocalCommand
+import com.rdf112.sweep.domain.assistant.LocalCommandParser
+import com.rdf112.sweep.domain.assistant.MemoryCommandCategory
+import com.rdf112.sweep.domain.doctor.PhoneHealthReport
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicLong
+
+data class MariaChatMessage(
+    val id: Long,
+    val fromUser: Boolean,
+    val text: String,
+    val documents: List<IndexedDocument> = emptyList(),
+    val doctorReport: PhoneHealthReport? = null,
+)
+
+data class MariaChatUiState(
+    val messages: List<MariaChatMessage> = emptyList(),
+    val isThinking: Boolean = false,
+    val input: String = "",
+)
+
+/** Session-only assistant state. All lookups and diagnostics run against local Android/app data. */
+class MariaChatViewModel(application: Application) : AndroidViewModel(application) {
+    private val documents = DocumentSearchRepository(application.applicationContext)
+    private val doctor = PhoneDoctorRepository(application.applicationContext)
+    private val mutableState = MutableStateFlow(MariaChatUiState())
+    private val ids = AtomicLong()
+    val state: StateFlow<MariaChatUiState> = mutableState.asStateFlow()
+
+    init {
+        append(fromUser = false, text = "")
+    }
+
+    fun setInput(value: String) = mutableState.update { it.copy(input = value) }
+
+    fun submit(
+        raw: String = mutableState.value.input,
+        isPro: Boolean,
+        onAction: (LocalCommand) -> Unit,
+    ) {
+        val input = raw.trim()
+        if (input.isEmpty() || mutableState.value.isThinking) return
+        mutableState.update { it.copy(input = "", isThinking = true) }
+        append(fromUser = true, text = input)
+        viewModelScope.launch {
+            val parsed = LocalCommandParser.parse(input)
+            when (parsed) {
+                is LocalCommand.FindMemory -> {
+                    val query = parsed.query
+                    val found = runCatching { documents.search(query, parsed.category?.toStoreCategory(), isPro) }
+                        .getOrDefault(emptyList())
+                    append(fromUser = false, text = if (found.isEmpty()) "unknown" else "found", documents = found)
+                    onAction(parsed)
+                }
+                LocalCommand.OpenPhoneDoctor -> {
+                    onAction(parsed)
+                    val report = runCatching { doctor.diagnose() }.getOrNull()
+                    append(fromUser = false, text = "", doctorReport = report)
+                }
+                is LocalCommand.ProtectMemoryResults -> {
+                    val category = parsed.category?.toStoreCategory()
+                    val found = runCatching { documents.search(parsed.query, category, isPro) }.getOrDefault(emptyList())
+                    val alreadyProtected = found.count { it.isProtectedForCleanup }
+                    var newlyProtected = 0
+                    val existing = runCatching { documents.protectedCount() }.getOrDefault(0)
+                    val allowance = if (isPro) Int.MAX_VALUE else (10 - existing).coerceAtLeast(0)
+                    for (document in found) {
+                        if (newlyProtected >= allowance) break
+                        if (document.isProtected || document.isAutoProtected || document.category.isSensitive) continue
+                        when (documents.setProtected(document.mediaUri, true, isPro)) {
+                            com.rdf112.sweep.data.memory.ProtectionUpdate.Updated -> newlyProtected++
+                            com.rdf112.sweep.data.memory.ProtectionUpdate.FreeLimitReached -> break
+                            com.rdf112.sweep.data.memory.ProtectionUpdate.Missing -> Unit
+                        }
+                    }
+                    append(
+                        fromUser = false,
+                        text = when {
+                            newlyProtected + alreadyProtected > 0 -> "protected"
+                            !isPro && existing >= 10 -> "limit"
+                            else -> "unknown"
+                        },
+                    )
+                    onAction(parsed)
+                }
+                else -> {
+                    onAction(parsed)
+                    if (parsed is LocalCommand.Unknown) {
+                        val found = runCatching { documents.search(input, isPro = isPro) }.getOrDefault(emptyList())
+                        append(fromUser = false, text = if (found.isEmpty()) "unknown" else "found", documents = found)
+                    } else append(fromUser = false, text = "")
+                }
+            }
+            mutableState.update { it.copy(isThinking = false) }
+        }
+    }
+
+    fun removeThinkingIfInterrupted() = mutableState.update { it.copy(isThinking = false) }
+
+    fun protectDocument(document: IndexedDocument, isPro: Boolean) {
+        if (document.isAutoProtected || document.isProtected) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = documents.setProtected(document.mediaUri, true, isPro)
+            if (result == com.rdf112.sweep.data.memory.ProtectionUpdate.Updated) {
+                mutableState.update { state ->
+                    state.copy(messages = state.messages.map { message ->
+                        message.copy(documents = message.documents.map { item ->
+                            if (item.mediaUri == document.mediaUri) item.copy(isProtected = true) else item
+                        })
+                    })
+                }
+                append(fromUser = false, text = "protected")
+            } else if (result == com.rdf112.sweep.data.memory.ProtectionUpdate.FreeLimitReached) {
+                append(fromUser = false, text = "limit")
+            }
+        }
+    }
+
+    private fun append(
+        fromUser: Boolean,
+        text: String,
+        documents: List<IndexedDocument> = emptyList(),
+        doctorReport: PhoneHealthReport? = null,
+    ) {
+        mutableState.update { it.copy(messages = it.messages + MariaChatMessage(ids.incrementAndGet(), fromUser, text, documents, doctorReport)) }
+    }
+
+    private fun MemoryCommandCategory.toStoreCategory() = when (this) {
+        MemoryCommandCategory.PIX_RECEIPT -> com.rdf112.sweep.data.memory.MemoryCategory.PIX_RECEIPT
+        MemoryCommandCategory.BILL_BOLETO -> com.rdf112.sweep.data.memory.MemoryCategory.BILL_BOLETO
+        MemoryCommandCategory.PASSWORD_WIFI -> com.rdf112.sweep.data.memory.MemoryCategory.PASSWORD_WIFI
+        MemoryCommandCategory.DOC_HEALTH -> com.rdf112.sweep.data.memory.MemoryCategory.DOC_HEALTH
+    }
+}

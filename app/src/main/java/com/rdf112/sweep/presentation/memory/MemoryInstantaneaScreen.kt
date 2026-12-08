@@ -14,12 +14,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -64,6 +66,8 @@ fun MemoryInstantaneaScreen(
     viewModel: MemorySearchViewModel,
     isProActive: Boolean,
     onBack: () -> Unit,
+    onOpenPro: () -> Unit = {},
+    onShareAchievement: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -121,6 +125,40 @@ fun MemoryInstantaneaScreen(
             shape = RoundedCornerShape(12.dp),
         )
 
+        if (state.showProTrigger && !isProActive) {
+            Surface(
+                color = MidiastoreColors.CardSurface,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.maria_pro_context_title),
+                        color = MidiastoreColors.TextPrimary,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                    )
+                    Text(
+                        stringResource(R.string.maria_pro_context_body),
+                        color = MidiastoreColors.TextMuted,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = onOpenPro, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
+                            Text(stringResource(R.string.maria_pro_context_cta))
+                        }
+                        TextButton(onClick = viewModel::dismissProTrigger) {
+                            Text(stringResource(R.string.maria_pro_continue_free))
+                        }
+                    }
+                }
+            }
+        }
+
         if (!isProActive) {
             Text(
                 stringResource(R.string.memory_free_limit),
@@ -145,6 +183,23 @@ fun MemoryInstantaneaScreen(
                     selected = state.selectedCategory == category,
                     onClick = { viewModel.setCategory(category) },
                 )
+            }
+        }
+
+        if (state.protectionCompleted || state.protectedCount > 0) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    stringResource(R.string.maria_command_protected_count, state.protectedCount),
+                    color = MidiastoreColors.TextSubtle,
+                    fontSize = 11.sp,
+                )
+                TextButton(onClick = onShareAchievement, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
+                    Text(stringResource(R.string.share_achievement_button))
+                }
             }
         }
 

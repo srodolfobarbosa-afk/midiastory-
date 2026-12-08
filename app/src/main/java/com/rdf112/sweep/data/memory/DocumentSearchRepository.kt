@@ -32,6 +32,10 @@ class DocumentSearchRepository(
         store.protectedCount()
     }
 
+    suspend fun unprotectedCount(): Int = withContext(Dispatchers.IO) {
+        store.unprotectedCount()
+    }
+
     companion object {
         const val FREE_SEARCH_LIMIT = 100
         const val FREE_PROTECTED_LIMIT = DocumentIndexStore.FREE_PROTECTED_LIMIT

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sweep_background">#101114</color>
+    <color name="sweep_surface">#191A1E</color>
+    <color name="sweep_surface_alt">#292B30</color>
+    <color name="sweep_surface_highest">#383A40</color>
+    <color name="google_blue_primary">#75B7FF</color>
+    <color name="google_blue_tonal_accent">#75B7FF</color>
+    <color name="google_blue_container">#164A78</color>
+    <color name="google_blue_on_container">#D1E4FF</color>
+    <color name="sweep_primary">#75B7FF</color>
+    <color name="sweep_primary_glow">#75B7FF</color>
+    <color name="sweep_accent_amber">#FFB95F</color>
+    <color name="sweep_text">#F1F0F5</color>
+    <color name="sweep_muted">#C2C6CE</color>
+    <color name="m3_tonal_whatsapp_bg">#173B27</color>
+    <color name="m3_tonal_whatsapp_accent">#91D6A3</color>
+    <color name="m3_tonal_duplicates_bg">#17314C</color>
+    <color name="m3_tonal_duplicates_accent">#75B7FF</color>
+    <color name="m3_tonal_large_bg">#4A2C0C</color>
+    <color name="m3_tonal_large_accent">#FFB95F</color>
+    <color name="m3_tonal_old_bg">#40234B</color>
+    <color name="m3_tonal_old_accent">#D6B6E8</color>
+    <color name="sweep_success">#91D6A3</color>
+    <color name="sweep_warning">#FFB95F</color>
+    <color name="sweep_danger">#FFB4AB</color>
+    <color name="sweep_danger_container">#93000A</color>
+</resources>

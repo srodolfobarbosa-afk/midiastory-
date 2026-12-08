@@ -38,6 +38,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,11 +61,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -468,6 +472,23 @@ object MariaI18n {
         else -> "Unused Apps"
     }
 
+    fun unusedDaysLabel(): String = when (lang()) {
+        "pt" -> "90 dias"
+        "es" -> "90 días"
+        "fr" -> "90 jours"
+        "de" -> "90 Tage"
+        "it" -> "90 giorni"
+        "ru" -> "90 дней"
+        "zh" -> "90 天"
+        "ja" -> "90日"
+        "ko" -> "90일"
+        "ar" -> "90 يومًا"
+        "hi" -> "90 दिन"
+        "bn" -> "90 দিন"
+        "in", "id" -> "90 hari"
+        else -> "90 days"
+    }
+
     fun blurryPhotosTitle(): String = when (lang()) {
         "pt" -> "Fotos Borradas IA"
         "es" -> "Fotos Borrosas IA"
@@ -642,6 +663,53 @@ object MariaI18n {
         "bn" -> "যেকোনো কিছু জিজ্ঞাসা করুন..."
         "in", "id" -> "Tanyakan apa saja..."
         else -> "Ask anything..."
+    }
+}
+
+@Composable
+fun MariaCommandInput(
+    onSubmit: (String) -> Unit,
+    onVoice: () -> Unit,
+    isListening: Boolean,
+) {
+    var command by remember { mutableStateOf("") }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            stringResource(R.string.maria_command_hint),
+            color = MidiastoreColors.TextSubtle,
+            fontSize = 11.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            OutlinedTextField(
+                value = command,
+                onValueChange = { command = it },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.maria_command_text_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Send),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSend = {
+                    if (command.isNotBlank()) { onSubmit(command); command = "" }
+                }),
+            )
+            TextButton(onClick = onVoice) {
+                Text(stringResource(if (isListening) R.string.maria_command_listening else R.string.maria_command_voice))
+            }
+            Button(
+                onClick = { if (command.isNotBlank()) { onSubmit(command); command = "" } },
+                enabled = command.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.maria_command_send))
+            }
+        }
     }
 }
 

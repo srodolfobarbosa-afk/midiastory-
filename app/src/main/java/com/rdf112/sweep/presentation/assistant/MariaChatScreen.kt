@@ -1,0 +1,347 @@
+package com.rdf112.sweep.presentation.assistant
+
+import android.text.format.Formatter
+import android.speech.tts.TextToSpeech
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.rdf112.sweep.R
+import com.rdf112.sweep.data.assistant.OnDeviceCommandRecognizer
+import com.rdf112.sweep.data.memory.IndexedDocument
+import com.rdf112.sweep.domain.assistant.LocalCommand
+import com.rdf112.sweep.domain.doctor.DoctorDiagnosticCode
+import com.rdf112.sweep.domain.doctor.DoctorRepairTarget
+import java.util.Locale
+
+/** A session-only chat shell. It has no network client; search and diagnostics use local repositories. */
+@Composable
+fun MariaChatScreen(
+    viewModel: MariaChatViewModel,
+    isProActive: Boolean,
+    onBack: () -> Unit,
+    onAction: (LocalCommand) -> Unit,
+    onSubmit: (String) -> Unit = {},
+    onVoice: (String) -> Unit = {},
+    onRequestVoicePermission: () -> Unit = {},
+    onOpenMemory: () -> Unit = {},
+    onDoctor: () -> Unit = {},
+    onRepair: (DoctorRepairTarget) -> Unit = {},
+    onOpenPro: () -> Unit = {},
+    onCopyText: (String) -> Unit = {},
+    onProtect: (IndexedDocument) -> Unit = {},
+    onShareAchievement: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+    val recognizer = remember(context) { OnDeviceCommandRecognizer(context) }
+    val searchSuggestion = stringResource(R.string.memory_search_hint)
+    val diagnoseSuggestion = stringResource(R.string.phone_doctor_diagnose)
+    var voiceUnavailable by remember { mutableStateOf(false) }
+    var proOfferDismissed by remember { mutableStateOf(false) }
+    var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+    var ttsReady by remember { mutableStateOf(false) }
+    val content = MaterialTheme.colorScheme
+
+    DisposableEffect(recognizer) {
+        onDispose { recognizer.destroy() }
+    }
+    DisposableEffect(context) {
+        val engine = TextToSpeech(context) { status ->
+            ttsReady = status == TextToSpeech.SUCCESS
+            if (status == TextToSpeech.SUCCESS) {
+                val locale = AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
+                tts?.language = locale
+            }
+        }
+        tts = engine
+        onDispose {
+            runCatching { engine.stop() }
+            engine.shutdown()
+            tts = null
+        }
+    }
+    BackHandler(onBack = onBack)
+
+    Column(
+        modifier = modifier.fillMaxSize().background(content.background).padding(horizontal = 16.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = onBack) { Text(stringResource(R.string.memory_back)) }
+            Text(
+                text = stringResource(R.string.app_name),
+                modifier = Modifier.weight(1f),
+                color = content.onBackground,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            IconButton(onClick = {
+                state.messages.lastOrNull { !it.fromUser }?.let { message ->
+                    val speech = when (message.text) {
+                        "protected" -> context.getString(R.string.maria_spoken_protect_complete)
+                        else -> if (message.doctorReport != null) context.getString(R.string.maria_spoken_diagnosis_attention)
+                        else messageSpeech(message, context.getString(R.string.maria_command_unknown))
+                    }
+                    if (ttsReady) tts?.speak(speech, TextToSpeech.QUEUE_FLUSH, null, "maria-chat-answer")
+                }
+            }) {
+                Text("▶", color = content.primary)
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            reverseLayout = false,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                if (state.messages.size <= 1) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 14.dp)) {
+                        Text(stringResource(R.string.maria_command_hint), color = content.onSurfaceVariant)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AssistChip(onClick = { submitChat(viewModel, searchSuggestion, isProActive, onAction, onDoctor, onSubmit) }, label = { Text(searchSuggestion) })
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AssistChip(onClick = { submitChat(viewModel, diagnoseSuggestion, isProActive, onAction, onDoctor, onSubmit) }, label = { Text(diagnoseSuggestion) })
+                            AssistChip(onClick = { onAction(LocalCommand.OpenPrivacySettings) }, label = { Text(stringResource(R.string.maria_intent_privacy)) })
+                        }
+                    }
+                }
+            }
+            items(state.messages, key = { it.id }) { message ->
+                ChatBubble(
+                    message = message,
+                    onOpenMemory = onOpenMemory,
+                    onDoctor = onDoctor,
+                    onRepair = onRepair,
+                    isProActive = isProActive,
+                    onOpenPro = onOpenPro,
+                    onDismissPro = { proOfferDismissed = true },
+                    onCopyText = onCopyText,
+                    onProtect = onProtect,
+                    onShareAchievement = onShareAchievement,
+                )
+            }
+            if (state.isThinking) {
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Text(stringResource(R.string.maria_command_listening), color = content.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+
+        if (voiceUnavailable) {
+            Text(stringResource(R.string.maria_command_voice_unavailable), color = content.error, fontSize = 12.sp)
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = content.surfaceVariant,
+            tonalElevation = 2.dp,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BasicTextField(
+                    value = state.input,
+                    onValueChange = viewModel::setInput,
+                    modifier = Modifier.weight(1f).padding(vertical = 12.dp),
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = content.onSurface),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = {
+                        submitChat(viewModel, state.input, isProActive, onAction, onDoctor, onSubmit)
+                    }),
+                    decorationBox = { inner ->
+                        if (state.input.isBlank()) Text(stringResource(R.string.maria_command_text_hint), color = content.onSurfaceVariant)
+                        inner()
+                    },
+                )
+                IconButton(onClick = {
+                    voiceUnavailable = false
+                    if (!recognizer.isAvailable()) {
+                        voiceUnavailable = true
+                    } else if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        onRequestVoicePermission()
+                    } else recognizer.start(
+                        onResult = { phrase ->
+                            onVoice(phrase)
+                            viewModel.setInput(phrase)
+                            submitChat(viewModel, phrase, isProActive, onAction, onDoctor, onSubmit)
+                        },
+                        onFailure = { voiceUnavailable = true },
+                    )
+                }) { Text("●", color = content.primary) }
+                Button(
+                    onClick = { submitChat(viewModel, state.input, isProActive, onAction, onDoctor, onSubmit) },
+                    enabled = state.input.isNotBlank() && !state.isThinking,
+                ) { Text(stringResource(R.string.maria_command_send)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatBubble(
+    message: MariaChatMessage,
+    onOpenMemory: () -> Unit,
+    onDoctor: () -> Unit,
+    onRepair: (DoctorRepairTarget) -> Unit,
+    isProActive: Boolean,
+    onOpenPro: () -> Unit,
+    onDismissPro: () -> Unit,
+    onCopyText: (String) -> Unit,
+    onProtect: (IndexedDocument) -> Unit,
+    onShareAchievement: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val background = if (message.fromUser) colors.primaryContainer else colors.surfaceVariant
+    val foreground = if (message.fromUser) colors.onPrimaryContainer else colors.onSurfaceVariant
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
+        Surface(color = background, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth(if (message.fromUser) 0.84f else 1f)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (message.fromUser) Text(message.text, color = foreground)
+                else if (message.documents.isNotEmpty()) {
+                    Text(stringResource(R.string.memory_count_format, message.documents.size), color = foreground, fontWeight = FontWeight.SemiBold)
+                    message.documents.take(8).forEach { document ->
+                        Surface(color = colors.surface, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(document.displayName, color = colors.onSurface, fontWeight = FontWeight.Medium)
+                                if (document.extractedText.isNotBlank()) {
+                                    Text(document.extractedText.take(240), color = colors.onSurfaceVariant, fontSize = 13.sp)
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (document.extractedText.isNotBlank()) {
+                                        TextButton(onClick = { onCopyText(document.extractedText) }) { Text(stringResource(R.string.memory_copy_text)) }
+                                    }
+                                    TextButton(onClick = { onProtect(document) }) {
+                                        Text(stringResource(if (document.isProtectedForCleanup) R.string.memory_protected else R.string.memory_protect))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    TextButton(onClick = onOpenMemory) { Text(stringResource(R.string.memory_open_button)) }
+                    if (!isProActive && !proOfferDismissed) {
+                        Surface(color = colors.surface, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(stringResource(R.string.maria_pro_context_title), color = colors.onSurface, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(R.string.maria_pro_context_body), color = colors.onSurfaceVariant, fontSize = 12.sp)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    TextButton(onClick = onOpenPro) { Text(stringResource(R.string.maria_pro_context_cta)) }
+                                    TextButton(onClick = onDismissPro) { Text(stringResource(R.string.maria_pro_continue_free)) }
+                                }
+                            }
+                        }
+                    }
+                } else if (message.doctorReport != null) {
+                    val report = message.doctorReport
+                    Text(stringResource(R.string.phone_doctor_score, report.score), color = colors.primary, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    val context = LocalContext.current
+                    Text("${stringResource(R.string.phone_doctor_storage_detail)}: ${Formatter.formatFileSize(context, report.metrics.storageFreeBytes)} / ${Formatter.formatFileSize(context, report.metrics.storageTotalBytes)}", color = foreground)
+                    Text("${stringResource(R.string.phone_doctor_ram_detail)}: ${Formatter.formatFileSize(context, report.metrics.ramAvailableBytes)} / ${Formatter.formatFileSize(context, report.metrics.ramTotalBytes)}", color = foreground)
+                    Text("${stringResource(R.string.phone_doctor_battery_detail)}: ${report.metrics.batteryPercent?.let { "$it%" } ?: "—"}", color = foreground)
+                    Text("${stringResource(R.string.phone_doctor_diagnostic_large_files)}: ${report.metrics.largeFileCount} · ${stringResource(R.string.phone_doctor_diagnostic_duplicates)}: ${report.metrics.confirmedDuplicateGroupCount} · ${stringResource(R.string.phone_doctor_diagnostic_unprotected)}: ${report.metrics.unprotectedIndexedDocumentCount}", color = foreground)
+                    if (report.diagnostics.isEmpty()) Text(stringResource(R.string.phone_doctor_no_diagnostics), color = foreground)
+                    report.diagnostics.forEach { diagnostic ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(diagnosticTitle(diagnostic.code)), modifier = Modifier.weight(1f), color = foreground)
+                            TextButton(onClick = { onRepair(diagnostic.repairTarget) }) { Text(stringResource(R.string.phone_doctor_repair_now)) }
+                        }
+                    }
+                    TextButton(onClick = onDoctor) { Text(stringResource(R.string.phone_doctor_title)) }
+                } else {
+                    val response = when (message.text) {
+                        "unknown" -> R.string.maria_command_unknown
+                        "protected" -> R.string.maria_spoken_protect_complete
+                        "limit" -> R.string.memory_free_limit
+                        else -> R.string.maria_command_hint
+                    }
+                    Text(stringResource(response), color = foreground)
+                    if (message.text == "protected") {
+                        TextButton(onClick = onShareAchievement) { Text(stringResource(R.string.share_achievement_button)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun diagnosticTitle(code: DoctorDiagnosticCode): Int = when (code) {
+    DoctorDiagnosticCode.STORAGE_LOW -> R.string.phone_doctor_diagnostic_storage
+    DoctorDiagnosticCode.LARGE_FILES -> R.string.phone_doctor_diagnostic_large_files
+    DoctorDiagnosticCode.CONFIRMED_DUPLICATES -> R.string.phone_doctor_diagnostic_duplicates
+    DoctorDiagnosticCode.RAM_PRESSURE -> R.string.phone_doctor_diagnostic_ram
+    DoctorDiagnosticCode.BATTERY_LOW -> R.string.phone_doctor_diagnostic_battery_low
+    DoctorDiagnosticCode.BATTERY_HOT -> R.string.phone_doctor_diagnostic_battery_hot
+    DoctorDiagnosticCode.BATTERY_HEALTH -> R.string.phone_doctor_diagnostic_battery_health
+    DoctorDiagnosticCode.UNPROTECTED_DOCUMENTS -> R.string.phone_doctor_diagnostic_unprotected
+}
+
+private fun submitChat(
+    viewModel: MariaChatViewModel,
+    text: String,
+    isPro: Boolean,
+    onAction: (LocalCommand) -> Unit,
+    onDoctor: () -> Unit,
+    onSubmit: (String) -> Unit,
+) {
+    if (text.isBlank()) return
+    onSubmit(text)
+    viewModel.submit(text, isPro) { command ->
+        when (command) {
+            LocalCommand.OpenPhoneDoctor, is LocalCommand.FindMemory -> Unit
+            else -> onAction(command)
+        }
+    }
+}
+
+private fun messageSpeech(message: MariaChatMessage, fallback: String): String = when {
+    message.doctorReport != null -> fallback
+    message.documents.isNotEmpty() -> message.documents.joinToString(", ") { it.displayName }
+    else -> message.text.ifBlank { fallback }
+}

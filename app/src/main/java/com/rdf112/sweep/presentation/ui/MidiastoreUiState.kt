@@ -28,6 +28,7 @@ data class HomeUiState(
     val needsMediaPermissionPrompt: Boolean = false,
     /** Live feedback of the cleanup flow (progress, result, freed bytes) rendered under the primary button. */
     val statusMessage: String? = null,
+    val shareAchievementAvailable: Boolean = false,
     /** Overrides the primary button label, e.g. "Review 12 files · 1.2 GB" once candidates are ready. */
     val primaryActionLabel: String? = null,
     /** Cumulative bytes confirmed freed on this device across sessions. */

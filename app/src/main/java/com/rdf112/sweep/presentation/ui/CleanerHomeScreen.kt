@@ -43,6 +43,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rdf112.sweep.R
+import com.rdf112.sweep.domain.doctor.PhoneHealthReport
+import com.rdf112.sweep.presentation.doctor.PhoneDoctorCard
 import com.rdf112.sweep.presentation.ui.theme.MidiastoreColors
 
 @Composable
@@ -53,8 +55,15 @@ fun CleanerHomeScreen(
     onMissionClick: (CleanMission) -> Unit,
     onOpenPro: () -> Unit,
     onOpenMemory: () -> Unit = {},
+    onOpenMariaChat: () -> Unit = {},
+    onOpenPhoneDoctor: () -> Unit = {},
+    phoneDoctorReport: PhoneHealthReport? = null,
+    onMariaCommand: (String) -> Unit = {},
+    onMariaVoice: () -> Unit = {},
+    isMariaListening: Boolean = false,
     onManagePermissions: () -> Unit = {},
     onShareResultOrInvite: (Long) -> Unit = {},
+    onShareAchievement: () -> Unit = {},
     onOpenLanguageSelector: () -> Unit = {},
     hasAnnualFreeTrial: Boolean = false,
     modifier: Modifier = Modifier,
@@ -101,6 +110,15 @@ fun CleanerHomeScreen(
             speechNonce = speechNonce,
         )
 
+        MariaCommandInput(
+            onSubmit = onMariaCommand,
+            onVoice = onMariaVoice,
+            isListening = isMariaListening,
+        )
+        TextButton(onClick = onOpenMariaChat) {
+            Text(stringResource(R.string.maria_chat_open), color = MidiastoreColors.AccentBlue)
+        }
+
         StorageNowBanner(
             state = state,
             onAnalyze = {
@@ -111,6 +129,12 @@ fun CleanerHomeScreen(
             },
             onShareFreed = { bytes -> onShareResultOrInvite(bytes) },
         )
+
+        if (state.shareAchievementAvailable) {
+            TextButton(onClick = onShareAchievement) {
+                Text(stringResource(R.string.share_achievement_button), color = MidiastoreColors.AccentBlue)
+            }
+        }
 
         if (state.needsMediaPermissionPrompt) {
             Surface(
@@ -178,6 +202,12 @@ fun CleanerHomeScreen(
                 )
             }
         }
+
+        PhoneDoctorCard(
+            report = phoneDoctorReport,
+            onOpen = onOpenPhoneDoctor,
+            modifier = Modifier.padding(horizontal = 14.dp),
+        )
 
         // Quadradinhos 2x2 com valores em MB logo acima para aparecerem inteiros na tela inicial!
         QuickMissionGrid(

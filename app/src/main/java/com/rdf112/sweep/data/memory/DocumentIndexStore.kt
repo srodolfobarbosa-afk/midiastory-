@@ -166,6 +166,11 @@ class DocumentIndexStore(context: Context) : Closeable {
 
     fun protectedCount(): Int = withConnection(::protectedCount)
 
+    fun unprotectedCount(): Int = withConnection { db ->
+        db.prepare("SELECT COUNT(*) FROM documents WHERE is_protected=0 AND category='OTHER'")
+            .use { if (it.step()) it.getInt(0) else 0 }
+    }
+
     fun categoryCounts(): Map<MemoryCategory, Int> = withConnection { db ->
         val counts = MemoryCategory.entries.associateWith { 0 }.toMutableMap()
         db.prepare("SELECT category,COUNT(*) FROM documents GROUP BY category").use { s ->

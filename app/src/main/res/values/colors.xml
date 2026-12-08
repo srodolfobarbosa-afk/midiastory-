@@ -1,39 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Superfícies Apple Dark OLED Puras (Classe A Mundial) -->
-    <color name="sweep_background">#000000</color>
-    <color name="sweep_surface">#1C1C1E</color>
-    <color name="sweep_surface_alt">#2C2C2E</color>
-    <color name="sweep_surface_highest">#3A3A3C</color>
+    <color name="sweep_background">#F8F9FC</color>
+    <color name="sweep_surface">#FFFFFF</color>
+    <color name="sweep_surface_alt">#E9EDF3</color>
+    <color name="sweep_surface_highest">#DDE2E9</color>
 
     <!-- Acento Apple Blue de Precisão & Containers Nobres -->
-    <color name="google_blue_primary">#0A84FF</color>
-    <color name="google_blue_tonal_accent">#64D2FF</color>
-    <color name="google_blue_container">#162840</color>
-    <color name="google_blue_on_container">#D9ECFF</color>
-    <color name="sweep_primary">#0A84FF</color>
-    <color name="sweep_primary_glow">#64D2FF</color>
-    <color name="sweep_accent_amber">#FF9F0A</color>
+    <color name="google_blue_primary">#0061A4</color>
+    <color name="google_blue_tonal_accent">#005A9C</color>
+    <color name="google_blue_container">#D1E4FF</color>
+    <color name="google_blue_on_container">#001D36</color>
+    <color name="sweep_primary">#0061A4</color>
+    <color name="sweep_primary_glow">#005A9C</color>
+    <color name="sweep_accent_amber">#8A4F00</color>
 
     <!-- Tipografia e Contraste Apple HIG -->
-    <color name="sweep_text">#FFFFFF</color>
-    <color name="sweep_muted">#8E8E93</color>
+    <color name="sweep_text">#191C20</color>
+    <color name="sweep_muted">#555B62</color>
 
     <!-- Superfícies Sóbrias do Grid de Limpeza (Sem Saturação Agressiva) -->
-    <color name="m3_tonal_whatsapp_bg">#15241C</color>
-    <color name="m3_tonal_whatsapp_accent">#30D158</color>
-    <color name="m3_tonal_duplicates_bg">#142238</color>
-    <color name="m3_tonal_duplicates_accent">#0A84FF</color>
-    <color name="m3_tonal_large_bg">#281B0C</color>
-    <color name="m3_tonal_large_accent">#FF9F0A</color>
-    <color name="m3_tonal_old_bg">#22162B</color>
-    <color name="m3_tonal_old_accent">#BF5AF2</color>
+    <color name="m3_tonal_whatsapp_bg">#E5F4E8</color>
+    <color name="m3_tonal_whatsapp_accent">#188038</color>
+    <color name="m3_tonal_duplicates_bg">#E5F0FC</color>
+    <color name="m3_tonal_duplicates_accent">#0061A4</color>
+    <color name="m3_tonal_large_bg">#FFF1DC</color>
+    <color name="m3_tonal_large_accent">#8A4F00</color>
+    <color name="m3_tonal_old_bg">#F3E8F7</color>
+    <color name="m3_tonal_old_accent">#7B1FA2</color>
 
     <!-- Estados do Sistema Apple HIG -->
-    <color name="sweep_success">#30D158</color>
-    <color name="sweep_warning">#FF9F0A</color>
-    <color name="sweep_danger">#FF453A</color>
-    <color name="sweep_danger_container">#321415</color>
+    <color name="sweep_success">#188038</color>
+    <color name="sweep_warning">#8A4F00</color>
+    <color name="sweep_danger">#BA1A1A</color>
+    <color name="sweep_danger_container">#FFDBD6</color>
 
     <!-- Estúdio de Mídia Apple Sóbrio -->
     <color name="studio_accent">#64D2FF</color>

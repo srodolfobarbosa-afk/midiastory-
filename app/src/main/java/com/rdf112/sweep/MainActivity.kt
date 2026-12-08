@@ -60,6 +60,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -73,6 +74,9 @@ import com.rdf112.sweep.data.WhatsAppCleanerDataSource
 import com.rdf112.sweep.data.WhatsAppMediaCategory
 import com.rdf112.sweep.data.WhatsAppMediaItem
 import com.rdf112.sweep.data.billing.AndroidPlayBillingGateway
+import com.rdf112.sweep.data.assistant.OnDeviceCommandRecognizer
+import com.rdf112.sweep.data.assistant.MariaCommandExecutor
+import com.rdf112.sweep.data.doctor.SystemRepairNavigator
 import com.rdf112.sweep.data.billing.PlayCatalogProductUi
 import com.rdf112.sweep.data.media.AndroidBlurPhotoScanner
 import com.rdf112.sweep.data.media.AndroidHardwareVideoCompressor
@@ -93,6 +97,7 @@ import com.rdf112.sweep.domain.billing.ProAccessSummaryState
 import com.rdf112.sweep.domain.grouping.SmartFilterMode
 import com.rdf112.sweep.domain.grouping.SmartMediaGroupingPolicy
 import com.rdf112.sweep.domain.model.AccessLevel
+import com.rdf112.sweep.domain.doctor.DoctorRepairTarget
 import com.rdf112.sweep.domain.model.MediaKind
 import com.rdf112.sweep.domain.model.MediaRecord
 import com.rdf112.sweep.domain.oaas.DesiredOutcomeMission
@@ -110,8 +115,14 @@ import com.rdf112.sweep.presentation.ui.CleanerHomeScreen
 import com.rdf112.sweep.presentation.ui.FilesMariaHeaderSection
 import com.rdf112.sweep.presentation.ui.HomeUiState
 import com.rdf112.sweep.presentation.ui.MariaI18n
+import com.rdf112.sweep.presentation.ui.MariaLocalizedSpeech
 import com.rdf112.sweep.presentation.memory.MemoryInstantaneaScreen
 import com.rdf112.sweep.presentation.memory.MemorySearchViewModel
+import com.rdf112.sweep.presentation.assistant.MariaChatScreen
+import com.rdf112.sweep.presentation.assistant.MariaChatViewModel
+import com.rdf112.sweep.presentation.doctor.PhoneDoctorCard
+import com.rdf112.sweep.presentation.doctor.PhoneDoctorScreen
+import com.rdf112.sweep.presentation.doctor.PhoneDoctorViewModel
 import com.rdf112.sweep.presentation.ui.MediaFullscreenPreviewDialog
 import com.rdf112.sweep.presentation.ui.ProGeminiNanoBottomCard
 import com.rdf112.sweep.presentation.ui.ProMariaHeaderSection
@@ -153,6 +164,14 @@ class MainActivity : AppCompatActivity() {
         if (granted) {
             WeeklyDigestScheduler.recordAppOpenedAndSchedule(this)
         }
+    }
+
+    private val mariaVoicePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            if (pendingMariaChatVoice) startMariaChatVoiceRecognition() else startMariaVoiceRecognition()
+        } else pendingMariaChatVoice = false
     }
 
     private val usageAccessLauncher = registerForActivityResult(
@@ -260,7 +279,7 @@ class MainActivity : AppCompatActivity() {
                 if (::homeDirectCleanRow.isInitialized) {
                     homeDirectCleanRow.visibility = View.GONE
                 }
-                showHomeCleanupMessage(getString(R.string.trash_operation_result, confirmedCount, uris.size))
+                showHomeCleanupMessage(getString(R.string.trash_operation_result, confirmedCount, uris.size), shareable = true)
                 viewModel.clearSelection()
                 viewModel.startSession()
                 statusText.text = getString(R.string.trash_operation_result, confirmedCount, uris.size)
@@ -344,7 +363,7 @@ class MainActivity : AppCompatActivity() {
                 if (::homeDirectCleanRow.isInitialized) {
                     homeDirectCleanRow.visibility = View.GONE
                 }
-                showHomeCleanupMessage(getString(R.string.delete_operation_result, confirmedDeleted, uris.size, freedFmt))
+                showHomeCleanupMessage(getString(R.string.delete_operation_result, confirmedDeleted, uris.size, freedFmt), shareable = true)
                 viewModel.clearSelection()
                 viewModel.startSession()
                 Toast.makeText(this@MainActivity, getString(R.string.delete_operation_result, confirmedDeleted, uris.size, freedFmt), Toast.LENGTH_LONG).show()
@@ -379,6 +398,11 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var viewModel: MediaScanViewModel
     private lateinit var memorySearchViewModel: MemorySearchViewModel
+    private lateinit var phoneDoctorViewModel: PhoneDoctorViewModel
+    private lateinit var mariaChatViewModel: MariaChatViewModel
+    private var mariaCommandRecognizer: OnDeviceCommandRecognizer? = null
+    private var pendingMariaChatVoice = false
+    private val mariaListeningState = mutableStateOf(false)
     private lateinit var billingGateway: AndroidPlayBillingGateway
     private lateinit var trashCoordinator: AndroidTrashOperationCoordinator
     private var protectionIndexReady = false
@@ -408,6 +432,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var homeComposeView: ComposeView
     private val homeComposeState = mutableStateOf(HomeUiState())
     private val memoryScreenOpen = mutableStateOf(false)
+    private val phoneDoctorScreenOpen = mutableStateOf(false)
+    private val mariaChatOpen = mutableStateOf(false)
     private val livePhotosSizeState = mutableStateOf<String?>(null)
     private val liveVideosSizeState = mutableStateOf<String?>(null)
     private val liveChatsSizeState = mutableStateOf<String?>(null)
@@ -552,6 +578,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        applySystemBarAppearance()
         billingGateway = AndroidPlayBillingGateway(applicationContext)
         trashCoordinator = AndroidTrashOperationCoordinator(applicationContext)
         outcomeTelemetry = AndroidOutcomeTelemetryStore(applicationContext)
@@ -562,6 +589,9 @@ class MainActivity : AppCompatActivity() {
             MediaScanViewModel.Factory(AndroidMediaPageRepository(applicationContext)),
         )[MediaScanViewModel::class.java]
         memorySearchViewModel = ViewModelProvider(this)[MemorySearchViewModel::class.java]
+        phoneDoctorViewModel = ViewModelProvider(this)[PhoneDoctorViewModel::class.java]
+        mariaChatViewModel = ViewModelProvider(this)[MariaChatViewModel::class.java]
+        mariaCommandRecognizer = OnDeviceCommandRecognizer(applicationContext)
         setContentView(createModern2027Layout())
         lifecycleScope.launch {
             protectionIndexReady = withContext(Dispatchers.IO) { trashCoordinator.warmProtectionIndex() }
@@ -597,6 +627,133 @@ class MainActivity : AppCompatActivity() {
     private fun activeAppLocale(): Locale =
         AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
 
+    private fun requestMariaVoiceCommand() {
+        val recognizer = mariaCommandRecognizer ?: return
+        if (!recognizer.isAvailable()) {
+            Toast.makeText(this, R.string.maria_command_voice_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            startMariaVoiceRecognition()
+        } else {
+            mariaVoicePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    private fun startMariaVoiceRecognition() {
+        val recognizer = mariaCommandRecognizer ?: return
+        mariaListeningState.value = true
+        recognizer.start(
+            onResult = { phrase ->
+                runOnUiThread {
+                    mariaListeningState.value = false
+                    handleMariaCommand(phrase)
+                }
+            },
+            onFailure = {
+                runOnUiThread {
+                    mariaListeningState.value = false
+                    Toast.makeText(this, R.string.maria_command_voice_unavailable, Toast.LENGTH_LONG).show()
+                }
+            },
+        )
+    }
+
+    private fun startMariaChatVoiceRecognition() {
+        pendingMariaChatVoice = false
+        val recognizer = mariaCommandRecognizer ?: return
+        mariaListeningState.value = true
+        recognizer.start(
+            onResult = { phrase ->
+                runOnUiThread {
+                    mariaListeningState.value = false
+                    if (::mariaChatViewModel.isInitialized) {
+                        mariaChatViewModel.submit(phrase, hasEffectiveProAccess(), ::executeMariaChatAction)
+                    }
+                }
+            },
+            onFailure = {
+                runOnUiThread {
+                    mariaListeningState.value = false
+                    Toast.makeText(this, R.string.maria_command_voice_unavailable, Toast.LENGTH_LONG).show()
+                }
+            },
+        )
+    }
+
+    private fun executeMariaChatAction(command: com.rdf112.sweep.domain.assistant.LocalCommand) {
+        when (command) {
+            is com.rdf112.sweep.domain.assistant.LocalCommand.FindMemory,
+            is com.rdf112.sweep.domain.assistant.LocalCommand.ProtectMemoryResults,
+            com.rdf112.sweep.domain.assistant.LocalCommand.OpenPhoneDoctor -> Unit
+            com.rdf112.sweep.domain.assistant.LocalCommand.ReviewScreenshots -> runOutcomeMission(DesiredOutcomeMission.CLEAN_OLD_SCREENSHOTS_30D)
+            com.rdf112.sweep.domain.assistant.LocalCommand.CompressHeavyVideos -> runWithProAccess { openVideoCompressorCandidatesSheet() }
+            com.rdf112.sweep.domain.assistant.LocalCommand.OpenPrivacySettings -> openMariaSettings(DoctorRepairTarget.PRIVACY_SETTINGS)
+            com.rdf112.sweep.domain.assistant.LocalCommand.OpenBatterySettings -> openMariaSettings(DoctorRepairTarget.BATTERY_SETTINGS)
+            com.rdf112.sweep.domain.assistant.LocalCommand.OpenAppSettings -> openMariaSettings(DoctorRepairTarget.MANAGE_APPS)
+            is com.rdf112.sweep.domain.assistant.LocalCommand.Unknown -> Unit
+        }
+    }
+
+    private fun handleMariaCommand(input: String) {
+        MariaCommandExecutor(
+            onFindMemory = { query, category ->
+                memorySearchViewModel.openCommand(query, category)
+                memoryScreenOpen.value = true
+            },
+            onProtectMemory = { query, category ->
+                memorySearchViewModel.open(hasEffectiveProAccess())
+                memoryScreenOpen.value = true
+                memorySearchViewModel.protectCommandResults(query, category) { count ->
+                    runOnUiThread {
+                        Toast.makeText(this, getString(R.string.maria_command_protected_count, count), Toast.LENGTH_LONG).show()
+                        speakMaria(R.string.maria_spoken_protect_complete)
+                    }
+                }
+            },
+            onReviewScreenshots = {
+                runOutcomeMission(DesiredOutcomeMission.CLEAN_OLD_SCREENSHOTS_30D)
+            },
+            onCompressVideos = {
+                runWithProAccess { openVideoCompressorCandidatesSheet() }
+            },
+            onPhoneDoctor = { phoneDoctorScreenOpen.value = true },
+            onPrivacySettings = { openMariaSettings(DoctorRepairTarget.PRIVACY_SETTINGS) },
+            onBatterySettings = { openMariaSettings(DoctorRepairTarget.BATTERY_SETTINGS) },
+            onAppSettings = { openMariaSettings(DoctorRepairTarget.MANAGE_APPS) },
+            onUnknown = {
+                Toast.makeText(this, R.string.maria_command_unknown, Toast.LENGTH_LONG).show()
+            },
+            onSpeakResponse = { command ->
+                when (command) {
+                    is com.rdf112.sweep.domain.assistant.LocalCommand.FindMemory -> speakMaria(R.string.maria_spoken_memory_opened)
+                    is com.rdf112.sweep.domain.assistant.LocalCommand.ProtectMemoryResults -> Unit
+                    com.rdf112.sweep.domain.assistant.LocalCommand.ReviewScreenshots -> speakMaria(R.string.maria_spoken_review_opened)
+                    com.rdf112.sweep.domain.assistant.LocalCommand.CompressHeavyVideos -> speakMaria(R.string.maria_spoken_compressor_opened)
+                    com.rdf112.sweep.domain.assistant.LocalCommand.OpenPhoneDoctor -> speakMaria(R.string.maria_spoken_doctor_opened)
+                    com.rdf112.sweep.domain.assistant.LocalCommand.OpenPrivacySettings -> speakMaria(R.string.maria_spoken_privacy_opened)
+                    com.rdf112.sweep.domain.assistant.LocalCommand.OpenBatterySettings,
+                    com.rdf112.sweep.domain.assistant.LocalCommand.OpenAppSettings -> speakMaria(R.string.maria_spoken_settings_opened)
+                    is com.rdf112.sweep.domain.assistant.LocalCommand.Unknown -> speakMaria(R.string.maria_spoken_unknown)
+                }
+            },
+        ).execute(input)
+    }
+
+    private fun openMariaSettings(target: DoctorRepairTarget) {
+        if (!SystemRepairNavigator(this).open(target)) {
+            Toast.makeText(this, R.string.phone_doctor_retry, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun speakMaria(resourceId: Int) {
+        if (isFinishing || isDestroyed) return
+        val text = getString(resourceId)
+        lifecycleScope.launch {
+            MariaLocalizedSpeech.speak(this@MainActivity, text, onStart = {}, onFinish = {})
+        }
+    }
+
     private fun hasFullVisualAccess(): Boolean = when {
         Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2 ->
             isGranted(Manifest.permission.READ_EXTERNAL_STORAGE)
@@ -630,6 +787,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        mariaCommandRecognizer?.destroy()
+        mariaCommandRecognizer = null
         similarScanJob?.cancel()
         blurScanJob?.cancel()
         videoCompressJob?.cancel()
@@ -731,6 +890,7 @@ class MainActivity : AppCompatActivity() {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val scanState by viewModel.state.collectAsStateWithLifecycle()
+                val phoneDoctorState by phoneDoctorViewModel.state.collectAsStateWithLifecycle()
                 val billingAccessState by billingGateway.accessState.collectAsStateWithLifecycle()
                 val catalogMap by billingGateway.catalog.collectAsStateWithLifecycle()
                 val annualItem = catalogMap[BillingStatePolicy.PRODUCT_ANNUAL]
@@ -740,12 +900,71 @@ class MainActivity : AppCompatActivity() {
                     isTesterVipProEnabled() ||
                     (isDevelopmentBuild && debugProPreviewEnabled)
                 MidiastoreTheme {
-                    if (memoryScreenOpen.value) {
+                    if (mariaChatOpen.value) {
+                        MariaChatScreen(
+                            viewModel = mariaChatViewModel,
+                            isProActive = isProNow,
+                            onBack = { mariaChatOpen.value = false },
+                            onAction = { command ->
+                                executeMariaChatAction(command)
+                            },
+                            onSubmit = {},
+                            onVoice = {},
+                            onOpenMemory = {
+                                mariaChatOpen.value = false
+                                memorySearchViewModel.open(isProNow)
+                                memoryScreenOpen.value = true
+                            },
+                            onRequestVoicePermission = {
+                                pendingMariaChatVoice = true
+                                if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                                    startMariaChatVoiceRecognition()
+                                } else mariaVoicePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                            },
+                            onDoctor = {
+                                mariaChatOpen.value = false
+                                phoneDoctorScreenOpen.value = true
+                            },
+                            onOpenPro = {
+                                mariaChatOpen.value = false
+                                switchTab(AppTab.PRO)
+                            },
+                            onRepair = { target ->
+                                if (!SystemRepairNavigator(this@MainActivity).open(target)) {
+                                    Toast.makeText(this@MainActivity, R.string.phone_doctor_retry, Toast.LENGTH_LONG).show()
+                                }
+                            },
+                            onCopyText = { text ->
+                                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                clipboard.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.memory_copy_text), text))
+                                Toast.makeText(this@MainActivity, R.string.memory_copy_text, Toast.LENGTH_SHORT).show()
+                            },
+                            onProtect = { document ->
+                                mariaChatViewModel.protectDocument(document, isProNow)
+                            },
+                            onShareAchievement = ::shareAchievement,
+                        )
+                    } else if (memoryScreenOpen.value) {
                         BackHandler { closeMemoryScreen() }
                         MemoryInstantaneaScreen(
                             viewModel = memorySearchViewModel,
                             isProActive = isProNow,
                             onBack = { closeMemoryScreen() },
+                            onOpenPro = { switchTab(AppTab.PRO) },
+                            onShareAchievement = ::shareAchievement,
+                        )
+                    } else if (phoneDoctorScreenOpen.value) {
+                        PhoneDoctorScreen(
+                            viewModel = phoneDoctorViewModel,
+                            isProActive = isProNow,
+                            onBack = ::closePhoneDoctorScreen,
+                            onOpenPro = { switchTab(AppTab.PRO) },
+                            onRepair = { target ->
+                                if (!SystemRepairNavigator(this@MainActivity).open(target)) {
+                                    Toast.makeText(this@MainActivity, R.string.phone_doctor_retry, Toast.LENGTH_LONG).show()
+                                }
+                            },
+                            onShareAchievement = ::shareAchievement,
                         )
                     } else {
                         CleanerHomeScreen(
@@ -757,8 +976,18 @@ class MainActivity : AppCompatActivity() {
                             onMissionClick = ::onCleanMissionClick,
                             onOpenPro = { onHomeProSubscribeClicked() },
                             onOpenMemory = { memoryScreenOpen.value = true },
+                            onOpenMariaChat = { mariaChatOpen.value = true },
+                            onOpenPhoneDoctor = { phoneDoctorScreenOpen.value = true },
+                            phoneDoctorReport = phoneDoctorState.report,
+                            onMariaCommand = ::handleMariaCommand,
+                            onMariaVoice = ::requestMariaVoiceCommand,
+                            isMariaListening = mariaListeningState.value,
                             onManagePermissions = { requestMediaPermissions(allowSettingsFallback = true) },
                             onShareResultOrInvite = { bytes -> shareApp(bytes) },
+                            onShareAchievement = {
+                                shareAchievement()
+                                homeComposeState.value = homeComposeState.value.copy(shareAchievementAvailable = false)
+                            },
                             onOpenLanguageSelector = ::showAppLanguagePicker,
                             hasAnnualFreeTrial = hasAnnualTrialNow,
                             isTabActive = activeTabComposeState.value == AppTab.HOME,
@@ -786,11 +1015,16 @@ class MainActivity : AppCompatActivity() {
         bottomNavContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Color.parseColor("#0A0A0C"))
+            setBackgroundColor(color(R.color.sweep_surface))
             setPadding(dp(8), dp(4), dp(8), dp(6))
         }
         navHomeBtn = navTabButton(getString(R.string.nav_home)) {
-            if (memoryScreenOpen.value) closeMemoryScreen() else switchTab(AppTab.HOME)
+            when {
+                mariaChatOpen.value -> mariaChatOpen.value = false
+                memoryScreenOpen.value -> closeMemoryScreen()
+                phoneDoctorScreenOpen.value -> closePhoneDoctorScreen()
+                else -> switchTab(AppTab.HOME)
+            }
         }.apply {
             icon = ContextCompat.getDrawable(this@MainActivity, R.drawable.ic_apple_clean)
             iconGravity = MaterialButton.ICON_GRAVITY_TOP
@@ -951,6 +1185,20 @@ class MainActivity : AppCompatActivity() {
                 freedBytes = freedBytes,
             )
         }
+    }
+
+    private fun shareAchievement() {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(
+                Intent.EXTRA_TEXT,
+                getString(
+                    R.string.share_achievement_text,
+                    "https://play.google.com/store/apps/details?id=com.rdf112.midiastore",
+                ),
+            )
+        }
+        startActivity(Intent.createChooser(shareIntent, getString(R.string.share_achievement_button)))
     }
 
     private fun maybePromptWeeklyDigestOptIn() {
@@ -1557,6 +1805,17 @@ class MainActivity : AppCompatActivity() {
         }
         root.addView(shareResultBtn, top(10))
 
+        val simpleShareBtn = button(getString(R.string.share_achievement_button)) {
+            sheet.dismiss()
+            shareAchievement()
+        }.apply {
+            minHeight = dp(44)
+            textSize = 12f
+            setTextColor(Color.parseColor("#30D158"))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
+        }
+        root.addView(simpleShareBtn, top(4))
+
         val annualBtn = button(latestAnnualOfferText ?: getString(R.string.post_cleanup_relief_cta)) {
             sheet.dismiss()
             requestPlanPurchase(BillingStatePolicy.PRODUCT_ANNUAL)
@@ -1826,7 +2085,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchTab(tab: AppTab) {
+        if (tab != AppTab.HOME && mariaChatOpen.value) mariaChatOpen.value = false
         if (tab != AppTab.HOME && memoryScreenOpen.value) closeMemoryScreen()
+        if (tab != AppTab.HOME && phoneDoctorScreenOpen.value) closePhoneDoctorScreen()
         activeTab = tab
         activeTabComposeState.value = tab
         if (::topBarProButton.isInitialized) {
@@ -1866,6 +2127,10 @@ class MainActivity : AppCompatActivity() {
     private fun closeMemoryScreen() {
         memoryScreenOpen.value = false
         if (::viewModel.isInitialized) updateVisibleCheckboxes(viewModel.state.value)
+    }
+
+    private fun closePhoneDoctorScreen() {
+        phoneDoctorScreenOpen.value = false
     }
 
     private fun showAppLanguagePicker() {
@@ -2098,15 +2363,24 @@ class MainActivity : AppCompatActivity() {
             heroOrbButton.setTextColor(Color.WHITE)
         }
         if (::bottomNavContainer.isInitialized) {
-            bottomNavContainer.setBackgroundColor(Color.parseColor("#0A0A0C"))
+            bottomNavContainer.setBackgroundColor(color(R.color.sweep_surface))
         }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            @Suppress("DEPRECATION")
-            run {
-                val barColor = color(R.color.sweep_background)
-                window.statusBarColor = barColor
-                window.navigationBarColor = barColor
-            }
+    }
+
+    /** Keep system icon contrast aligned with the automatic day/night resource configuration. */
+    private fun applySystemBarAppearance() {
+        val nightMask = android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        val isNight = (resources.configuration.uiMode and nightMask) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !isNight
+            isAppearanceLightNavigationBars = !isNight
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
         }
     }
 
@@ -2380,8 +2654,8 @@ class MainActivity : AppCompatActivity() {
         runOutcomeMission(DesiredOutcomeMission.FREE_MAX_SPACE_NOW)
     }
 
-    private fun showHomeCleanupMessage(message: String) {
-        homeComposeState.value = homeComposeState.value.copy(statusMessage = message)
+    private fun showHomeCleanupMessage(message: String, shareable: Boolean = false) {
+        homeComposeState.value = homeComposeState.value.copy(statusMessage = message, shareAchievementAvailable = shareable)
         if (::homeCleanupResult.isInitialized) {
             homeCleanupResult.text = message
             homeCleanupResult.visibility = View.VISIBLE
@@ -3740,6 +4014,17 @@ class MainActivity : AppCompatActivity() {
                     }
                     doneRoot.addView(moveOrigBtn, top(14))
 
+                    val shareAchievementBtn = button(getString(R.string.share_achievement_button)) {
+                        doneSheet.dismiss()
+                        shareAchievement()
+                    }.apply {
+                        minHeight = dp(44)
+                        textSize = 12f
+                        setTextColor(color(R.color.google_blue_primary))
+                        backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
+                    }
+                    doneRoot.addView(shareAchievementBtn, top(5))
+
                     val keepBothBtn = button(getString(R.string.post_cleanup_relief_later)) {
                         doneSheet.dismiss()
                     }.apply {
@@ -4792,6 +5077,7 @@ class MainActivity : AppCompatActivity() {
                     attempted,
                     freedFmt,
                 ),
+                shareable = true,
             )
             viewModel.clearSelection()
             viewModel.startSession()
@@ -4872,7 +5158,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val isDevelopmentBuild: Boolean
-        get() = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+        get() = BuildConfig.DEBUG
 
     @Suppress("DEPRECATION")
     private fun refreshStorageStats() {

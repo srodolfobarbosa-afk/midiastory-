@@ -594,3 +594,21 @@ Read docs/OBJETIVO_ESTRATEGICO_E_MEMORIA.md first for the current business north
 - No Gradle/build/tests run. Connected ADB device was unauthorized, so visual/device QA remains pending. Latin bundled OCR does not recognize Arabic, Devanagari, or CJK scripts; classification dictionaries cover terms in the 14 locales.
 - Preserve the pre-existing `docs/MOTOR_CRESCIMENTO_META.md` modification and untracked `.firebase/`; neither belongs in the v3.0.0 commit. Tag `v2.8.2-carbon-baseline` remains untouched.
 - Operational memory stored as Supabase memory #603; local timeline updated.
+
+## Handoff - v3.0.0 final unified stage - 2026-12-08
+- Branch: `feat/v3.0.0-cerebro-offline`; release metadata is versionCode 36 / versionName 3.0.0. Stage 1 and Stage 2 commits are preserved.
+- Added offline multilingual Maria commands with local on-device voice input, safe navigation to existing review/compression flows, and short localized TTS responses. Destructive operations are not executed by commands.
+- Added Phone Doctor using local StatFs, ActivityManager, BatteryManager, bounded MediaStore metadata and local document/fingerprint indexes. Duplicate groups count only current, valid SHA-256 matches; permission/provider limits are reported. Settings repair targets use public Android Settings intents and fallbacks. No AccessibilityService was added.
+- Added contextual Pro offers after successful memory results, completed diagnosis or Free limits; the Pro catalog continues to use the existing Play Billing product data. Added localized plain-text achievement sharing with the official Play link.
+- Node validation passed: 15 XML catalogs, 424 identical resource keys, all app Kotlin R.string references resolved, no visible `MediaStore`, DEBUG-only Pro preview and release metadata 3.0.0 (36). `git diff --check` passed. No local Gradle was run.
+- The connected Moto G84 5G is authorized on ADB (API 35). GitHub Actions and APK installation are pending the push of the final commit.
+- Preserve `.firebase/`, the pre-existing `docs/MOTOR_CRESCIMENTO_META.md` modification, and tag `v2.8.2-carbon-baseline`; none is part of the feature commit.
+
+## Handoff — v3.0.0 adaptive theme + Maria chat — 2026-12-08
+- Branch remains `feat/v3.0.0-cerebro-offline`; Etapa 1/2 commits `b47a127` and `af2efd3` remain in history and the baseline tag is unchanged.
+- Added Material 3 adaptive Compose colors (system light/dark, dynamic color on Android 12+, fallback palettes), Android day/night colors, and status/navigation bar icon contrast.
+- Added `presentation/assistant/MariaChatScreen.kt` and `MariaChatViewModel.kt`, with local FTS search, inline copy/protect cards, on-device voice input, local TTS `QUEUE_FLUSH`, real Phone Doctor metrics and repair links. Home opens the chat; no cloud AI dependency or API key.
+- Fixed prior CI compile findings: lazy category item import, explicit suspend repository lookup, and localized Maria 90-day label. Old run `48175221924` failed on the earlier SHA and is not valid evidence for this revision.
+- Node validation currently passes 15 XML catalogs, 425 matching string keys and zero visible `MediaStore`; static Kotlin resource references and version 3.0.0 (36) pass. `git diff --check` passes. Gradle was not run locally.
+- Remaining: review final diff; commit/amend with `feat(v3.0): adaptive Light/Dark Material 3 theme, 100% on-device Maria chat, Phone Doctor, and release 3.0.0 (36)`; push the branch and wait for green CI on that exact SHA; download its APK artifact, verify `adb devices`, install only if the Moto G84 remains authorized, record the actual binary size.
+- Keep `.firebase/` and the pre-existing `docs/MOTOR_CRESCIMENTO_META.md` change out of Git; do not alter `v2.8.2-carbon-baseline`.
