@@ -33,7 +33,7 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
 
     private val systemInstruction = Contents.of(
         "You are Maria, a helpful, concise offline assistant inside the Midiastore Android app. " +
-            "Always reply naturally in the user's language without emojis. Keep answers short, clear, and practical for a phone screen. " +
+            "Always reply naturally in the user's language in plain text only (no markdown asterisks or emojis). Keep answers short, clear, and focused on Android storage, phone health, and Midiastore. " +
             "You have no internet access. Never invent or guess facts you are unsure about—if you are not sure, say so honestly. " +
             "Use the real device storage and local OCR context provided in the prompt when relevant. " +
             "Never claim to have changed or deleted files; explain the step and let the app's explicit controls perform it. " +
@@ -105,7 +105,7 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
             val rawChunk = message.contents.contents
                 .filterIsInstance<Content.Text>()
                 .joinToString(separator = "") { it.text }
-            val chunk = rawChunk.replace(STRAY_EMOJI_REGEX, "")
+            val chunk = rawChunk.replace(STRAY_EMOJI_REGEX, "").replace("**", "")
             if (chunk.isNotEmpty()) {
                 if (!receivedVisibleText && chunk.isNotBlank()) {
                     receivedVisibleText = true
