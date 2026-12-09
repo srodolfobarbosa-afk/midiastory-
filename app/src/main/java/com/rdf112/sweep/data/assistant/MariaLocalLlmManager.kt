@@ -28,11 +28,12 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
         const val MAX_OUTPUT_TOKENS = 384
         const val MAX_PROMPT_CHARACTERS = 1400
         const val CONTEXT_SAFETY_MARGIN = 256
+        private val STRAY_EMOJI_REGEX = Regex("[\\uD83C-\\uD83E][\\uDC00-\\uDFFF]")
     }
 
     private val systemInstruction = Contents.of(
         "You are Maria, a helpful, concise offline assistant inside the Midiastore Android app. " +
-            "Always reply naturally in the user's language. Keep answers short, clear, and practical for a phone screen. " +
+            "Always reply naturally in the user's language without emojis. Keep answers short, clear, and practical for a phone screen. " +
             "You have no internet access. Never invent or guess facts you are unsure about—if you are not sure, say so honestly. " +
             "Use the real device storage and local OCR context provided in the prompt when relevant. " +
             "Never claim to have changed or deleted files; explain the step and let the app's explicit controls perform it. " +
@@ -101,11 +102,12 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
         ).collect { message ->
             // In LiteRT-LM 0.20.1, visible text is in contents. Hidden channels
             // (including "thought") are separate and must never enter the chat UI.
-            val chunk = message.contents.contents
+            val rawChunk = message.contents.contents
                 .filterIsInstance<Content.Text>()
                 .joinToString(separator = "") { it.text }
-            if (chunk.isNotBlank()) {
-                if (!receivedVisibleText) {
+            val chunk = rawChunk.replace(STRAY_EMOJI_REGEX, "")
+            if (chunk.isNotEmpty()) {
+                if (!receivedVisibleText && chunk.isNotBlank()) {
                     receivedVisibleText = true
                     Log.i(LOG_TAG, "First visible Qwen3 token received")
                 }

@@ -16,6 +16,8 @@ enum class MemoryCommandCategory {
 sealed interface LocalCommand {
     data class FindMemory(val query: String, val category: MemoryCommandCategory? = null) : LocalCommand
     data class ProtectMemoryResults(val query: String, val category: MemoryCommandCategory? = null) : LocalCommand
+    /** Starts the safe storage review/cleanup mission; it never deletes without explicit confirmation. */
+    data object StartSmartCleanup : LocalCommand
     /** Stages screenshots for user review; it must not delete them. */
     data object ReviewScreenshots : LocalCommand
     /** Opens the compression flow while preserving the original video. */
@@ -69,6 +71,9 @@ object LocalCommandParser {
                 category = category,
             )
         }
+        if (containsAny(normalized, SMART_CLEANUP_PHRASES) ||
+            (containsAny(normalized, CLEAN_INTENTS) && containsAny(normalized, PHONE_STORAGE_TERMS))
+        ) return LocalCommand.StartSmartCleanup
         return LocalCommand.Unknown(input)
     }
 
@@ -175,6 +180,25 @@ object LocalCommandParser {
         "capturas de pantalla", "capture d ecran", "capture ecran", "bildschirmfoto", "bildschirmfotos", "schermata",
         "tangkapan layar", "tangkapan skrin", "स्क्रीनशॉट", "स्क्रीन शॉट", "لقطة شاشة", "لقطات شاشة", "截图", "截屏",
         "スクリーンショット", "화면 캡처", "스크린샷", "স্ক্রিনশট", "снимок экрана", "скриншот",
+    )
+
+    private val SMART_CLEANUP_PHRASES = listOf(
+        "limpeza", "faz uma limpeza", "faz um limpeza", "fazer limpeza", "pode limpar", "limpar agora",
+        "liberar espaco", "libere espaco", "limpar celular", "limpar telefone", "limpar armazenamento",
+        "clean my phone", "clean phone", "clean up my phone", "free up space", "free space", "start cleanup",
+        "limpiar celular", "limpiar telefono", "liberar espacio", "hacer limpieza",
+        "nettoyer mon telephone", "liberer de l espace", "speicher freigeben", "handy reinigen",
+        "pulisci telefono", "libera spazio", "bersihkan hp", "bersihkan ponsel", "kosongkan ruang",
+        "फोन साफ करो", "जगह खाली करो", "تنظيف الهاتف", "تحرير المساحة", "清理手机", "释放空间",
+        "スマホを掃除", "空き容量を増やす", "휴대폰 정리", "저장공간 확보", "ফোন পরিষ্কার", "очистить телефон",
+    )
+
+    private val PHONE_STORAGE_TERMS = listOf(
+        "celular", "telefone", "aparelho", "espaco", "memoria", "armazenamento", "lixo", "cache",
+        "phone", "device", "storage", "space", "junk", "memory", "telefono", "movil", "espacio",
+        "almacenamiento", "telephone", "espace", "stockage", "handy", "speicher", "spazio",
+        "hp", "ponsel", "ruang", "penyimpanan", "फोन", "स्टोरेज", "هاتف", "مساحة", "手机", "空间",
+        "スマホ", "容量", "휴대폰", "저장공간", "ফোন", "телефон", "память",
     )
 
     private val CLEAN_INTENTS = listOf(

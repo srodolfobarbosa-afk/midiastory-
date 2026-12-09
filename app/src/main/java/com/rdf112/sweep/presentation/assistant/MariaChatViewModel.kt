@@ -226,6 +226,7 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
         LocalCommand.OpenAppSettings -> "settings_opened"
         LocalCommand.CompressHeavyVideos -> "compressor_opened"
         LocalCommand.OpenBatterySettings -> "settings_opened"
+        LocalCommand.StartSmartCleanup -> "review_opened"
         else -> "review_opened"
     }
 

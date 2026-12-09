@@ -687,8 +687,20 @@ class MainActivity : AppCompatActivity() {
             is com.rdf112.sweep.domain.assistant.LocalCommand.FindMemory,
             is com.rdf112.sweep.domain.assistant.LocalCommand.ProtectMemoryResults,
             com.rdf112.sweep.domain.assistant.LocalCommand.OpenPhoneDoctor -> Unit
-            com.rdf112.sweep.domain.assistant.LocalCommand.ReviewScreenshots -> runOutcomeMission(DesiredOutcomeMission.CLEAN_OLD_SCREENSHOTS_30D)
-            com.rdf112.sweep.domain.assistant.LocalCommand.CompressHeavyVideos -> runWithProAccess { openVideoCompressorCandidatesSheet() }
+            com.rdf112.sweep.domain.assistant.LocalCommand.StartSmartCleanup -> {
+                mariaChatOpen.value = false
+                switchTab(AppTab.HOME)
+                runOutcomeMission(DesiredOutcomeMission.FREE_MAX_SPACE_NOW)
+            }
+            com.rdf112.sweep.domain.assistant.LocalCommand.ReviewScreenshots -> {
+                mariaChatOpen.value = false
+                switchTab(AppTab.HOME)
+                runOutcomeMission(DesiredOutcomeMission.CLEAN_OLD_SCREENSHOTS_30D)
+            }
+            com.rdf112.sweep.domain.assistant.LocalCommand.CompressHeavyVideos -> {
+                mariaChatOpen.value = false
+                runWithProAccess { openVideoCompressorCandidatesSheet() }
+            }
             com.rdf112.sweep.domain.assistant.LocalCommand.OpenPrivacySettings -> openMariaSettings(DoctorRepairTarget.PRIVACY_SETTINGS)
             com.rdf112.sweep.domain.assistant.LocalCommand.OpenBatterySettings -> openMariaSettings(DoctorRepairTarget.BATTERY_SETTINGS)
             com.rdf112.sweep.domain.assistant.LocalCommand.OpenAppSettings -> openMariaSettings(DoctorRepairTarget.MANAGE_APPS)
@@ -722,6 +734,10 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             },
+            onStartSmartCleanup = {
+                switchTab(AppTab.HOME)
+                runOutcomeMission(DesiredOutcomeMission.FREE_MAX_SPACE_NOW)
+            },
             onReviewScreenshots = {
                 runOutcomeMission(DesiredOutcomeMission.CLEAN_OLD_SCREENSHOTS_30D)
             },
@@ -739,6 +755,7 @@ class MainActivity : AppCompatActivity() {
                 when (command) {
                     is com.rdf112.sweep.domain.assistant.LocalCommand.FindMemory -> speakMaria(R.string.maria_spoken_memory_opened)
                     is com.rdf112.sweep.domain.assistant.LocalCommand.ProtectMemoryResults -> Unit
+                    com.rdf112.sweep.domain.assistant.LocalCommand.StartSmartCleanup,
                     com.rdf112.sweep.domain.assistant.LocalCommand.ReviewScreenshots -> speakMaria(R.string.maria_spoken_review_opened)
                     com.rdf112.sweep.domain.assistant.LocalCommand.CompressHeavyVideos -> speakMaria(R.string.maria_spoken_compressor_opened)
                     com.rdf112.sweep.domain.assistant.LocalCommand.OpenPhoneDoctor -> speakMaria(R.string.maria_spoken_doctor_opened)
