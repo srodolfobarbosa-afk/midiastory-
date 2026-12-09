@@ -101,6 +101,9 @@ fun MariaChatScreen(
         MariaLocalizedSpeech.warm(context.applicationContext)
         onDispose { MariaLocalizedSpeech.stop() }
     }
+    DisposableEffect(viewModel) {
+        onDispose { viewModel.releaseRuntime() }
+    }
     BackHandler(onBack = onBack)
 
     Column(

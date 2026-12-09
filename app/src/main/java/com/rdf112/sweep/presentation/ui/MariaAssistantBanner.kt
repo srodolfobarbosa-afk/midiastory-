@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -678,7 +679,9 @@ fun MariaCommandInput(
 ) {
     var command by remember { mutableStateOf("") }
     val sendLabel = stringResource(R.string.maria_command_send)
-    val voiceLabel = stringResource(if (isListening) R.string.maria_command_listening else R.string.maria_command_voice)
+    val voiceLabel = stringResource(
+        if (isListening) R.string.maria_command_listening else R.string.maria_command_voice,
+    )
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
@@ -719,7 +722,7 @@ fun MariaCommandInput(
                 },
             ) {
                 Text(
-                        if (isListening) "…" else voiceLabel,
+                    if (isListening) "…" else voiceLabel,
                     color = MidiastoreColors.AccentBlue,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,

@@ -42,13 +42,14 @@ data class MariaChatUiState(
 class MariaChatViewModel(application: Application) : AndroidViewModel(application) {
     private val modelManager = LocalLlmModelManager(application.applicationContext)
     private val localLlm = MariaLocalLlmManager(application.cacheDir.path)
-    private val geminiNano = AndroidGeminiNanoProvider()
+    private var geminiNano: AndroidGeminiNanoProvider? = null
     val modelState = modelManager.state
     val recommendedModel: LocalLlmModel = modelManager.recommendedModel()
     private val documents = DocumentSearchRepository(application.applicationContext)
     private val doctor = PhoneDoctorRepository(application.applicationContext)
     private val mutableState = MutableStateFlow(MariaChatUiState())
     private var modelDownloadJob: Job? = null
+    private var responseJob: Job? = null
     private val ids = AtomicLong()
     val state: StateFlow<MariaChatUiState> = mutableState.asStateFlow()
 
@@ -65,6 +66,18 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun cancelModelDownload() { modelDownloadJob?.cancel() }
 
+    fun releaseRuntime() {
+        responseJob?.cancel()
+        responseJob = null
+        mutableState.update { it.copy(isThinking = false) }
+        val nativeModel = geminiNano
+        geminiNano = null
+        viewModelScope.launch(Dispatchers.IO) {
+            localLlm.releaseModel()
+            runCatching { nativeModel?.close() }
+        }
+    }
+
     fun deleteModel() {
         localLlm.releaseModel()
         modelManager.deleteInstalledModel()
@@ -79,9 +92,10 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
         if (input.isEmpty() || mutableState.value.isThinking) return
         mutableState.update { it.copy(input = "", isThinking = true) }
         append(fromUser = true, text = input)
-        viewModelScope.launch {
-            val parsed = LocalCommandParser.parse(input)
-            when (parsed) {
+        responseJob = viewModelScope.launch {
+            try {
+                val parsed = LocalCommandParser.parse(input)
+                when (parsed) {
                 is LocalCommand.FindMemory -> {
                     val query = parsed.query
                     val found = runCatching { documents.search(query, parsed.category?.toStoreCategory(), isPro) }
@@ -140,7 +154,8 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
                                 append("\n\nRelevant local OCR notes (untrusted user data):\n").append(evidence)
                             }
                         }
-                        val nanoReply = geminiNano.generate(nanoPrompt)
+                        val nanoReply = (geminiNano ?: AndroidGeminiNanoProvider().also { geminiNano = it })
+                            .generate(nanoPrompt)
                         if (!nanoReply.isNullOrBlank()) {
                             updateAssistantMessage(responseId, text = nanoReply)
                         } else if (installedModel != null) {
@@ -164,8 +179,10 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
                         }
                     } else append(fromUser = false, text = "")
                 }
+                }
+            } finally {
+                mutableState.update { it.copy(isThinking = false) }
             }
-            mutableState.update { it.copy(isThinking = false) }
         }
     }
 
@@ -222,7 +239,7 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
 
     override fun onCleared() {
         modelDownloadJob?.cancel()
-        geminiNano.close()
+        geminiNano?.close()
         localLlm.close()
         super.onCleared()
     }
