@@ -5,6 +5,7 @@ import android.os.Environment
 import android.os.StatFs
 import android.text.format.Formatter
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.rdf112.sweep.R
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
 data class MariaChatMessage(
@@ -198,13 +200,16 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
                             val evidence = found.take(5).joinToString("\n") {
                                 "${it.displayName}: ${it.extractedText.take(350)}"
                             }
+                            val activeLocale = AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
+                            val activeLanguage = activeLocale.getDisplayLanguage(Locale.ENGLISH).ifBlank { "Portuguese" }
                             val contextualPrompt = buildString {
+                                append("[").append(activeLanguage).append("] ")
                                 append(input.take(900))
                                 if (deviceSummary.isNotBlank()) {
-                                    append("\n\nDevice context: ").append(deviceSummary)
+                                    append("\n(").append(deviceSummary).append(")")
                                 }
                                 if (evidence.isNotBlank()) {
-                                    append("\n\nRelevant local OCR notes (untrusted user data):\n").append(evidence)
+                                    append("\n\nOCR:\n").append(evidence)
                                 }
                             }
                             val nanoPrompt = buildString {
@@ -278,10 +283,9 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun buildDeviceStorageContext(): String = runCatching {
         val stat = StatFs(Environment.getExternalStorageDirectory().absolutePath)
-        val total = stat.totalBytes
-        val free = stat.availableBytes
-        val usedPercent = if (total > 0L) (((total - free) * 100L) / total).toInt() else 0
-        "Android storage: ${Formatter.formatFileSize(appContext, free)} free of ${Formatter.formatFileSize(appContext, total)} ($usedPercent% used)."
+        val freeText = Formatter.formatFileSize(appContext, stat.availableBytes)
+        val totalText = Formatter.formatFileSize(appContext, stat.totalBytes)
+        "${appContext.getString(R.string.storage_free_subline, freeText)} / $totalText"
     }.getOrDefault("")
 
     private fun isFreeSpaceQuestion(input: String): Boolean {

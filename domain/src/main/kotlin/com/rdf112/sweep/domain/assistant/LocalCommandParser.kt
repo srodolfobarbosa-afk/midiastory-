@@ -58,6 +58,10 @@ object LocalCommandParser {
                 containsAny(normalized, FIND_INTENTS))
         ) return LocalCommand.ReviewScreenshots
 
+        if (containsAny(normalized, SMART_CLEANUP_PHRASES) ||
+            (containsAny(normalized, CLEAN_INTENTS) && containsAny(normalized, PHONE_STORAGE_TERMS))
+        ) return LocalCommand.StartSmartCleanup
+
         if (containsAny(normalized, PRIVACY_SETTINGS_INTENTS)) return LocalCommand.OpenPrivacySettings
         if (containsAny(normalized, UNINSTALL_INTENTS) || containsAny(normalized, APP_SETTINGS_INTENTS)) {
             return LocalCommand.OpenAppSettings
@@ -71,9 +75,6 @@ object LocalCommandParser {
                 category = category,
             )
         }
-        if (containsAny(normalized, SMART_CLEANUP_PHRASES) ||
-            (containsAny(normalized, CLEAN_INTENTS) && containsAny(normalized, PHONE_STORAGE_TERMS))
-        ) return LocalCommand.StartSmartCleanup
         return LocalCommand.Unknown(input)
     }
 
@@ -183,7 +184,7 @@ object LocalCommandParser {
     )
 
     private val SMART_CLEANUP_PHRASES = listOf(
-        "limpeza", "faz uma limpeza", "faz um limpeza", "fazer limpeza", "pode limpar", "limpar agora",
+        "limpeza", "faz uma limpeza", "faz um limpeza", "fazer limpeza", "pode limpar", "limpar agora", "limpa o telefone", "limpa meu telefone", "limpa o celular", "limpa meu celular", "cade a limpeza",
         "liberar espaco", "libere espaco", "limpar celular", "limpar telefone", "limpar armazenamento",
         "clean my phone", "clean phone", "clean up my phone", "free up space", "free space", "start cleanup",
         "limpiar celular", "limpiar telefono", "liberar espacio", "hacer limpieza",
@@ -202,7 +203,7 @@ object LocalCommandParser {
     )
 
     private val CLEAN_INTENTS = listOf(
-        "limpar", "limpe", "apagar", "remover", "clean", "clear", "delete", "remove", "clean up", "limpiar", "borrar",
+        "limpar", "limpa", "limpe", "faxina", "esvaziar", "apagar", "remover", "clean", "clear", "delete", "remove", "clean up", "limpiar", "borrar",
         "eliminar", "nettoyer", "supprimer", "bereinigen", "loschen", "entfernen", "pulisci", "elimina", "rimuovi",
         "bersihkan", "hapus", "निकालो", "साफ करो", "احذف", "نظف", "清理", "削除", "消す", "정리", "삭제", "পরিষ্কার",
         "মুছুন", "очистить", "удалить",

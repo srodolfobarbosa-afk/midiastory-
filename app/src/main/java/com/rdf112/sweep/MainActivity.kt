@@ -648,7 +648,7 @@ class MainActivity : AppCompatActivity() {
             onResult = { phrase ->
                 runOnUiThread {
                     mariaListeningState.value = false
-                    handleMariaCommand(phrase)
+                    handleHomeMariaCommand(phrase)
                 }
             },
             onFailure = {

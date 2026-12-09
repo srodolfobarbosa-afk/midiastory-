@@ -22,8 +22,11 @@ class OnDeviceCommandRecognizer(context: Context) {
     private val appContext = context.applicationContext
     private var recognizer: SpeechRecognizer? = null
 
-    fun isAvailable(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+    private fun isOnDeviceAvailable(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(appContext) }.getOrDefault(false)
+
+    fun isAvailable(): Boolean = isOnDeviceAvailable() ||
+        runCatching { SpeechRecognizer.isRecognitionAvailable(appContext) }.getOrDefault(false)
 
     fun start(onResult: (String) -> Unit, onFailure: (Int) -> Unit) {
         if (!isAvailable()) {
@@ -31,7 +34,11 @@ class OnDeviceCommandRecognizer(context: Context) {
             return
         }
         destroy()
-        val engine = runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(appContext) }.getOrNull()
+        val engine = if (isOnDeviceAvailable()) {
+            runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(appContext) }.getOrNull()
+        } else {
+            runCatching { SpeechRecognizer.createSpeechRecognizer(appContext) }.getOrNull()
+        }
         if (engine == null) {
             onFailure(SpeechRecognizer.ERROR_CLIENT)
             return
