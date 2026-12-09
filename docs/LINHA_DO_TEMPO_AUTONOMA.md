@@ -3734,3 +3734,13 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - **⚠️ Erros Encontrados:** Build local proibido; sem prova de compilação, CI ou validação física neste checkpoint
 - **🔧 Como Corrigiu:** Reaproveitados o parser seguro de comandos, OCR/FTS5, diagnóstico e WorkManager existentes; downloads são canceláveis, retidos em arquivo temporário até completar e limitados ao espaço privado; modelos não entram no APK/AAB
 - **🎯 Conclusão:** Auditoria Node passou com 434/434 chaves nos 15 catálogos e sem texto visível `MediaStore`; `git diff --check` passou. CI e QA Motorola pendentes; alertas cobrem vídeos recentes >1,5 GB ou armazenamento >85%, sem varredura de hashes de duplicatas no worker semanal.
+
+### 📍 [09/12/2026, 06:38:29] Concluir pacote v3.0.0 e obter CI verde
+- **📖 Estudou / Leu:** Código da branch, handoff, timeline, LiteRT-LM 0.20.1 e Glance 1.1.1
+- **⚙️ Tentou / Executou:** Corrigir APIs apontadas pelo CI; validar 15 catálogos; publicar e baixar APK/AAB; verificar ADB
+- **⚠️ Erros Encontrados:** Dois ciclos de CI revelaram APIs divergentes no Glance/LiteRT; ADB sem aparelho; apksigner local sem JDK; Supabase pode retornar 401
+- **🔧 Como Corrigiu:** Imports Glance alinhados; stream usa sendMessageAsync e preflight getTokenCount com margem; traduções completas; artefatos separados por run
+- **🎯 Conclusão:** Run 48270508270 verde no cee64c9; AAB 20761802 bytes; SHA256 do APK confere; QA físico pendente até Motorola autorizado; preservar .firebase, MOTOR_CRESCIMENTO_META e tag baseline
+- *Registro Supabase:* Memory #Local
+
+---
