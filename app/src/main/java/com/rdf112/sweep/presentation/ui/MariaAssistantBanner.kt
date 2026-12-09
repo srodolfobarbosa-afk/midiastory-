@@ -678,6 +678,7 @@ fun MariaCommandInput(
 ) {
     var command by remember { mutableStateOf("") }
     val sendLabel = stringResource(R.string.maria_command_send)
+    val voiceLabel = stringResource(if (isListening) R.string.maria_command_listening else R.string.maria_command_voice)
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
@@ -690,38 +691,35 @@ fun MariaCommandInput(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            BasicTextField(
-                value = command,
-                onValueChange = { command = it },
-                modifier = Modifier.weight(1f).padding(vertical = 10.dp),
-                maxLines = 2,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = MidiastoreColors.TextPrimary),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = {
-                    if (command.isNotBlank()) { onSubmit(command); command = "" }
-                }),
-                decorationBox = { inner ->
-                    if (command.isBlank()) {
-                        Text(
-                            stringResource(R.string.maria_command_text_hint),
-                            color = MidiastoreColors.TextMuted,
-                            maxLines = 2,
-                            overflow = TextOverflow.Clip,
-                        )
-                    }
-                    inner()
-                },
-            )
+            Box(Modifier.weight(1f)) {
+                if (command.isBlank()) {
+                    Text(
+                        stringResource(R.string.maria_command_text_hint),
+                        color = MidiastoreColors.TextMuted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Clip,
+                    )
+                }
+                BasicTextField(
+                    value = command,
+                    onValueChange = { command = it },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                    maxLines = 2,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = MidiastoreColors.TextPrimary),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = {
+                        if (command.isNotBlank()) { onSubmit(command); command = "" }
+                    }),
+                )
+            }
             androidx.compose.material3.IconButton(
                 onClick = onVoice,
                 modifier = Modifier.size(44.dp).semantics {
-                    contentDescription = stringResource(
-                        if (isListening) R.string.maria_command_listening else R.string.maria_command_voice,
-                    )
+                    contentDescription = voiceLabel
                 },
             ) {
                 Text(
-                    if (isListening) "…" else stringResource(R.string.maria_command_voice),
+                        if (isListening) "…" else voiceLabel,
                     color = MidiastoreColors.AccentBlue,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
@@ -1017,12 +1015,14 @@ fun MariaHeroBanner(
     val avatarRingSize = 72.dp
     val avatarInnerSize = 64.dp
 
-    val brandAnnotated = remember {
+    val brandTextColor = MidiastoreColors.TextPrimary
+    val brandAccentColor = MidiastoreColors.AccentBlue
+    val brandAnnotated = remember(brandTextColor, brandAccentColor) {
         buildAnnotatedString {
-            withStyle(SpanStyle(color = MidiastoreColors.TextPrimary, fontWeight = FontWeight.ExtraBold)) {
+            withStyle(SpanStyle(color = brandTextColor, fontWeight = FontWeight.ExtraBold)) {
                 append("Midia")
             }
-            withStyle(SpanStyle(color = MidiastoreColors.AccentBlue, fontWeight = FontWeight.ExtraBold)) {
+            withStyle(SpanStyle(color = brandAccentColor, fontWeight = FontWeight.ExtraBold)) {
                 append("store")
             }
         }
@@ -1250,8 +1250,8 @@ fun MariaHeroBanner(
                         }
                     }
                 } else {
+                    val idleWaveColor = if (isMuted) MidiastoreColors.TextMuted else MidiastoreColors.AccentBlue
                     Canvas(modifier = Modifier.size(16.dp)) {
-                        val barColor = if (isMuted) MidiastoreColors.TextMuted else MidiastoreColors.AccentBlue
                         val strokePx = 1.8.dp.toPx()
                         val centerY = size.height / 2f
                         val barHeights = floatArrayOf(0.32f, 0.68f, 0.48f, 0.30f)
@@ -1260,7 +1260,7 @@ fun MariaHeroBanner(
                             val x = stepX * (i + 1)
                             val halfH = (size.height * barHeights[i]) / 2f
                             drawLine(
-                                color = barColor,
+                                color = idleWaveColor,
                                 start = Offset(x, centerY - halfH),
                                 end = Offset(x, centerY + halfH),
                                 strokeWidth = strokePx,
@@ -1278,6 +1278,7 @@ fun MariaHeroBanner(
                         }
                     }
                 }
+            }
             }
             bottomContent?.let { content ->
                 Box(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
