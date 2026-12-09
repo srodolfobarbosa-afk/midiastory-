@@ -360,7 +360,7 @@
     <string name="maria_chat_open">マリアとチャット</string>
 
     <string name="maria_command_hint">領収書の検索、書類の保護、スクリーンショットの確認、動画の縮小をマリアに頼めます。</string>
-    <string name="maria_command_text_hint">マリアへのコマンドを入力</string>
+    <string name="maria_command_text_hint">マリアに質問…</string>
     <string name="maria_command_send">送信</string>
     <string name="maria_command_listening">聞き取り中…</string>
     <string name="maria_command_voice_unavailable">この端末ではオフライン音声コマンドを利用できません。テキストで入力してください。</string>

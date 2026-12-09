@@ -360,7 +360,7 @@ Totale: %3$s</string>
     <string name="maria_chat_open">Chatta con Maria</string>
 
     <string name="maria_command_hint">Chiedi a Maria di trovare una ricevuta, proteggere documenti, controllare screenshot o ridurre un video.</string>
-    <string name="maria_command_text_hint">Scrivi un comando per Maria</string>
+    <string name="maria_command_text_hint">Chiedi a Maria…</string>
     <string name="maria_command_send">Invia</string>
     <string name="maria_command_listening">In ascolto…</string>
     <string name="maria_command_voice_unavailable">I comandi vocali locali non sono disponibili su questo dispositivo. Scrivi la richiesta.</string>

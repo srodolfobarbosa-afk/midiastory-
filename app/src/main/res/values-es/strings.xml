@@ -362,7 +362,7 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="maria_chat_open">Chatear con María</string>
 
     <string name="maria_command_hint">Pídele a María que busque un recibo, proteja documentos, revise capturas o reduzca un video.</string>
-    <string name="maria_command_text_hint">Escribe un comando para María</string>
+    <string name="maria_command_text_hint">Pregunta a María…</string>
     <string name="maria_command_send">Enviar</string>
     <string name="maria_command_listening">Escuchando…</string>
     <string name="maria_command_voice_unavailable">Los comandos de voz locales no están disponibles en este dispositivo. Escribe tu pedido.</string>

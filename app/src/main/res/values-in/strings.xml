@@ -362,7 +362,7 @@ Anda dapat memindai File Besar atau melihat semua file di tab File.</string>
     <string name="maria_chat_open">Chat dengan Maria</string>
 
     <string name="maria_command_hint">Minta Maria mencari bukti, melindungi dokumen, meninjau tangkapan layar, atau mengecilkan video.</string>
-    <string name="maria_command_text_hint">Ketik perintah untuk Maria</string>
+    <string name="maria_command_text_hint">Tanya Maria…</string>
     <string name="maria_command_send">Kirim</string>
     <string name="maria_command_listening">Mendengarkan…</string>
     <string name="maria_command_voice_unavailable">Perintah suara lokal tidak tersedia di perangkat ini. Ketik permintaan Anda.</string>

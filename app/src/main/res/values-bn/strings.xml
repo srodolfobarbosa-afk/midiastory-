@@ -362,7 +362,7 @@
     <string name="maria_chat_open">মারিয়ার সঙ্গে চ্যাট করুন</string>
 
     <string name="maria_command_hint">রসিদ খোঁজা, নথি সুরক্ষিত করা, স্ক্রিনশট পর্যালোচনা বা ভিডিও ছোট করতে মারিয়াকে বলুন।</string>
-    <string name="maria_command_text_hint">মারিয়ার জন্য কমান্ড লিখুন</string>
+    <string name="maria_command_text_hint">মারিয়াকে জিজ্ঞাসা…</string>
     <string name="maria_command_send">পাঠান</string>
     <string name="maria_command_listening">শুনছি…</string>
     <string name="maria_command_voice_unavailable">এই ডিভাইসে স্থানীয় ভয়েস কমান্ড পাওয়া যায় না। অনুরোধটি লিখুন।</string>

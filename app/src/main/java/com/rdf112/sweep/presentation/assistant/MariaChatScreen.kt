@@ -314,6 +314,8 @@ fun MariaChatScreen(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = content.primary,
                         contentColor = content.onPrimary,
+                        disabledContainerColor = content.onSurfaceVariant,
+                        disabledContentColor = content.surface,
                     ),
                 ) { Text("↑", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = content.onPrimary) }
             }

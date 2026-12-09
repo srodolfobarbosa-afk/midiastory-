@@ -360,7 +360,7 @@
     <string name="maria_chat_open">मारिया से चैट करें</string>
 
     <string name="maria_command_hint">मारिया से रसीद ढूँढने, दस्तावेज़ सुरक्षित करने, स्क्रीनशॉट जाँचने या वीडियो छोटा करने को कहें।</string>
-    <string name="maria_command_text_hint">मारिया के लिए कमांड लिखें</string>
+    <string name="maria_command_text_hint">मारिया से पूछें…</string>
     <string name="maria_command_send">भेजें</string>
     <string name="maria_command_listening">सुन रही हूँ…</string>
     <string name="maria_command_voice_unavailable">इस डिवाइस पर स्थानीय वॉइस कमांड उपलब्ध नहीं हैं। अपना अनुरोध लिखें।</string>

@@ -362,7 +362,7 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="maria_chat_open">Mit Maria chatten</string>
 
     <string name="maria_command_hint">Bitte Maria, einen Beleg zu finden, Dokumente zu schützen, Screenshots zu prüfen oder ein Video zu verkleinern.</string>
-    <string name="maria_command_text_hint">Befehl für Maria eingeben</string>
+    <string name="maria_command_text_hint">Frag Maria…</string>
     <string name="maria_command_send">Senden</string>
     <string name="maria_command_listening">Höre zu…</string>
     <string name="maria_command_voice_unavailable">Lokale Sprachbefehle sind auf diesem Gerät nicht verfügbar. Gib deinen Wunsch ein.</string>

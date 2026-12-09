@@ -360,7 +360,7 @@
     <string name="maria_chat_open">与玛丽亚聊天</string>
 
     <string name="maria_command_hint">让玛丽亚查找收据、保护文档、检查截图或缩小视频。</string>
-    <string name="maria_command_text_hint">输入给玛丽亚的指令</string>
+    <string name="maria_command_text_hint">向玛丽亚提问…</string>
     <string name="maria_command_send">发送</string>
     <string name="maria_command_listening">正在聆听…</string>
     <string name="maria_command_voice_unavailable">此设备不支持本地语音指令。请改为输入请求。</string>

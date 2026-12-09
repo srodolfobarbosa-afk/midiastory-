@@ -153,6 +153,13 @@ object MariaI18n {
         else -> "MARIA • AI ASSISTANT"
     }
 
+    fun aiShortBadge(): String = when (lang()) {
+        "pt", "es", "fr", "it", "in", "id" -> "IA"
+        "de" -> "KI"
+        "ru" -> "ИИ"
+        else -> "AI"
+    }
+
     /** Nome regional inteligente para países que usam ou não usam WhatsApp! */
     fun socialChatTileTitle(): String = when (lang()) {
         "pt" -> "WhatsApp & Chats"
@@ -738,10 +745,12 @@ fun MariaCommandInput(
                 modifier = Modifier.size(48.dp).semantics { contentDescription = sendLabel },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MidiastoreColors.AccentBlue,
-                    contentColor = Color.White,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MidiastoreColors.TextMuted,
+                    disabledContentColor = MaterialTheme.colorScheme.surface,
                 ),
             ) {
-                Text("↑", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                Text("↑", fontSize = 23.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1169,7 +1178,7 @@ fun MariaHeroBanner(
                 ) {
                     Text(
                         text = brandAnnotated,
-                        fontSize = if (isSpeaking) 14.5.sp else 16.sp,
+                        fontSize = if (isSpeaking) 14.5.sp else if (bottomContent != null) 14.sp else 16.sp,
                         letterSpacing = (-0.3).sp,
                         maxLines = 1,
                     )
@@ -1195,7 +1204,11 @@ fun MariaHeroBanner(
                                 .background(if (isSpeaking) MidiastoreColors.GreenSegment else MidiastoreColors.AccentBlue),
                         )
                         Text(
-                            text = if (isNeuralVideoSpeaking) "MARIA 2.0" else "MARIA",
+                            text = when {
+                                isNeuralVideoSpeaking -> "MARIA 2.0"
+                                bottomContent != null -> MariaI18n.aiShortBadge()
+                                else -> "MARIA"
+                            },
                             color = if (isNeuralVideoSpeaking) MidiastoreColors.GreenSegment else MidiastoreColors.AccentBlue,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -1209,7 +1222,7 @@ fun MariaHeroBanner(
                     color = if (isSpeaking) MidiastoreColors.TextPrimary else MidiastoreColors.TextMuted,
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
-                    maxLines = if (isSpeaking) 3 else 1,
+                    maxLines = if (isSpeaking) 3 else if (bottomContent != null) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

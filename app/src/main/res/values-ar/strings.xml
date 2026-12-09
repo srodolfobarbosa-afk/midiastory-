@@ -362,7 +362,7 @@
     <string name="maria_chat_open">تحدث مع ماريا</string>
 
     <string name="maria_command_hint">اطلبي من ماريا العثور على إيصال أو حماية مستندات أو مراجعة لقطات الشاشة أو تصغير فيديو.</string>
-    <string name="maria_command_text_hint">اكتبي أمراً لماريا</string>
+    <string name="maria_command_text_hint">اسألي ماريا…</string>
     <string name="maria_command_send">إرسال</string>
     <string name="maria_command_listening">جارٍ الاستماع…</string>
     <string name="maria_command_voice_unavailable">الأوامر الصوتية المحلية غير متاحة على هذا الجهاز. اكتبي طلبك.</string>
