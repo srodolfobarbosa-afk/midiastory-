@@ -224,8 +224,8 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
     private fun actionFeedbackCode(command: LocalCommand): String = when (command) {
         LocalCommand.OpenPrivacySettings -> "privacy_opened"
         LocalCommand.OpenAppSettings -> "settings_opened"
-        LocalCommand.OpenVideoCompressor -> "compressor_opened"
-        LocalCommand.OpenMemory -> "memory_opened"
+        LocalCommand.CompressHeavyVideos -> "compressor_opened"
+        LocalCommand.OpenBatterySettings -> "settings_opened"
         else -> "review_opened"
     }
 
