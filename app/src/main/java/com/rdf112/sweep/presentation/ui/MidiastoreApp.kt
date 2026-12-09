@@ -161,7 +161,7 @@ private fun SelectionMiniBar(
             }
             Text(
                 text = "Limpar",
-                color = MidiastoreColors.TextMuted,
+                color = Color(0xFFE2E6EE),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier

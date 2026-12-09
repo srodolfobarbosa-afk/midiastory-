@@ -1076,9 +1076,11 @@ fun MariaHeroBanner(
                 modifier = Modifier.size(avatarRingSize),
                 contentAlignment = Alignment.Center,
             ) {
+                val neuralAccentColor = MidiastoreColors.GreenSegment
+                val voiceAccentColor = MidiastoreColors.AccentBlue
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val baseRadius = (size.minDimension / 2f) - 2.dp.toPx()
-                    val activeGlowColor = if (isNeuralVideoSpeaking) Color(0xFF30D158) else Color(0xFF0A84FF)
+                    val activeGlowColor = if (isNeuralVideoSpeaking) neuralAccentColor else voiceAccentColor
                     if (isSpeaking && voiceEnergy > 0.02f) {
                         drawCircle(
                             color = activeGlowColor.copy(alpha = (0.20f + voiceEnergy * 0.34f).coerceIn(0f, 0.58f)),
@@ -1088,8 +1090,8 @@ fun MariaHeroBanner(
                     }
                     drawCircle(
                         color = when {
-                            isNeuralVideoSpeaking && videoFrameReady -> Color(0xFF30D158)
-                            isSpeaking -> Color(0xFF64D2FF)
+                            isNeuralVideoSpeaking && videoFrameReady -> neuralAccentColor
+                            isSpeaking -> voiceAccentColor
                             else -> Color(0x660A84FF)
                         },
                         radius = baseRadius,
@@ -1179,7 +1181,7 @@ fun MariaHeroBanner(
                         ) {
                             Text(
                                 text = "PRO",
-                                color = Color(0xFF64D2FF),
+                                color = MidiastoreColors.AccentBlue,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
@@ -1190,11 +1192,11 @@ fun MariaHeroBanner(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
-                                .background(if (isSpeaking) Color(0xFF30D158) else MidiastoreColors.AccentBlue),
+                                .background(if (isSpeaking) MidiastoreColors.GreenSegment else MidiastoreColors.AccentBlue),
                         )
                         Text(
                             text = if (isNeuralVideoSpeaking) "MARIA 2.0" else "MARIA",
-                            color = if (isNeuralVideoSpeaking) Color(0xFF30D158) else Color(0xFF64D2FF),
+                            color = if (isNeuralVideoSpeaking) MidiastoreColors.GreenSegment else MidiastoreColors.AccentBlue,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 0.6.sp,
@@ -1220,7 +1222,7 @@ fun MariaHeroBanner(
                     .background(if (isSpeaking) Color(0x2E0A84FF) else MidiastoreColors.CardSurfaceAlt)
                     .border(
                         width = 1.dp,
-                        color = if (isSpeaking) MidiastoreColors.AccentBlue else Color(0x28FFFFFF),
+                        color = if (isSpeaking) MidiastoreColors.AccentBlue else MidiastoreColors.CardStroke,
                         shape = CircleShape,
                     )
                     .clickable(
@@ -1234,6 +1236,7 @@ fun MariaHeroBanner(
                     },
                 contentAlignment = Alignment.Center,
             ) {
+                val waveAccentColor = MidiastoreColors.AccentBlue
                 if (isSpeaking) {
                     Canvas(modifier = Modifier.size(18.dp)) {
                         val barCount = 4
@@ -1244,7 +1247,7 @@ fun MariaHeroBanner(
                             val halfH = (size.height * 0.42f * (0.25f + voiceEnergy * 0.75f) * osc).coerceAtLeast(2.dp.toPx())
                             val x = spacing * (i + 1)
                             drawLine(
-                                color = Color(0xFF64D2FF),
+                                color = waveAccentColor,
                                 start = Offset(x, centerY - halfH),
                                 end = Offset(x, centerY + halfH),
                                 strokeWidth = 2.2.dp.toPx(),
@@ -1555,7 +1558,7 @@ fun ProGeminiNanoBottomCard(
             ) {
                 Text(
                     text = MariaI18n.assistantBadge() + " • " + stringResource(R.string.pro_on_device_badge),
-                    color = Color(0xFF64D2FF),
+                    color = MidiastoreColors.AccentBlue,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -1579,6 +1582,13 @@ fun MariaSquareTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val accessibleHighlight = when (highlightColor) {
+        Color(0xFF64D2FF), Color(0xFF0A84FF) -> MidiastoreColors.AccentBlue
+        Color(0xFF30D158) -> MidiastoreColors.GreenSegment
+        Color(0xFFBF5AF2) -> MidiastoreColors.PurpleSegment
+        Color(0xFFFF9F0A) -> MidiastoreColors.AmberSegment
+        else -> highlightColor
+    }
     Surface(
         shape = RoundedCornerShape(15.dp),
         color = MidiastoreColors.CardSurface,
@@ -1594,7 +1604,7 @@ fun MariaSquareTile(
         ) {
             Text(
                 text = label,
-                color = Color(0xFFE5E5EA),
+                color = MidiastoreColors.TextMuted,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -1603,7 +1613,7 @@ fun MariaSquareTile(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = highlight,
-                color = highlightColor,
+                color = accessibleHighlight,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,

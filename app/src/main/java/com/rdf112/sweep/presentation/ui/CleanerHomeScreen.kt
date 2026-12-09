@@ -291,7 +291,7 @@ private fun ShareViralHomeCard(
                 text = stringResource(
                     if (freedBytes > 0L) R.string.share_freed_result_button else R.string.share_invite_friend_button,
                 ),
-                color = Color(0xFF30D158),
+                color = MidiastoreColors.GreenSegment,
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
@@ -301,7 +301,7 @@ private fun ShareViralHomeCard(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = "›",
-                color = Color(0xFF30D158),
+                color = MidiastoreColors.GreenSegment,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -660,7 +660,7 @@ private fun StorageNowBanner(
                     ) {
                         Text(
                             text = stringResource(R.string.lifetime_freed_home_badge, state.lifetimeFreedLabel),
-                            color = Color(0xFF30D158),
+                            color = MidiastoreColors.GreenSegment,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -670,7 +670,7 @@ private fun StorageNowBanner(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.share_home_pill_action),
-                            color = Color.White,
+                            color = MidiastoreColors.GreenSegment,
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.ExtraBold,
                         )
