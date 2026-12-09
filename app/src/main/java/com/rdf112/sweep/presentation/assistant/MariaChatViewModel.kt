@@ -7,6 +7,7 @@ import android.text.format.Formatter
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.rdf112.sweep.R
 import com.rdf112.sweep.data.assistant.AndroidGeminiNanoProvider
 import com.rdf112.sweep.data.assistant.LocalLlmModel
 import com.rdf112.sweep.data.assistant.LocalLlmModelManager
@@ -49,6 +50,27 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
     private companion object {
         const val LOG_TAG = "MariaLlm"
         const val GEMINI_NANO_TIMEOUT_MILLIS = 2_500L
+        val FREE_SPACE_QUESTION_PHRASES = listOf(
+            "quanto espaco livre",
+            "quanto espaco disponivel",
+            "quanto espaco eu tenho",
+            "quanto espaco tenho",
+            "quanto de espaco livre",
+            "quanto armazenamento livre",
+            "quanto armazenamento disponivel",
+            "quantos gb livres",
+            "how much free space",
+            "how much space do i have",
+            "how much storage is free",
+            "how much storage do i have",
+            "cuanto espacio libre",
+            "cuanto espacio disponible",
+            "cuanto espacio tengo",
+            "combien d espace libre",
+            "wie viel speicher ist frei",
+            "quanto spazio libero",
+            "berapa ruang kosong",
+        )
     }
 
     private val appContext = application.applicationContext
@@ -103,6 +125,14 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
         responseJob = viewModelScope.launch {
             try {
                 val parsed = LocalCommandParser.parse(input)
+                if (parsed is LocalCommand.Unknown && isFreeSpaceQuestion(input)) {
+                    val answer = readAvailableStorageAnswer()
+                    if (answer != null) {
+                        Log.i(LOG_TAG, "Answered free-storage question from shared-storage StatFs")
+                        append(fromUser = false, text = answer)
+                        return@launch
+                    }
+                }
                 when (parsed) {
                     is LocalCommand.FindMemory -> {
                         val query = parsed.query
@@ -231,12 +261,27 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun buildDeviceStorageContext(): String = runCatching {
-        val stat = StatFs(Environment.getDataDirectory().path)
+        val stat = StatFs(Environment.getExternalStorageDirectory().absolutePath)
         val total = stat.totalBytes
         val free = stat.availableBytes
         val usedPercent = if (total > 0L) (((total - free) * 100L) / total).toInt() else 0
         "Android storage: ${Formatter.formatFileSize(appContext, free)} free of ${Formatter.formatFileSize(appContext, total)} ($usedPercent% used)."
     }.getOrDefault("")
+
+    private fun isFreeSpaceQuestion(input: String): Boolean {
+        val normalized = LocalCommandParser.normalize(input)
+        return FREE_SPACE_QUESTION_PHRASES.any { normalized.contains(it) }
+    }
+
+    private fun readAvailableStorageAnswer(): String? = runCatching {
+        val stat = StatFs(Environment.getExternalStorageDirectory().absolutePath)
+        appContext.getString(
+            R.string.storage_free_subline,
+            Formatter.formatFileSize(appContext, stat.availableBytes),
+        )
+    }.onFailure { error ->
+        Log.w(LOG_TAG, "Unable to read shared-storage space for Maria", error)
+    }.getOrNull()
 
     fun removeThinkingIfInterrupted() = mutableState.update { it.copy(isThinking = false) }
 

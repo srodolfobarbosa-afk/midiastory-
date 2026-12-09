@@ -124,7 +124,8 @@ fun PhoneDoctorScreen(
             Text(
                 stringResource(R.string.phone_doctor_score, report.score),
                 color = MidiastoreColors.AccentBlue,
-                fontSize = 30.sp,
+                fontSize = 26.sp,
+                lineHeight = 32.sp,
                 fontWeight = FontWeight.ExtraBold,
             )
             MetricLine(
@@ -207,19 +208,22 @@ private fun MetricLine(text: String) {
 @Composable
 private fun DiagnosticRow(diagnostic: PhoneDoctorDiagnostic, onRepair: (DoctorRepairTarget) -> Unit) {
     Surface(color = MidiastoreColors.CardSurface, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 stringResource(diagnosticTitle(diagnostic.code)),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 color = MidiastoreColors.TextPrimary,
                 fontSize = 13.sp,
+                lineHeight = 18.sp,
                 fontWeight = FontWeight.SemiBold,
             )
-            Button(onClick = { onRepair(diagnostic.repairTarget) }) {
+            Button(
+                onClick = { onRepair(diagnostic.repairTarget) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text(stringResource(R.string.phone_doctor_repair_now), color = Color.White)
             }
         }

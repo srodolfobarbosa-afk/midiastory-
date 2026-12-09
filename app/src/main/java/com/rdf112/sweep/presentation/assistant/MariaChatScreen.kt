@@ -280,19 +280,36 @@ fun MariaChatScreen(
                             }
                         }
                     } else {
-                        Row(
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            TextButton(onClick = {
-                                viewModel.deleteModel()
-                                showModelPanel = false
-                            }) {
-                                Text(stringResource(R.string.maria_local_ai_delete), color = content.error)
+                            TextButton(
+                                onClick = {
+                                    viewModel.deleteModel()
+                                    showModelPanel = false
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    stringResource(R.string.maria_local_ai_delete),
+                                    color = content.error,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
-                            TextButton(onClick = { showModelPanel = false }) {
-                                Text(stringResource(R.string.memory_back))
+                            TextButton(
+                                onClick = { showModelPanel = false },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    stringResource(R.string.memory_back),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
                         }
                     }
