@@ -18,6 +18,19 @@ import java.util.concurrent.TimeUnit
 
 /** Offline inference lifecycle. All native engine calls are serialized on one owned thread. */
 class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
+    private companion object {
+        const val CONTEXT_TOKEN_LIMIT = 2048
+        const val MAX_OUTPUT_TOKENS = 384
+        const val MAX_PROMPT_CHARACTERS = 1200
+        const val CONTEXT_SAFETY_MARGIN = 256
+    }
+
+    private val systemInstruction = Contents.of(
+        "You are Maria, an offline assistant inside Midiastore. Answer in the user's language. " +
+            "You have no internet access. Never claim to have changed or deleted files. " +
+            "For app actions, explain the action and let the app's explicit controls perform it. " +
+            "Never request passwords, payment credentials, or private documents."
+    )
     private val executor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "maria-local-llm").apply { isDaemon = true }
     }
@@ -29,13 +42,6 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
         withContext(dispatcher) {
             if (engine != null && conversation != null) return@withContext
             check(modelFile.isFile) { "Local model is not installed" }
-            val systemInstruction = Contents.of(
-                "You are Maria, an offline assistant inside Midiastore. Answer in the user's language. " +
-                    "You have no internet access. Never claim to have changed or deleted files. " +
-                    "For app actions, explain the action and let the app's explicit controls perform it. " +
-                    "Never request passwords, payment credentials, or private documents."
-            )
-            val config = ConversationConfig(systemInstruction = systemInstruction)
             val gpu = createEngine(modelFile, Backend.GPU())
             try {
                 gpu.initialize()
@@ -46,31 +52,34 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
                 cpu.initialize()
                 engine = cpu
             }
-            conversation = requireNotNull(engine).createConversation(config)
+            conversation = newConversation()
         }
     }
 
     fun sendMessageStream(prompt: String): Flow<String> = flow {
         withContext(dispatcher) {
-            val active = requireNotNull(conversation) { "Local model is not initialized" }
-            var hitContextLimit = false
-            // LiteRT-LM 0.20.1 exposes the Flow stream as sendMessageAsync.
-            active.sendMessageAsync(prompt).collect { message ->
-                if (message.finishReason == "max_tokens") {
-                    hitContextLimit = true
-                } else if (message.finishReason == null) {
-                    val chunk = message.toString()
-                    if (chunk.isNotBlank()) emit(chunk)
-                }
+            val boundedPrompt = prompt.take(MAX_PROMPT_CHARACTERS)
+            var active = requireNotNull(conversation) { "Local model is not initialized" }
+            // LiteRT-LM 0.20.1's streamed Message has no finishReason field. Reset
+            // proactively before the estimated prompt + response could fill its context.
+            val projectedTokens = active.getTokenCount() + boundedPrompt.length +
+                MAX_OUTPUT_TOKENS + CONTEXT_SAFETY_MARGIN
+            if (projectedTokens >= CONTEXT_TOKEN_LIMIT) {
+                active.close()
+                conversation = newConversation()
+                active = requireNotNull(conversation)
             }
-            if (hitContextLimit) {
-                conversation?.close()
-                conversation = requireNotNull(engine).createConversation(
-                    ConversationConfig(systemInstruction = Contents.of("You are Maria, a helpful offline assistant. Never claim actions were performed."))
-                )
+            // LiteRT-LM 0.20.1 exposes the Flow stream as sendMessageAsync.
+            active.sendMessageAsync(boundedPrompt, maxOutputToken = MAX_OUTPUT_TOKENS).collect { message ->
+                val chunk = message.toString()
+                if (chunk.isNotBlank()) emit(chunk)
             }
         }
     }.flowOn(dispatcher)
+
+    private fun newConversation() = requireNotNull(engine).createConversation(
+        ConversationConfig(systemInstruction = systemInstruction)
+    )
 
     private fun createEngine(modelFile: File, backend: Backend) = Engine(
         EngineConfig(
