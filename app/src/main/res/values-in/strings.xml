@@ -367,6 +367,7 @@ Anda dapat memindai File Besar atau melihat semua file di tab File.</string>
     <string name="maria_command_listening">Mendengarkan…</string>
     <string name="maria_command_voice_unavailable">Perintah suara lokal tidak tersedia di perangkat ini. Ketik permintaan Anda.</string>
     <string name="maria_command_unknown">Perintah tidak dikenali. Coba cari bukti, lindungi dokumen, tinjau tangkapan layar, atau kecilkan video.</string>
+    <string name="maria_offline_model_error">Maria belum bisa menjawab. Silakan coba lagi.</string>
     <string name="maria_command_protected_count">Item terlindungi: %1$d</string>
     <string name="maria_command_confirm_title">Konfirmasi tindakan</string>
     <string name="maria_command_confirm_body">Tinjau item terlebih dahulu. Media tidak akan diubah sebelum Anda mengonfirmasi secara eksplisit.</string>

@@ -365,6 +365,7 @@ Total: %3$s</string>
     <string name="maria_command_listening">Ouvindo…</string>
     <string name="maria_command_voice_unavailable">Comandos de voz locais indisponíveis neste aparelho. Digite seu pedido.</string>
     <string name="maria_command_unknown">Não reconheci. Tente achar um comprovante, blindar documentos, revisar capturas ou encolher um vídeo.</string>
+    <string name="maria_offline_model_error">Não consegui responder agora. Tente novamente.</string>
     <string name="maria_command_protected_count">Itens blindados: %1$d</string>
     <string name="maria_command_confirm_title">Confirmar operação</string>
     <string name="maria_command_confirm_body">Revise os itens primeiro. Nenhuma mídia será alterada sem sua confirmação explícita.</string>

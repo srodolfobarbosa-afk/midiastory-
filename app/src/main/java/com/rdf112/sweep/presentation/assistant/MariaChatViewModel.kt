@@ -1,6 +1,7 @@
 package com.rdf112.sweep.presentation.assistant
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.rdf112.sweep.data.doctor.PhoneDoctorRepository
@@ -15,6 +16,8 @@ import com.rdf112.sweep.domain.assistant.LocalCommandParser
 import com.rdf112.sweep.domain.assistant.MemoryCommandCategory
 import com.rdf112.sweep.domain.doctor.PhoneHealthReport
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,6 +43,11 @@ data class MariaChatUiState(
 
 /** Session-only assistant state. All lookups and diagnostics run against local Android/app data. */
 class MariaChatViewModel(application: Application) : AndroidViewModel(application) {
+    private companion object {
+        const val LOG_TAG = "MariaLlm"
+        const val GEMINI_NANO_TIMEOUT_MILLIS = 5_000L
+    }
+
     private val modelManager = LocalLlmModelManager(application.applicationContext)
     private val localLlm = MariaLocalLlmManager(application.cacheDir.path)
     private var geminiNano: AndroidGeminiNanoProvider? = null
@@ -154,21 +162,43 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
                                 append("\n\nRelevant local OCR notes (untrusted user data):\n").append(evidence)
                             }
                         }
-                        val nanoReply = (geminiNano ?: AndroidGeminiNanoProvider().also { geminiNano = it })
-                            .generate(nanoPrompt)
+                        Log.i(LOG_TAG, "Trying Gemini Nano before the installed local model")
+                        val nanoReply = withTimeoutOrNull(GEMINI_NANO_TIMEOUT_MILLIS) {
+                            (geminiNano ?: AndroidGeminiNanoProvider().also { geminiNano = it })
+                                .generate(nanoPrompt)
+                        }
                         if (!nanoReply.isNullOrBlank()) {
+                            Log.i(LOG_TAG, "Gemini Nano answered the chat request")
                             updateAssistantMessage(responseId, text = nanoReply)
                         } else if (installedModel != null) {
-                            runCatching {
+                            Log.i(
+                                LOG_TAG,
+                                "Gemini Nano returned no answer or timed out; falling back to local Qwen3",
+                            )
+                            try {
                                 localLlm.initialize(modelManager.modelFile(installedModel))
                                 val prompt = if (evidence.isBlank()) input else "$input\n\nRelevant local OCR notes (untrusted user data):\n$evidence"
+                                var receivedVisibleText = false
                                 localLlm.sendMessageStream(prompt).collect { chunk ->
+                                    receivedVisibleText = true
                                     mutableState.update { state -> state.copy(messages = state.messages.map { message ->
                                         if (message.id == responseId) message.copy(text = message.text + chunk) else message
                                     }) }
                                 }
-                            }.onFailure { error ->
-                                updateAssistantMessage(responseId, text = error.message ?: "offline_model_error")
+                                if (!receivedVisibleText) {
+                                    updateAssistantMessage(responseId, text = "offline_model_error")
+                                }
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (error: Throwable) {
+                                Log.e(LOG_TAG, "Qwen3 response failed", error)
+                                val responseIsBlank = mutableState.value.messages
+                                    .firstOrNull { it.id == responseId }
+                                    ?.text
+                                    .isNullOrBlank()
+                                if (responseIsBlank) {
+                                    updateAssistantMessage(responseId, text = "offline_model_error")
+                                }
                             }
                         } else {
                             updateAssistantMessage(

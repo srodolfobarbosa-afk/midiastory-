@@ -367,6 +367,7 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="maria_command_listening">Escuchando…</string>
     <string name="maria_command_voice_unavailable">Los comandos de voz locales no están disponibles en este dispositivo. Escribe tu pedido.</string>
     <string name="maria_command_unknown">No lo reconocí. Prueba buscar un recibo, proteger documentos, revisar capturas o reducir un video.</string>
+    <string name="maria_offline_model_error">María no pudo responder ahora. Inténtalo de nuevo.</string>
     <string name="maria_command_protected_count">Elementos protegidos: %1$d</string>
     <string name="maria_command_confirm_title">Confirmar operación</string>
     <string name="maria_command_confirm_body">Revisa los elementos primero. Ningún archivo multimedia cambiará sin tu confirmación explícita.</string>

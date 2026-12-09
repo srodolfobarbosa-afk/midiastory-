@@ -367,6 +367,7 @@
     <string name="maria_command_listening">Слушаю…</string>
     <string name="maria_command_voice_unavailable">Локальные голосовые команды недоступны на этом устройстве. Введите запрос.</string>
     <string name="maria_command_unknown">Не удалось распознать команду. Попробуйте найти квитанцию, защитить документы, проверить снимки экрана или уменьшить видео.</string>
+    <string name="maria_offline_model_error">Мария не смогла ответить. Попробуйте ещё раз.</string>
     <string name="maria_command_protected_count">Защищено объектов: %1$d</string>
     <string name="maria_command_confirm_title">Подтвердите действие</string>
     <string name="maria_command_confirm_body">Сначала проверьте объекты. Медиа не изменятся без вашего явного подтверждения.</string>

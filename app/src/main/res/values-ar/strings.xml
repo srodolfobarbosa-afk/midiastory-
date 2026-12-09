@@ -367,6 +367,7 @@
     <string name="maria_command_listening">جارٍ الاستماع…</string>
     <string name="maria_command_voice_unavailable">الأوامر الصوتية المحلية غير متاحة على هذا الجهاز. اكتبي طلبك.</string>
     <string name="maria_command_unknown">لم أفهم الأمر. جرّبي العثور على إيصال أو حماية مستندات أو مراجعة لقطات الشاشة أو تصغير فيديو.</string>
+    <string name="maria_offline_model_error">تعذّر على ماريا الرد الآن. يُرجى المحاولة مجددًا.</string>
     <string name="maria_command_protected_count">العناصر المحمية: %1$d</string>
     <string name="maria_command_confirm_title">تأكيد العملية</string>
     <string name="maria_command_confirm_body">راجعي العناصر أولاً. لن تتغير أي وسائط قبل تأكيدك الصريح.</string>

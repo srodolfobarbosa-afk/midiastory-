@@ -365,6 +365,7 @@
     <string name="maria_command_listening">聞き取り中…</string>
     <string name="maria_command_voice_unavailable">この端末ではオフライン音声コマンドを利用できません。テキストで入力してください。</string>
     <string name="maria_command_unknown">認識できませんでした。領収書の検索、書類の保護、スクリーンショットの確認、動画の縮小をお試しください。</string>
+    <string name="maria_offline_model_error">マリアは今回答できませんでした。もう一度お試しください。</string>
     <string name="maria_command_protected_count">保護済み項目：%1$d</string>
     <string name="maria_command_confirm_title">操作を確認</string>
     <string name="maria_command_confirm_body">先に項目を確認してください。明示的に確認するまでメディアは変更されません。</string>

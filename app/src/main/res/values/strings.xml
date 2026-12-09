@@ -365,6 +365,7 @@ Total: %3$s</string>
     <string name="maria_command_listening">Listening…</string>
     <string name="maria_command_voice_unavailable">Local voice commands are unavailable on this device. Type your request instead.</string>
     <string name="maria_command_unknown">I did not recognize that. Try finding a receipt, protecting documents, reviewing screenshots, or shrinking a video.</string>
+    <string name="maria_offline_model_error">Maria could not answer right now. Please try again.</string>
     <string name="maria_command_protected_count">Protected items: %1$d</string>
     <string name="maria_command_confirm_title">Confirm this operation</string>
     <string name="maria_command_confirm_body">Review the items first. No media will change until you explicitly confirm.</string>

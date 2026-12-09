@@ -365,6 +365,7 @@
     <string name="maria_command_listening">सुन रही हूँ…</string>
     <string name="maria_command_voice_unavailable">इस डिवाइस पर स्थानीय वॉइस कमांड उपलब्ध नहीं हैं। अपना अनुरोध लिखें।</string>
     <string name="maria_command_unknown">समझ नहीं आया। रसीद ढूँढने, दस्तावेज़ सुरक्षित करने, स्क्रीनशॉट जाँचने या वीडियो छोटा करने की कोशिश करें।</string>
+    <string name="maria_offline_model_error">मारिया अभी जवाब नहीं दे सकीं। कृपया फिर कोशिश करें।</string>
     <string name="maria_command_protected_count">सुरक्षित आइटम: %1$d</string>
     <string name="maria_command_confirm_title">कार्रवाई की पुष्टि करें</string>
     <string name="maria_command_confirm_body">पहले आइटम जाँचें। आपकी स्पष्ट पुष्टि के बिना कोई मीडिया नहीं बदलेगा।</string>

@@ -395,19 +395,23 @@ private fun ChatBubble(
                     }
                     TextButton(onClick = onDoctor) { Text(stringResource(R.string.phone_doctor_title)) }
                 } else {
-                    val response = when (message.text) {
-                        "unknown" -> R.string.maria_command_unknown
-                        "protected" -> R.string.maria_spoken_protect_complete
-                        "limit" -> R.string.memory_free_limit
-                        else -> R.string.maria_command_hint
+                    when (message.text) {
+                        "" -> Text(stringResource(R.string.maria_command_hint), color = foreground)
+                        "unknown" -> Text(stringResource(R.string.maria_command_unknown), color = foreground)
+                        "protected" -> Text(stringResource(R.string.maria_spoken_protect_complete), color = foreground)
+                        "limit" -> Text(stringResource(R.string.memory_free_limit), color = foreground)
+                        "offline_model_error" -> Text(stringResource(R.string.maria_offline_model_error), color = foreground)
+                        else -> Text(message.text, color = foreground)
                     }
-                    Text(stringResource(response), color = foreground)
                     if (message.text == "protected") {
                         TextButton(onClick = onShareAchievement) { Text(stringResource(R.string.share_achievement_button)) }
                     }
                 }
                 if (!message.fromUser && (message.text.isNotBlank() || message.documents.isNotEmpty() || message.doctorReport != null)) {
-                    TextButton(onClick = { onReportResponse(message.text) }) {
+                    val reportText = if (message.text == "offline_model_error") {
+                        stringResource(R.string.maria_offline_model_error)
+                    } else message.text
+                    TextButton(onClick = { onReportResponse(reportText) }) {
                         Text(stringResource(R.string.maria_report_response))
                     }
                 }

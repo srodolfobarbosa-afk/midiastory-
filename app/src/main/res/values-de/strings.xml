@@ -367,6 +367,7 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="maria_command_listening">Höre zu…</string>
     <string name="maria_command_voice_unavailable">Lokale Sprachbefehle sind auf diesem Gerät nicht verfügbar. Gib deinen Wunsch ein.</string>
     <string name="maria_command_unknown">Nicht erkannt. Versuche, einen Beleg zu finden, Dokumente zu schützen, Screenshots zu prüfen oder ein Video zu verkleinern.</string>
+    <string name="maria_offline_model_error">Maria konnte gerade nicht antworten. Bitte versuche es erneut.</string>
     <string name="maria_command_protected_count">Geschützte Elemente: %1$d</string>
     <string name="maria_command_confirm_title">Vorgang bestätigen</string>
     <string name="maria_command_confirm_body">Prüfe zuerst die Elemente. Medien werden erst nach deiner ausdrücklichen Bestätigung geändert.</string>

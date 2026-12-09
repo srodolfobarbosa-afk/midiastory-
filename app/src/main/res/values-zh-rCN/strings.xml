@@ -365,6 +365,7 @@
     <string name="maria_command_listening">正在聆听…</string>
     <string name="maria_command_voice_unavailable">此设备不支持本地语音指令。请改为输入请求。</string>
     <string name="maria_command_unknown">未识别该指令。试试查找收据、保护文档、检查截图或缩小视频。</string>
+    <string name="maria_offline_model_error">玛丽亚暂时无法回答，请重试。</string>
     <string name="maria_command_protected_count">已保护项目：%1$d</string>
     <string name="maria_command_confirm_title">确认操作</string>
     <string name="maria_command_confirm_body">请先检查项目。未经明确确认，不会更改任何媒体。</string>

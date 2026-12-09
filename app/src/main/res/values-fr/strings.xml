@@ -365,6 +365,7 @@ Total : %3$s</string>
     <string name="maria_command_listening">Écoute…</string>
     <string name="maria_command_voice_unavailable">Les commandes vocales locales ne sont pas disponibles sur cet appareil. Saisissez votre demande.</string>
     <string name="maria_command_unknown">Je n’ai pas compris. Essayez de trouver un reçu, protéger des documents, vérifier des captures ou réduire une vidéo.</string>
+    <string name="maria_offline_model_error">Maria n’a pas pu répondre. Réessayez.</string>
     <string name="maria_command_protected_count">Éléments protégés : %1$d</string>
     <string name="maria_command_confirm_title">Confirmer cette opération</string>
     <string name="maria_command_confirm_body">Vérifiez d’abord les éléments. Aucun média ne sera modifié sans votre confirmation explicite.</string>
