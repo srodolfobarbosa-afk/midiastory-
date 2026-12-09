@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
@@ -162,16 +163,16 @@ fun MariaChatScreen(
                         )
                     }
                     Button(onClick = { viewModel.downloadModel(selectedModel) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.maria_local_model_download))
+                        Text(stringResource(R.string.maria_local_ai_download))
                     }
                 } else if (modelState.isDownloading) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         CircularProgressIndicator(progress = { modelState.progressPercent / 100f }, modifier = Modifier.size(28.dp))
-                        Text(stringResource(R.string.maria_local_model_progress, modelState.progressPercent), modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.maria_local_ai_progress, modelState.progressPercent), modifier = Modifier.weight(1f))
                         TextButton(onClick = viewModel::cancelModelDownload) { Text(stringResource(android.R.string.cancel)) }
                     }
                 } else {
-                    TextButton(onClick = viewModel::deleteModel) { Text(stringResource(android.R.string.delete)) }
+                    TextButton(onClick = viewModel::deleteModel) { Text(stringResource(R.string.maria_local_ai_delete)) }
                 }
                 if (modelState.error != null) Text(stringResource(R.string.maria_command_unknown), color = content.error)
             }

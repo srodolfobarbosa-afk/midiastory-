@@ -430,6 +430,7 @@ Total: %3$s</string>
     <string name="maria_local_ai_description">Optional on-device AI for answers without internet.</string>
     <string name="maria_local_ai_download">Download offline AI</string>
     <string name="maria_local_ai_progress">Downloading offline AI: %1$d%%</string>
+    <string name="maria_local_ai_delete">Remove downloaded model</string>
     <string name="maria_report_response">Report response</string>
     <string name="widget_free_space">%1$d%% free · %2$s</string>
     <string name="weekly_storage_pressure_title">Weekly storage alert</string>

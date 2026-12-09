@@ -432,6 +432,7 @@
     <string name="maria_local_ai_description">ذكاء اصطناعي محلي اختياري للإجابة دون إنترنت.</string>
     <string name="maria_local_ai_download">تنزيل الذكاء الاصطناعي دون اتصال</string>
     <string name="maria_local_ai_progress">جارٍ تنزيل الذكاء الاصطناعي: %1$d%%</string>
+    <string name="maria_local_ai_delete">حذف النموذج الذي تم تنزيله</string>
     <string name="maria_report_response">الإبلاغ عن الرد</string>
     <string name="widget_free_space">%1$d%% متاحة · %2$s</string>
     <string name="weekly_storage_pressure_title">تنبيه التخزين الأسبوعي</string>

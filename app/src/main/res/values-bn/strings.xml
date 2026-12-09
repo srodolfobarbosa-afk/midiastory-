@@ -432,6 +432,7 @@
     <string name="maria_local_ai_description">ইন্টারনেট ছাড়া উত্তর দেওয়ার ঐচ্ছিক স্থানীয় AI।</string>
     <string name="maria_local_ai_download">অফলাইন AI ডাউনলোড করুন</string>
     <string name="maria_local_ai_progress">অফলাইন AI ডাউনলোড হচ্ছে: %1$d%%</string>
+    <string name="maria_local_ai_delete">ডাউনলোড করা মডেল সরান</string>
     <string name="maria_report_response">উত্তরটি রিপোর্ট করুন</string>
     <string name="widget_free_space">%1$d%% ফাঁকা · %2$s</string>
     <string name="weekly_storage_pressure_title">সাপ্তাহিক স্টোরেজ সতর্কতা</string>

@@ -432,6 +432,7 @@
     <string name="maria_local_ai_description">인터넷 없이 답변하는 선택형 온디바이스 AI입니다.</string>
     <string name="maria_local_ai_download">오프라인 AI 다운로드</string>
     <string name="maria_local_ai_progress">오프라인 AI 다운로드 중: %1$d%%</string>
+    <string name="maria_local_ai_delete">다운로드한 모델 삭제</string>
     <string name="maria_report_response">응답 신고</string>
     <string name="widget_free_space">여유 공간 %1$d%% · %2$s</string>
     <string name="weekly_storage_pressure_title">주간 저장공간 알림</string>

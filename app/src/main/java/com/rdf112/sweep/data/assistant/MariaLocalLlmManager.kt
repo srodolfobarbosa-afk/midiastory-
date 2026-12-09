@@ -54,7 +54,8 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
         withContext(dispatcher) {
             val active = requireNotNull(conversation) { "Local model is not initialized" }
             var hitContextLimit = false
-            active.sendMessageStream(prompt).collect { message ->
+            // LiteRT-LM 0.20.1 exposes the Flow stream as sendMessageAsync.
+            active.sendMessageAsync(prompt).collect { message ->
                 if (message.finishReason == "max_tokens") {
                     hitContextLimit = true
                 } else if (message.finishReason == null) {

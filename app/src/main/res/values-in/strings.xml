@@ -432,6 +432,7 @@ Anda dapat memindai File Besar atau melihat semua file di tab File.</string>
     <string name="maria_local_ai_description">AI lokal opsional untuk menjawab tanpa internet.</string>
     <string name="maria_local_ai_download">Unduh AI offline</string>
     <string name="maria_local_ai_progress">Mengunduh AI offline: %1$d%%</string>
+    <string name="maria_local_ai_delete">Hapus model yang diunduh</string>
     <string name="maria_report_response">Laporkan respons</string>
     <string name="widget_free_space">%1$d%% tersedia · %2$s</string>
     <string name="weekly_storage_pressure_title">Peringatan penyimpanan mingguan</string>

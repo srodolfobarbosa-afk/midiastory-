@@ -430,6 +430,7 @@
     <string name="maria_local_ai_description">可选的本地 AI，无需联网即可回答。</string>
     <string name="maria_local_ai_download">下载离线 AI</string>
     <string name="maria_local_ai_progress">正在下载离线 AI：%1$d%%</string>
+    <string name="maria_local_ai_delete">删除已下载的模型</string>
     <string name="maria_report_response">举报回复</string>
     <string name="widget_free_space">剩余 %1$d%% · %2$s</string>
     <string name="weekly_storage_pressure_title">每周存储空间提醒</string>

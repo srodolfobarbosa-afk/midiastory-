@@ -432,6 +432,7 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="maria_local_ai_description">Optionale lokale KI für Antworten ohne Internet.</string>
     <string name="maria_local_ai_download">Offline-KI laden</string>
     <string name="maria_local_ai_progress">Offline-KI wird geladen: %1$d%%</string>
+    <string name="maria_local_ai_delete">Heruntergeladenes Modell entfernen</string>
     <string name="maria_report_response">Antwort melden</string>
     <string name="widget_free_space">%1$d%% frei · %2$s</string>
     <string name="weekly_storage_pressure_title">Wöchentlicher Speicherhinweis</string>

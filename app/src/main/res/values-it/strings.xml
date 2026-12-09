@@ -430,6 +430,7 @@ Totale: %3$s</string>
     <string name="maria_local_ai_description">IA locale facoltativa per rispondere senza Internet.</string>
     <string name="maria_local_ai_download">Scarica IA offline</string>
     <string name="maria_local_ai_progress">Download IA offline: %1$d%%</string>
+    <string name="maria_local_ai_delete">Rimuovi modello scaricato</string>
     <string name="maria_report_response">Segnala risposta</string>
     <string name="widget_free_space">%1$d%% liberi · %2$s</string>
     <string name="weekly_storage_pressure_title">Avviso settimanale spazio</string>
