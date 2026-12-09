@@ -237,7 +237,7 @@ Total: %3$s</string>
     <string name="quick_clean_large_desc">Vídeos &gt;10MB</string>
     <string name="quick_clean_screenshots_title">Prints &gt;30d</string>
     <string name="quick_clean_screenshots_desc">Capturas antigas</string>
-    <string name="quick_clean_blur_title">Fotos Borradas (On-Device)</string>
+    <string name="quick_clean_blur_title">Fotos desfocadas</string>
     <string name="quick_clean_blur_desc">Análise local de nitidez</string>
     <string name="storage_legend_summary">Fotos %1$s · Vídeos %2$s · Áudios %3$s</string>
     <string name="blur_scan_title">Análise de fotos borradas</string>
@@ -318,7 +318,7 @@ Total: %3$s</string>
     <string name="share_card_lightweight_badge">MENOS DE 8 MB • GOOGLE PLAY</string>
     <string name="share_card_freed_label">LIBERADOS COM SEGURANÇA</string>
     <string name="share_card_headline_freed">Mais espaço livre sem perder suas memórias.</string>
-    <string name="share_card_trust_footer">100% no Aparelho • Android Scoped Storage</string>
+    <string name="share_card_trust_footer">100% no aparelho • Armazenamento seguro do Android</string>
     <string name="app_language_button">Idioma</string>
     <string name="app_language_title">Idioma do app</string>
     <string name="app_language_system_default">Usar idioma do dispositivo</string>
@@ -437,4 +437,5 @@ Total: %3$s</string>
     <string name="weekly_storage_pressure_body">O armazenamento está quase cheio ou há mais de 1,5 GB de vídeos recentes. Abra o Midiastore para revisar.</string>
     <string name="widget_clean">Limpar</string>
     <string name="widget_maria">Maria IA</string>
+    <string name="on_device_label">No aparelho</string>
 </resources>

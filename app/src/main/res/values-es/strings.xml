@@ -320,7 +320,7 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="share_card_lightweight_badge">MENOS DE 8 MB • GOOGLE PLAY</string>
     <string name="share_card_freed_label">LIBERADOS CON SEGURIDAD</string>
     <string name="share_card_headline_freed">Más espacio libre sin perder tus recuerdos.</string>
-    <string name="share_card_trust_footer">100% en el Dispositivo • Android Scoped Storage</string>
+    <string name="share_card_trust_footer">100 % en el dispositivo • Almacenamiento seguro de Android</string>
     <string name="app_language_button">Idioma</string>
     <string name="app_language_title">Idioma de la aplicación</string>
     <string name="app_language_system_default">Usar idioma del dispositivo</string>
@@ -439,4 +439,5 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="weekly_storage_pressure_body">El almacenamiento está casi lleno o los vídeos recientes superan 1,5 GB. Abre Midiastore para revisar.</string>
     <string name="widget_clean">Limpiar</string>
     <string name="widget_maria">Maria IA</string>
+    <string name="on_device_label">En el dispositivo</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -54,23 +55,35 @@ fun PhoneDoctorCard(
         shape = RoundedCornerShape(14.dp),
         color = MidiastoreColors.HeroSurface,
     ) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.phone_doctor_title), color = MidiastoreColors.HeroText, fontWeight = FontWeight.Bold)
-                if (report != null) {
-                    Text(
-                        stringResource(R.string.phone_doctor_score, report.score),
-                        color = MidiastoreColors.AccentBlue,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+            Text(
+                stringResource(R.string.phone_doctor_title),
+                color = MidiastoreColors.HeroText,
+                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+            )
+            if (report != null) {
+                Text(
+                    stringResource(R.string.phone_doctor_score, report.score),
+                    color = MidiastoreColors.AccentBlue,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                )
             }
-            OutlinedButton(onClick = onOpen) { Text(stringResource(R.string.phone_doctor_diagnose)) }
+            Button(
+                onClick = onOpen,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(999.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MidiastoreColors.AccentBlue,
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text(stringResource(R.string.phone_doctor_diagnose), fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

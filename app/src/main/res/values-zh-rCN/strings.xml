@@ -318,7 +318,7 @@
     <string name="share_card_lightweight_badge">小于 8 MB • GOOGLE PLAY</string>
     <string name="share_card_freed_label">已安全释放</string>
     <string name="share_card_headline_freed">释放更多空间，珍贵回忆零丢失。</string>
-    <string name="share_card_trust_footer">100% 本地处理 • Android Scoped Storage</string>
+    <string name="share_card_trust_footer">100% 在设备本地处理 • Android 安全存储</string>
     <string name="app_language_button">语言</string>
     <string name="app_language_title">应用语言</string>
     <string name="app_language_system_default">跟随系统语言</string>
@@ -437,4 +437,5 @@
     <string name="weekly_storage_pressure_body">存储空间即将用满，或近期视频超过 1.5 GB。请打开 Midiastore 查看。</string>
     <string name="widget_clean">清理</string>
     <string name="widget_maria">Maria AI</string>
+    <string name="on_device_label">在设备上</string>
 </resources>

@@ -148,6 +148,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
     implementation("androidx.sqlite:sqlite-bundled:2.6.2")
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
     implementation("androidx.glance:glance-appwidget:1.1.1")
     implementation("androidx.glance:glance-material3:1.1.1")
 

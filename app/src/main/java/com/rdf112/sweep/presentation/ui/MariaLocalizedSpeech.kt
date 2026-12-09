@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import androidx.annotation.RawRes
 import androidx.appcompat.app.AppCompatDelegate
 import kotlinx.coroutines.CompletableDeferred
@@ -65,7 +66,7 @@ internal object MariaLocalizedSpeech {
                 }
 
                 // Resolve the active app locale immediately before each utterance.
-                runCatching { engine.setLanguage(requestedLocale) }
+                runCatching { configurePreferredVoice(engine, requestedLocale) }
                 val result = runCatching {
                     engine.speak(spokenText, TextToSpeech.QUEUE_FLUSH, null, id)
                 }.getOrDefault(TextToSpeech.ERROR)
@@ -93,6 +94,36 @@ internal object MariaLocalizedSpeech {
         }
         val compactDayCount = Regex("(?:\\+\\s*90\\s*[dDhHtTjJ]|90\\s*[dDhHtTjJ]\\s*\\+)")
         return compactDayCount.replace(text, days)
+    }
+
+    /** Prefer an installed neural/high-quality voice for the active locale, including Francisca when present. */
+    private fun configurePreferredVoice(engine: TextToSpeech, requestedLocale: Locale) {
+        val candidates = runCatching { engine.voices.orEmpty() }
+            .getOrDefault(emptySet())
+            .filter { voice ->
+                voice.locale.language.equals(requestedLocale.language, ignoreCase = true) &&
+                    (requestedLocale.country.isBlank() || voice.locale.country.isBlank() ||
+                        voice.locale.country.equals(requestedLocale.country, ignoreCase = true))
+            }
+            .sortedWith(
+                compareByDescending<Voice> { voice ->
+                        voice.name.contains("francisca", ignoreCase = true) ||
+                            voice.name.contains("neural", ignoreCase = true) ||
+                            voice.name.contains("natural", ignoreCase = true)
+                    }
+                    .thenBy { it.isNetworkConnectionRequired }
+                    .thenByDescending { it.quality }
+                    .thenBy { it.latency },
+            )
+
+        val selected = candidates.firstOrNull()
+        val selectedSuccessfully = selected?.let { voice ->
+            runCatching { engine.setVoice(voice) == TextToSpeech.SUCCESS }.getOrDefault(false)
+        } ?: false
+        if (!selectedSuccessfully) {
+            // Preserve the baseline's locale fallback when this engine exposes no usable matching voice.
+            engine.setLanguage(requestedLocale)
+        }
     }
 
     private fun initializeResult(context: Context): CompletableDeferred<Boolean> {

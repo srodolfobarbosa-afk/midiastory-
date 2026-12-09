@@ -318,7 +318,7 @@ Totale: %3$s</string>
     <string name="share_card_lightweight_badge">MENO DI 8 MB · GOOGLE PLAY</string>
     <string name="share_card_freed_label">SPAZIO LIBERATO IN SICUREZZA</string>
     <string name="share_card_headline_freed">Più spazio libero, senza perdere i tuoi ricordi.</string>
-    <string name="share_card_trust_footer">100% sul dispositivo · Gestione sicura dei file Android</string>
+    <string name="share_card_trust_footer">100% sul dispositivo • Archiviazione sicura Android</string>
     <string name="app_language_button">Lingua</string>
     <string name="app_language_title">Lingua dell’app</string>
     <string name="app_language_system_default">Usa la lingua del dispositivo</string>
@@ -437,4 +437,5 @@ Totale: %3$s</string>
     <string name="weekly_storage_pressure_body">Lo spazio è quasi esaurito o i video recenti superano 1,5 GB. Apri Midiastore per controllare.</string>
     <string name="widget_clean">Pulisci</string>
     <string name="widget_maria">Maria IA</string>
+    <string name="on_device_label">Sul dispositivo</string>
 </resources>

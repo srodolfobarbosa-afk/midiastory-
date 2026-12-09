@@ -320,7 +320,7 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="share_card_lightweight_badge">UNTER 8 MB • GOOGLE PLAY</string>
     <string name="share_card_freed_label">SICHER FREIGEGEBEN</string>
     <string name="share_card_headline_freed">Mehr freier Speicher ohne Datenverlust.</string>
-    <string name="share_card_trust_footer">100% Lokal • Android Scoped Storage</string>
+    <string name="share_card_trust_footer">100 % auf dem Gerät • Sicherer Android-Speicher</string>
     <string name="app_language_button">Sprache</string>
     <string name="app_language_title">App-Sprache</string>
     <string name="app_language_system_default">Gerätesprache verwenden</string>
@@ -439,4 +439,5 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="weekly_storage_pressure_body">Der Speicher ist fast voll oder neue Videos belegen mehr als 1,5 GB. Öffne Midiastore zum Prüfen.</string>
     <string name="widget_clean">Bereinigen</string>
     <string name="widget_maria">Maria IA</string>
+    <string name="on_device_label">Auf dem Gerät</string>
 </resources>

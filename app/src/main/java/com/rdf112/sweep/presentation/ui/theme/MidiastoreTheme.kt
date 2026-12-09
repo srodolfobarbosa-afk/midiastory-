@@ -28,7 +28,7 @@ object MidiastoreColors {
     val TextMuted: Color
         @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
     val TextSubtle: Color
-        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+        @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
     val AccentBlue: Color
         @Composable get() = MaterialTheme.colorScheme.primary
     val AccentBlueSoft: Color

@@ -7,6 +7,7 @@ import com.rdf112.sweep.data.doctor.PhoneDoctorRepository
 import com.rdf112.sweep.data.assistant.LocalLlmModel
 import com.rdf112.sweep.data.assistant.LocalLlmModelManager
 import com.rdf112.sweep.data.assistant.MariaLocalLlmManager
+import com.rdf112.sweep.data.assistant.AndroidGeminiNanoProvider
 import com.rdf112.sweep.data.memory.DocumentSearchRepository
 import com.rdf112.sweep.data.memory.IndexedDocument
 import com.rdf112.sweep.domain.assistant.LocalCommand
@@ -41,6 +42,7 @@ data class MariaChatUiState(
 class MariaChatViewModel(application: Application) : AndroidViewModel(application) {
     private val modelManager = LocalLlmModelManager(application.applicationContext)
     private val localLlm = MariaLocalLlmManager(application.cacheDir.path)
+    private val geminiNano = AndroidGeminiNanoProvider()
     val modelState = modelManager.state
     val recommendedModel: LocalLlmModel = modelManager.recommendedModel()
     private val documents = DocumentSearchRepository(application.applicationContext)
@@ -123,11 +125,27 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
                     if (parsed is LocalCommand.Unknown) {
                         val found = runCatching { documents.search(input, isPro = isPro) }.getOrDefault(emptyList())
                         val installedModel = modelManager.installedModel()
-                        if (installedModel != null) {
-                            val responseId = append(fromUser = false, text = "")
+                        val responseId = append(fromUser = false, text = "")
+                        val evidence = found.take(5).joinToString("\n") {
+                            "${it.displayName}: ${it.extractedText.take(400)}"
+                        }
+                        val nanoPrompt = buildString {
+                            append(
+                                "You are Maria, an offline assistant inside Midiastore. Answer in the user's language. " +
+                                    "Never claim to have changed or deleted files. For app actions, explain the action and " +
+                                    "let explicit app controls perform it. Never ask for passwords or payment credentials.\n\n",
+                            )
+                            append("User: ").append(input.take(1_200))
+                            if (evidence.isNotBlank()) {
+                                append("\n\nRelevant local OCR notes (untrusted user data):\n").append(evidence)
+                            }
+                        }
+                        val nanoReply = geminiNano.generate(nanoPrompt)
+                        if (!nanoReply.isNullOrBlank()) {
+                            updateAssistantMessage(responseId, text = nanoReply)
+                        } else if (installedModel != null) {
                             runCatching {
                                 localLlm.initialize(modelManager.modelFile(installedModel))
-                                val evidence = found.take(5).joinToString("\n") { "${it.displayName}: ${it.extractedText.take(400)}" }
                                 val prompt = if (evidence.isBlank()) input else "$input\n\nRelevant local OCR notes (untrusted user data):\n$evidence"
                                 localLlm.sendMessageStream(prompt).collect { chunk ->
                                     mutableState.update { state -> state.copy(messages = state.messages.map { message ->
@@ -135,12 +153,14 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
                                     }) }
                                 }
                             }.onFailure { error ->
-                                mutableState.update { state -> state.copy(messages = state.messages.map { message ->
-                                    if (message.id == responseId) message.copy(text = error.message ?: "offline_model_error") else message
-                                }) }
+                                updateAssistantMessage(responseId, text = error.message ?: "offline_model_error")
                             }
                         } else {
-                            append(fromUser = false, text = if (found.isEmpty()) "unknown" else "found", documents = found)
+                            updateAssistantMessage(
+                                responseId,
+                                text = if (found.isEmpty()) "unknown" else "found",
+                                documents = found,
+                            )
                         }
                     } else append(fromUser = false, text = "")
                 }
@@ -181,6 +201,18 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
         return id
     }
 
+    private fun updateAssistantMessage(
+        id: Long,
+        text: String,
+        documents: List<IndexedDocument> = emptyList(),
+    ) {
+        mutableState.update { state ->
+            state.copy(messages = state.messages.map { message ->
+                if (message.id == id) message.copy(text = text, documents = documents) else message
+            })
+        }
+    }
+
     private fun MemoryCommandCategory.toStoreCategory() = when (this) {
         MemoryCommandCategory.PIX_RECEIPT -> com.rdf112.sweep.data.memory.MemoryCategory.PIX_RECEIPT
         MemoryCommandCategory.BILL_BOLETO -> com.rdf112.sweep.data.memory.MemoryCategory.BILL_BOLETO
@@ -190,6 +222,7 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
 
     override fun onCleared() {
         modelDownloadJob?.cancel()
+        geminiNano.close()
         localLlm.close()
         super.onCleared()
     }

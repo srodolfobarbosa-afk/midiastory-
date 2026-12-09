@@ -320,7 +320,7 @@
     <string name="share_card_lightweight_badge">МЕНЕЕ 8 МБ • GOOGLE PLAY</string>
     <string name="share_card_freed_label">БЕЗОПАСНО ОЧИЩЕНО</string>
     <string name="share_card_headline_freed">Больше свободного места без потери фото.</string>
-    <string name="share_card_trust_footer">100% на устройстве • Android Scoped Storage</string>
+    <string name="share_card_trust_footer">100% на устройстве • Защищённое хранилище Android</string>
     <string name="app_language_button">Язык</string>
     <string name="app_language_title">Язык приложения</string>
     <string name="app_language_system_default">Язык устройства</string>
@@ -439,4 +439,5 @@
     <string name="weekly_storage_pressure_body">Хранилище почти заполнено или недавние видео занимают более 1,5 ГБ. Откройте Midiastore для проверки.</string>
     <string name="widget_clean">Очистить</string>
     <string name="widget_maria">Maria AI</string>
+    <string name="on_device_label">На устройстве</string>
 </resources>

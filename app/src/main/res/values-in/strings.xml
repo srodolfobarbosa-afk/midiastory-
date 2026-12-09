@@ -320,7 +320,7 @@ Anda dapat memindai File Besar atau melihat semua file di tab File.</string>
     <string name="share_card_lightweight_badge">DI BAWAH 8 MB • GOOGLE PLAY</string>
     <string name="share_card_freed_label">DIBERSIHKAN DENGAN AMAN</string>
     <string name="share_card_headline_freed">Ruang lega kembali tanpa kehilangan kenangan.</string>
-    <string name="share_card_trust_footer">100% di Perangkat • Android Scoped Storage</string>
+    <string name="share_card_trust_footer">100% di perangkat • Penyimpanan aman Android</string>
     <string name="app_language_button">Bahasa</string>
     <string name="app_language_title">Bahasa aplikasi</string>
     <string name="app_language_system_default">Gunakan bahasa perangkat</string>
@@ -439,4 +439,5 @@ Anda dapat memindai File Besar atau melihat semua file di tab File.</string>
     <string name="weekly_storage_pressure_body">Penyimpanan hampir penuh atau video terbaru melebihi 1,5 GB. Buka Midiastore untuk meninjau.</string>
     <string name="widget_clean">Bersihkan</string>
     <string name="widget_maria">Maria AI</string>
+    <string name="on_device_label">Di perangkat</string>
 </resources>

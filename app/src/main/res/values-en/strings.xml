@@ -318,7 +318,7 @@ Total: %3$s</string>
     <string name="share_card_lightweight_badge">UNDER 8 MB • GOOGLE PLAY</string>
     <string name="share_card_freed_label">SAFELY FREED</string>
     <string name="share_card_headline_freed">More free storage without losing memories.</string>
-    <string name="share_card_trust_footer">100% On-Device • Android Scoped Storage</string>
+    <string name="share_card_trust_footer">100% on-device • Android secure storage</string>
     <string name="app_language_button">Language</string>
     <string name="app_language_title">App language</string>
     <string name="app_language_system_default">Use device language</string>
@@ -437,4 +437,5 @@ Total: %3$s</string>
     <string name="weekly_storage_pressure_body">Storage is nearly full or recent videos exceed 1.5 GB. Open Midiastore to review.</string>
     <string name="widget_clean">Clean</string>
     <string name="widget_maria">Maria AI</string>
+    <string name="on_device_label">On-device</string>
 </resources>

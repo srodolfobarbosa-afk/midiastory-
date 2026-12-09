@@ -1,16 +1,17 @@
 package com.rdf112.sweep.presentation.assistant
 
 import android.text.format.Formatter
-import android.speech.tts.TextToSpeech
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,12 +36,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,8 +57,9 @@ import com.rdf112.sweep.data.memory.IndexedDocument
 import com.rdf112.sweep.domain.assistant.LocalCommand
 import com.rdf112.sweep.domain.doctor.DoctorDiagnosticCode
 import com.rdf112.sweep.domain.doctor.DoctorRepairTarget
+import com.rdf112.sweep.presentation.ui.MariaLocalizedSpeech
 import com.rdf112.sweep.presentation.ui.theme.MidiastoreColors
-import java.util.Locale
+import kotlinx.coroutines.launch
 
 /** A session-only chat shell. It has no network client; search and diagnostics use local repositories. */
 @Composable
@@ -80,35 +87,28 @@ fun MariaChatScreen(
     val recognizer = remember(context) { OnDeviceCommandRecognizer(context) }
     val searchSuggestion = stringResource(R.string.memory_search_hint)
     val diagnoseSuggestion = stringResource(R.string.phone_doctor_diagnose)
+    val sendLabel = stringResource(R.string.maria_command_send)
     var voiceUnavailable by remember { mutableStateOf(false) }
     var proOfferDismissed by remember { mutableStateOf(false) }
     var selectedModel by remember { mutableStateOf(viewModel.recommendedModel) }
-    var tts by remember { mutableStateOf<TextToSpeech?>(null) }
-    var ttsReady by remember { mutableStateOf(false) }
+    val speechScope = rememberCoroutineScope()
     val content = MaterialTheme.colorScheme
 
     DisposableEffect(recognizer) {
         onDispose { recognizer.destroy() }
     }
-    DisposableEffect(context) {
-        val engine = TextToSpeech(context) { status ->
-            ttsReady = status == TextToSpeech.SUCCESS
-            if (status == TextToSpeech.SUCCESS) {
-                val locale = AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
-                tts?.language = locale
-            }
-        }
-        tts = engine
-        onDispose {
-            runCatching { engine.stop() }
-            engine.shutdown()
-            tts = null
-        }
+    DisposableEffect(context.applicationContext) {
+        MariaLocalizedSpeech.warm(context.applicationContext)
+        onDispose { MariaLocalizedSpeech.stop() }
     }
     BackHandler(onBack = onBack)
 
     Column(
-        modifier = modifier.fillMaxSize().background(content.background).padding(horizontal = 16.dp),
+        modifier = modifier.fillMaxSize()
+            .background(content.background)
+            .padding(horizontal = 16.dp)
+            .imePadding()
+            .navigationBarsPadding(),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -129,7 +129,9 @@ fun MariaChatScreen(
                         else -> if (message.doctorReport != null) context.getString(R.string.maria_spoken_diagnosis_attention)
                         else messageSpeech(message, context.getString(R.string.maria_command_unknown))
                     }
-                    if (ttsReady) tts?.speak(speech, TextToSpeech.QUEUE_FLUSH, null, "maria-chat-answer")
+                    speechScope.launch {
+                        MariaLocalizedSpeech.speak(context, speech, onStart = {}, onFinish = {})
+                    }
                 }
             }) {
                 Text("▶", color = content.primary)
@@ -150,16 +152,31 @@ fun MariaChatScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
                 if (modelState.installedModel == null && !modelState.isDownloading) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         FilterChip(
                             selected = selectedModel == LocalLlmModel.QWEN_06B,
                             onClick = { selectedModel = LocalLlmModel.QWEN_06B },
-                            label = { Text("Qwen3 0.6B · 328 MiB") },
+                            modifier = Modifier.weight(1f),
+                            label = {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("Qwen3 0.6B", maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+                                    Text("328 MiB", maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+                                }
+                            },
                         )
                         FilterChip(
                             selected = selectedModel == LocalLlmModel.QWEN_17B,
                             onClick = { selectedModel = LocalLlmModel.QWEN_17B },
-                            label = { Text("Qwen3 1.7B · 932 MiB") },
+                            modifier = Modifier.weight(1f),
+                            label = {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("Qwen3 1.7B", maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+                                    Text("932 MiB", maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+                                }
+                            },
                         )
                     }
                     Button(onClick = { viewModel.downloadModel(selectedModel) }, modifier = Modifier.fillMaxWidth()) {
@@ -227,7 +244,9 @@ fun MariaChatScreen(
             Text(stringResource(R.string.maria_command_voice_unavailable), color = content.error, fontSize = 12.sp)
         }
         Surface(
-            modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp),
+            modifier = Modifier.fillMaxWidth()
+                .padding(top = 10.dp, bottom = 12.dp)
+                .border(1.dp, content.outlineVariant, RoundedCornerShape(28.dp)),
             shape = RoundedCornerShape(28.dp),
             color = content.surfaceVariant,
             tonalElevation = 2.dp,
@@ -241,14 +260,21 @@ fun MariaChatScreen(
                     value = state.input,
                     onValueChange = viewModel::setInput,
                     modifier = Modifier.weight(1f).padding(vertical = 12.dp),
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = content.onSurface),
+                    maxLines = 2,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = content.onSurface),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = {
                         submitChat(viewModel, state.input, isProActive, onAction, onDoctor, onSubmit)
                     }),
                     decorationBox = { inner ->
-                        if (state.input.isBlank()) Text(stringResource(R.string.maria_command_text_hint), color = content.onSurfaceVariant)
+                        if (state.input.isBlank()) {
+                            Text(
+                                stringResource(R.string.maria_command_text_hint),
+                                color = content.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Clip,
+                            )
+                        }
                         inner()
                     },
                 )
@@ -266,11 +292,27 @@ fun MariaChatScreen(
                         },
                         onFailure = { voiceUnavailable = true },
                     )
-                }) { Text("●", color = content.primary) }
+                }, modifier = Modifier.size(44.dp)) {
+                    Text(
+                        stringResource(R.string.maria_command_voice),
+                        color = content.primary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
                 Button(
                     onClick = { submitChat(viewModel, state.input, isProActive, onAction, onDoctor, onSubmit) },
                     enabled = state.input.isNotBlank() && !state.isThinking,
-                ) { Text(stringResource(R.string.maria_command_send)) }
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.size(48.dp).semantics { contentDescription = sendLabel },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = content.primary,
+                        contentColor = content.onPrimary,
+                    ),
+                ) { Text("↑", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = content.onPrimary) }
             }
         }
     }

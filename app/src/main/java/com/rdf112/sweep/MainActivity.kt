@@ -696,6 +696,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun handleHomeMariaCommand(input: String) {
+        when (com.rdf112.sweep.domain.assistant.LocalCommandParser.parse(input)) {
+            is com.rdf112.sweep.domain.assistant.LocalCommand.Unknown -> {
+                mariaChatOpen.value = true
+                mariaChatViewModel.submit(input, hasEffectiveProAccess(), ::executeMariaChatAction)
+            }
+            else -> handleMariaCommand(input)
+        }
+    }
+
     private fun handleMariaCommand(input: String) {
         MariaCommandExecutor(
             onFindMemory = { query, category ->
@@ -888,6 +898,10 @@ class MainActivity : AppCompatActivity() {
         homeSection = buildHomeDashboardSection().apply { visibility = View.GONE }
         homeComposeView = ComposeView(this@MainActivity).apply {
             id = View.generateViewId()
+            layoutParams = LinearLayout.LayoutParams(
+                -1,
+                (resources.displayMetrics.heightPixels - dp(160)).coerceAtLeast(dp(320)),
+            )
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 val scanState by viewModel.state.collectAsStateWithLifecycle()
@@ -978,10 +992,9 @@ class MainActivity : AppCompatActivity() {
                             onMissionClick = ::onCleanMissionClick,
                             onOpenPro = { onHomeProSubscribeClicked() },
                             onOpenMemory = { memoryScreenOpen.value = true },
-                            onOpenMariaChat = { mariaChatOpen.value = true },
                             onOpenPhoneDoctor = { phoneDoctorScreenOpen.value = true },
                             phoneDoctorReport = phoneDoctorState.report,
-                            onMariaCommand = ::handleMariaCommand,
+                            onMariaCommand = ::handleHomeMariaCommand,
                             onMariaVoice = ::requestMariaVoiceCommand,
                             isMariaListening = mariaListeningState.value,
                             onManagePermissions = { requestMediaPermissions(allowSettingsFallback = true) },
@@ -1007,6 +1020,19 @@ class MainActivity : AppCompatActivity() {
         bodyContainer.addView(filesSection)
         bodyContainer.addView(oaasSection)
         bodyContainer.addView(proSection)
+
+        // Compose screens contain LazyColumn/verticalScroll and need a finite height inside this legacy ScrollView.
+        mainScrollView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val statusHeight = if (statusText.visibility == View.VISIBLE) statusText.measuredHeight else 0
+            val viewportHeight = (
+                mainScrollView.height - bodyContainer.paddingTop - bodyContainer.paddingBottom - statusHeight
+                ).coerceAtLeast(1)
+            val params = homeComposeView.layoutParams as? LinearLayout.LayoutParams
+            if (params != null && params.height != viewportHeight) {
+                params.height = viewportHeight
+                homeComposeView.layoutParams = params
+            }
+        }
 
         // 3. BARRA DE NAVEGAÇÃO FIXA & MINIMALISTA (3 Abas Limpas Apple HIG: Limpar, Arquivos, Pro)
         val navDivider = View(this).apply {
@@ -1783,7 +1809,7 @@ class MainActivity : AppCompatActivity() {
             )
             textSize = 10.5f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.parseColor("#30D158"))
+            setTextColor(Color.WHITE)
             setPadding(dp(12), dp(5), dp(12), dp(5))
             background = GradientDrawable().apply {
                 setColor(Color.parseColor("#163322"))

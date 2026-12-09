@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,7 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,7 +58,6 @@ fun CleanerHomeScreen(
     onMissionClick: (CleanMission) -> Unit,
     onOpenPro: () -> Unit,
     onOpenMemory: () -> Unit = {},
-    onOpenMariaChat: () -> Unit = {},
     onOpenPhoneDoctor: () -> Unit = {},
     phoneDoctorReport: PhoneHealthReport? = null,
     onMariaCommand: (String) -> Unit = {},
@@ -83,7 +85,8 @@ fun CleanerHomeScreen(
 
     Column(
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .background(MidiastoreColors.OledBlack)
             .padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -106,19 +109,17 @@ fun CleanerHomeScreen(
             tabKey = "clean",
             captionText = customCaption ?: defaultCaption,
             rawAudioResId = activeAudioRes,
+            modifier = Modifier.padding(horizontal = 14.dp),
             isActive = isTabActive,
             speechNonce = speechNonce,
+            bottomContent = {
+                MariaCommandInput(
+                    onSubmit = onMariaCommand,
+                    onVoice = onMariaVoice,
+                    isListening = isMariaListening,
+                )
+            },
         )
-
-        MariaCommandInput(
-            onSubmit = onMariaCommand,
-            onVoice = onMariaVoice,
-            isListening = isMariaListening,
-        )
-        TextButton(onClick = onOpenMariaChat) {
-            Text(stringResource(R.string.maria_chat_open), color = MidiastoreColors.AccentBlue)
-        }
-
         StorageNowBanner(
             state = state,
             onAnalyze = {
