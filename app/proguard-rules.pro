@@ -8,6 +8,10 @@
 -keep class com.rdf112.sweep.** { *; }
 -keep class com.rdf112.sweep.domain.** { *; }
 
+# LiteRT-LM resolves these callback methods by their literal JNI names at runtime.
+-keep interface com.google.ai.edge.litertlm.LiteRtLmJni$JniMessageCallback { *; }
+-keep class * implements com.google.ai.edge.litertlm.LiteRtLmJni$JniMessageCallback { *; }
+
 # Preserva componentes do AndroidX, WorkManager e ViewModels
 -keepclassmembers class * extends androidx.lifecycle.ViewModel {
     <init>(...);

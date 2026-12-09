@@ -465,7 +465,11 @@ private fun QuickMissionGrid(
                     }
                     MariaSquareTile(
                         label = tileTitle,
-                        highlight = item.sizeLabel,
+                        highlight = if (item.mission == CleanMission.OLD_SCREENSHOTS) {
+                            MariaI18n.plus30DaysBadge()
+                        } else {
+                            item.sizeLabel
+                        },
                         highlightColor = accentColor,
                         subtitle = tileSub,
                         onClick = { onMissionClick(item.mission) },

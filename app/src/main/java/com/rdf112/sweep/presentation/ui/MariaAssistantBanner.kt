@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -566,19 +567,19 @@ object MariaI18n {
     }
 
     fun videoCompressorSub(): String = when (lang()) {
-        "pt" -> "Reduz vídeo sem nuvem"
-        "es" -> "Reduce sin perder nitidez"
-        "fr" -> "Réduit sur l'appareil"
-        "de" -> "Lokal verkleinern"
-        "zh" -> "本地无损画质瘦身"
-        "ja" -> "端末内で高画質圧縮"
-        "ko" -> "기기 내 고화질 압축"
-        "ru" -> "Локальное сжатие GPU"
-        "ar" -> "ضغط محلي بجودة عالية"
-        "hi" -> "बिना क्लाउड आकार घटाएँ"
-        "bn" -> "ডিভাইসেই ভিডিও ছোট করুন"
-        "in", "id" -> "Kecilkan ukuran lokal"
-        else -> "On-device GPU shrink"
+        "pt" -> "Compressão local"
+        "es" -> "Compresión local"
+        "fr" -> "Compression locale"
+        "de" -> "Lokal komprimiert"
+        "zh" -> "本地压缩"
+        "ja" -> "端末内圧縮"
+        "ko" -> "기기 내 압축"
+        "ru" -> "Сжатие локально"
+        "ar" -> "ضغط محلي"
+        "hi" -> "स्थानीय संपीड़न"
+        "bn" -> "স্থানীয় সংকোচন"
+        "in", "id" -> "Kompresi lokal"
+        else -> "Local compression"
     }
 
     fun proBannerTitle(): String = when (lang()) {
@@ -706,15 +707,17 @@ fun MariaCommandInput(
                     Text(
                         stringResource(R.string.maria_command_text_hint),
                         color = MidiastoreColors.TextMuted,
-                        maxLines = 2,
-                        overflow = TextOverflow.Clip,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 BasicTextField(
                     value = command,
                     onValueChange = { command = it },
                     modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                    maxLines = 2,
+                    singleLine = true,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(color = MidiastoreColors.TextPrimary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = {
@@ -1045,7 +1048,7 @@ fun MariaHeroBanner(
         color = MidiastoreColors.CardSurface,
         modifier = modifier
             .fillMaxWidth()
-            .then(if (bottomContent == null) Modifier.height(bannerHeight) else Modifier)
+            .then(if (bottomContent == null) Modifier.heightIn(min = bannerHeight) else Modifier)
             .border(
                 width = if (isSpeaking) 1.5.dp else 1.dp,
                 color = when {
@@ -1075,7 +1078,7 @@ fun MariaHeroBanner(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(bannerHeight)
+                    .heightIn(min = bannerHeight)
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1220,10 +1223,8 @@ fun MariaHeroBanner(
                 Text(
                     text = captionText,
                     color = if (isSpeaking) MidiastoreColors.TextPrimary else MidiastoreColors.TextMuted,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    maxLines = if (isSpeaking) 3 else if (bottomContent != null) 2 else 1,
-                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
                 )
             }
 

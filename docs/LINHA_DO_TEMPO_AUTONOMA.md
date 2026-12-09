@@ -3744,3 +3744,52 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #Local
 
 ---
+
+### 📍 [09/12/2026, 09:21:10] Checkpoint de QA visual v3.0.0 (5972d7c)
+- **📖 Estudou / Leu:** CI 48297124301 verde; APK SHA 490320eae17b3a38833436509d5d8bf99a29c78f985271b103390f6328290778 instalado no Moto G84; capturas retrato Home, Arquivos e Pro
+- **⚙️ Tentou / Executou:** adb install -r; dumpsys package confirmou versionCode 36, targetSdk 36, ACTION_SEND image/* e receiver Glance; Node validou 15 catalogos e 436 chaves; git diff --check
+- **⚠️ Erros Encontrados:** Home: saudacao Maria truncada e placeholder em duas linhas. Arquivos e Pro: legendas da Maria e subtitulo do compressor aparecem com reticencias. Doctor, Chat com teclado, tema escuro e logcat ainda pendentes
+- **🔧 Como Corrigiu:** Mudanca local ainda nao commitada em MariaAssistantBanner.kt: placeholder do composer em uma linha; saudacao usa fonte menor e ate quatro linhas. Auditoria Node sem MediaStore visivel
+- **🎯 Conclusão:** Retomar no branch feat/v3.0.0-cerebro-offline com patch local; corrigir demais truncamentos, rodar diffcheck e Node, commit/push, aguardar CI exato e reinstalar para completar QA. Restaurar accelerometer_rotation=1. Preservar .firebase, docs/MOTOR_CRESCIMENTO_META.md e tag baseline.
+- *Registro Supabase:* Memory #Local
+
+---
+
+### 📍 [09/12/2026] Correção visual final v3.0.0 antes do CI
+- **📖 Estudou / Leu:** Capturas já salvas de Home, Arquivos e Pro; handoff; estado da branch e diff local
+- **⚙️ Tentou / Executou:** Corrigido corte das legendas da Maria com quebra natural e encurtadas as traduções do subtítulo H.265; Node auditou 15 catálogos com 436 chaves, paridade exata e zero `MediaStore` visível; `git diff --check`
+- **⚠️ Erros Encontrados:** CI do commit final, instalação do novo artefato e bateria visual no Moto G84 ainda pendentes
+- **🔧 Como Corrigiu:** Mantido o ajuste já existente da saudação e do composer Home; aplicado layout sem limite de linhas às legendas e copy H.265 curta nos idiomas do app
+- **🎯 Conclusão:** Pronto para um único commit e um ciclo de CI; continuar QA no Moto G84 `0085353748` após CI verde. Sem Gradle local. Preservar `.firebase/`, `docs/MOTOR_CRESCIMENTO_META.md` e `v2.8.2-carbon-baseline`.
+- *Registro Supabase:* Memória local; leitura retornou fallback offline HTTP 401.
+
+---
+
+### 📍 [09/12/2026] Ajuste da altura da faixa da Maria após captura real
+- **📖 Estudou / Leu:** Captura Home feita no Moto G84 com o APK do CI `48310792510` (SHA `6208ef3`)
+- **⚙️ Tentou / Executou:** Inspeção visual mostrou a saudação cortada após “espaço com”; análise encontrou a altura fixa de 96 dp na faixa
+- **⚠️ Erros Encontrados:** QA visual da Home não passou; o CI verde anterior não é suficiente para liberar o pacote
+- **🔧 Como Corrigiu:** Faixa e linha passam a usar altura mínima de 96 dp e expandir quando a legenda quebrar em mais linhas
+- **🎯 Conclusão:** Emendar o único commit da branch e executar novo CI para testar o APK de SHA atualizado; não declarar release pronto antes do novo QA.
+- *Registro Supabase:* Memória local
+
+### [09/12/2026] Bloqueio JNI do LiteRT-LM encontrado no QA de release
+- **Estudou:** APK release do SHA `b22f4fd`, logcat/crash buffer do Moto G84 e interface `LiteRtLmJni.JniMessageCallback`.
+- **Executou:** Download real do Qwen3 0.6B e envio de prompt no app instalado.
+- **Erro:** O processo abortou no thread `maria-local-llm`; o JNI procurou `onMessage(String)` e `onDone()` em classe callback cujos nomes foram alterados pelo R8.
+- **Correcao:** Adicionadas regras keep especificas para a interface e suas implementacoes em `app/proguard-rules.pro`.
+- **Conclusao:** Release bloqueado ate CI verde no SHA atualizado, nova instalacao do APK exato e inferencia Qwen sem crash no Moto G84. O AAB do SHA `b22f4fd` nao deve ser enviado.
+- **Preservacao:** Continuar com um unico commit amendado; `.firebase/`, `docs/MOTOR_CRESCIMENTO_META.md` e a tag `v2.8.2-carbon-baseline` permanecem intactos/fora do commit.
+- **Validacao:** Nenhum Gradle local foi executado.
+
+---
+
+### 📍 [09/12/2026] Correção do badge de Capturas na Home
+- **📖 Estudou / Leu:** Captura salva `home-scrolled-light.png` e captura atual de entrada do Doutor no Moto G84
+- **⚙️ Tentou / Executou:** Encontrado “Mais de 30 d…” no destaque dinâmico do cartão; alterado para o badge localizado curto já usado pela missão
+- **⚠️ Erros Encontrados:** A Home ainda tinha um destaque cortado fora da primeira dobra
+- **🔧 Como Corrigiu:** O destaque da missão Capturas agora usa `MariaI18n.plus30DaysBadge()`; os demais cartões preservam tamanho e tipografia
+- **🎯 Conclusão:** Atualizar o único commit e rodar CI novamente; validar Home rolada, demais telas e fluxos no APK do SHA final.
+- *Registro Supabase:* Memória local
+
+---
