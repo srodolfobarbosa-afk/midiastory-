@@ -86,7 +86,7 @@ fun ProScreen(
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MidiastoreColors.CardSurface,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(14.dp)),
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(

@@ -63,7 +63,7 @@ jobs:
       - name: Configurar Permissão do Gradle Wrapper
         run: chmod +x gradlew
 
-      - name: Executar Testes de Domínio, App e Gerar APK Debug + Gate AAB < 12 MiB
+      - name: Executar Testes de Domínio, App e Gerar APK Debug + Gate AAB < 26 MiB
         env:
           SWEEP_KEYSTORE_BASE64: ${{ secrets.SWEEP_KEYSTORE_BASE64 }}
           SWEEP_STORE_PASSWORD: ${{ secrets.SWEEP_STORE_PASSWORD }}
@@ -82,11 +82,11 @@ jobs:
             aab_bytes=$(stat -c%s app/build/outputs/bundle/release/app-release.aab)
             aab_mb=$(awk "BEGIN {printf \"%.2f\", $aab_bytes / 1048576}")
             echo "📦 Signed R8 Release AAB Size: ${aab_bytes} bytes (${aab_mb} MiB)"
-            if [ "$aab_bytes" -ge 12582912 ]; then
-              echo "❌ ERRO: AAB (${aab_bytes} bytes) ultrapassou o teto de 12 MiB (12582912 bytes)!" >&2
+            if [ "$aab_bytes" -ge 27262976 ]; then
+              echo "❌ ERRO: AAB (${aab_bytes} bytes) ultrapassou o teto de 26 MiB (27262976 bytes)!" >&2
               exit 1
             fi
-            echo "✅ Gate AAB < 12 MiB aprovado (${aab_mb} MiB)!"
+            echo "✅ Gate AAB < 26 MiB aprovado (${aab_mb} MiB)!"
           fi
 
       - name: Publicar Artefato APK Debug (.debug Lado a Lado)

@@ -427,4 +427,13 @@
     <string name="maria_spoken_settings_opened">设置已打开。</string>
     <string name="phone_doctor_retry">重试</string>
     <string name="phone_doctor_coverage_complete">完整覆盖</string>
+    <string name="maria_local_ai_description">可选的本地 AI，无需联网即可回答。</string>
+    <string name="maria_local_ai_download">下载离线 AI</string>
+    <string name="maria_local_ai_progress">正在下载离线 AI：%1$d%%</string>
+    <string name="maria_report_response">举报回复</string>
+    <string name="widget_free_space">剩余 %1$d%% · %2$s</string>
+    <string name="weekly_storage_pressure_title">每周存储空间提醒</string>
+    <string name="weekly_storage_pressure_body">存储空间即将用满，或近期视频超过 1.5 GB。请打开 Midiastore 查看。</string>
+    <string name="widget_clean">清理</string>
+    <string name="widget_maria">Maria AI</string>
 </resources>

@@ -8,8 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Environment
+import android.os.StatFs
 import android.provider.MediaStore
-import android.text.format.Formatter
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -21,17 +22,11 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.rdf112.sweep.MainActivity
 import com.rdf112.sweep.R
-import com.rdf112.sweep.data.WhatsAppCleanerDataSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
-/**
- * Pure anti-spam & utility policy for the Weekly Storage Digest notification:
- * - Never notifies more than once every 7 days (`MIN_DIGEST_INTERVAL_MS`).
- * - Never notifies if the user opened Midiastore in the last 48 hours (`MIN_IDLE_SINCE_OPEN_MS`).
- * - Strictly silent unless recoverable clutter reaches `>= 300 MB` (`MIN_RECOVERABLE_BYTES`).
- */
+/** Legacy anti-spam policy retained for its existing unit coverage. */
 object WeeklyDigestPolicy {
     const val MIN_RECOVERABLE_BYTES: Long = 300L * 1024L * 1024L // 314,572,800 bytes (300 MB)
     const val MIN_DIGEST_INTERVAL_MS: Long = 7L * 24L * 60L * 60L * 1000L // 7 days
@@ -117,7 +112,6 @@ class WeeklyStorageDigestWorker(
         val prefs = ctx.getSharedPreferences(WeeklyDigestScheduler.PREFS_NAME, Context.MODE_PRIVATE)
         val nowMs = System.currentTimeMillis()
         val lastDigestMs = prefs.getLong(WeeklyDigestScheduler.KEY_LAST_DIGEST_EPOCH_MS, 0L)
-        val lastOpenMs = prefs.getLong(WeeklyDigestScheduler.KEY_LAST_APP_OPENED_EPOCH_MS, 0L)
 
         val hasNotifPerm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) ==
@@ -128,99 +122,42 @@ class WeeklyStorageDigestWorker(
         val notificationsEnabled = hasNotifPerm &&
             runCatching { NotificationManagerCompat.from(ctx).areNotificationsEnabled() }.getOrDefault(false)
 
-        // Fast pre-check before touching MediaStore (< 1ms)
-        if (!WeeklyDigestPolicy.shouldSendWeeklyDigest(
-                nowEpochMs = nowMs,
-                lastDigestSentEpochMs = lastDigestMs,
-                lastAppOpenedEpochMs = lastOpenMs,
-                recoverableBytes = WeeklyDigestPolicy.MIN_RECOVERABLE_BYTES,
-                notificationsEnabled = notificationsEnabled,
-            )
-        ) {
+        if (!notificationsEnabled || (lastDigestMs > 0L && nowMs - lastDigestMs < WeeklyDigestPolicy.MIN_DIGEST_INTERVAL_MS)) {
             return@withContext Result.success()
         }
 
-        if (!hasMediaReadAccess(ctx)) {
-            return@withContext Result.success()
-        }
+        val recentVideoBytes = estimateRecentVideoBytes(ctx)
+        val stat = StatFs(Environment.getExternalStorageDirectory().path)
+        val totalBytes = stat.totalBytes.coerceAtLeast(1L)
+        val usedBytes = (totalBytes - stat.availableBytes).coerceAtLeast(0L)
+        val usedPercent = (usedBytes * 100 / totalBytes).toInt()
+        if (recentVideoBytes <= MIN_RECENT_VIDEO_BYTES && usedPercent <= STORAGE_PRESSURE_PERCENT) return@withContext Result.success()
 
-        val recoverableBytes = estimateRecoverableBytesFast(ctx)
-        if (!WeeklyDigestPolicy.shouldSendWeeklyDigest(
-                nowEpochMs = nowMs,
-                lastDigestSentEpochMs = lastDigestMs,
-                lastAppOpenedEpochMs = lastOpenMs,
-                recoverableBytes = recoverableBytes,
-                notificationsEnabled = notificationsEnabled,
-            )
-        ) {
-            return@withContext Result.success()
-        }
-
-        postDigestNotification(ctx, recoverableBytes)
+        postPressureNotification(ctx)
         prefs.edit().putLong(WeeklyDigestScheduler.KEY_LAST_DIGEST_EPOCH_MS, nowMs).apply()
         Result.success()
     }
 
-    private fun hasMediaReadAccess(ctx: Context): Boolean = when {
-        Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2 ->
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_EXTERNAL_STORAGE) ==
-                PackageManager.PERMISSION_GRANTED
-        else -> ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_MEDIA_IMAGES) ==
-            PackageManager.PERMISSION_GRANTED ||
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_MEDIA_VIDEO) ==
-            PackageManager.PERMISSION_GRANTED
-    }
-
-    private suspend fun estimateRecoverableBytesFast(ctx: Context): Long {
+    private fun estimateRecentVideoBytes(ctx: Context): Long {
         var total = 0L
-        val thirtyDaysAgoSec = (System.currentTimeMillis() / 1000L) - (30L * 24L * 3600L)
-
-        // 1. Heavy videos >= 15 MB
+        val sevenDaysAgoSec = (System.currentTimeMillis() / 1000L) - TimeUnit.DAYS.toSeconds(7)
         runCatching {
             val uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-            val proj = arrayOf(MediaStore.MediaColumns.SIZE)
-            val sel = "${MediaStore.MediaColumns.SIZE} >= ?"
-            val args = arrayOf((15L * 1024L * 1024L).toString())
+            val proj = arrayOf(MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED)
+            val sel = "${MediaStore.MediaColumns.DATE_MODIFIED} >= ?"
+            val args = arrayOf(sevenDaysAgoSec.toString())
             ctx.contentResolver.query(uri, proj, sel, args, null)?.use { c ->
                 var rows = 0
-                while (c.moveToNext() && rows < 400) {
+                while (c.moveToNext() && rows < MAX_RECENT_VIDEO_ROWS && total < MIN_RECENT_VIDEO_BYTES) {
                     total += c.getLong(0).coerceAtLeast(0L)
                     rows++
                 }
             }
         }
-
-        // 2. Old screenshots (> 30 days)
-        runCatching {
-            val uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-            val proj = arrayOf(MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.RELATIVE_PATH, MediaStore.MediaColumns.DISPLAY_NAME)
-            val sel = "${MediaStore.MediaColumns.DATE_MODIFIED} <= ?"
-            val args = arrayOf(thirtyDaysAgoSec.toString())
-            ctx.contentResolver.query(uri, proj, sel, args, null)?.use { c ->
-                var rows = 0
-                while (c.moveToNext() && rows < 500) {
-                    val size = c.getLong(0).coerceAtLeast(0L)
-                    val rel = c.getString(1).orEmpty()
-                    val name = c.getString(2).orEmpty()
-                    if (rel.contains("Screenshot", ignoreCase = true) || name.contains("Screenshot", ignoreCase = true)) {
-                        total += size
-                    }
-                    rows++
-                }
-            }
-        }
-
-        // 3. Social/Chat media if still under threshold
-        if (total < WeeklyDigestPolicy.MIN_RECOVERABLE_BYTES) {
-            runCatching {
-                val chatItems = WhatsAppCleanerDataSource(ctx).scanViaMediaStore(ctx)
-                total += chatItems.sumOf { it.sizeBytes.coerceAtLeast(0L) }
-            }
-        }
         return total
     }
 
-    private fun postDigestNotification(ctx: Context, recoverableBytes: Long) {
+    private fun postPressureNotification(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         val channel = NotificationChannel(
             WeeklyDigestScheduler.CHANNEL_ID,
@@ -232,7 +169,6 @@ class WeeklyStorageDigestWorker(
         }
         nm.createNotificationChannel(channel)
 
-        val formattedSize = Formatter.formatFileSize(ctx, recoverableBytes)
         val openIntent = Intent(ctx, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("open_tab", "clean")
@@ -246,11 +182,11 @@ class WeeklyStorageDigestWorker(
 
         val notification = NotificationCompat.Builder(ctx, WeeklyDigestScheduler.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_apple_clean)
-            .setContentTitle(ctx.getString(R.string.weekly_digest_notif_title, formattedSize))
-            .setContentText(ctx.getString(R.string.weekly_digest_notif_body, formattedSize))
+            .setContentTitle(ctx.getString(R.string.weekly_storage_pressure_title))
+            .setContentText(ctx.getString(R.string.weekly_storage_pressure_body))
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText(ctx.getString(R.string.weekly_digest_notif_body, formattedSize)),
+                    .bigText(ctx.getString(R.string.weekly_storage_pressure_body)),
             )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
@@ -260,5 +196,11 @@ class WeeklyStorageDigestWorker(
         runCatching {
             nm.notify(WeeklyDigestScheduler.NOTIFICATION_ID, notification)
         }
+    }
+
+    private companion object {
+        const val MIN_RECENT_VIDEO_BYTES = 1_500_000_000L
+        const val STORAGE_PRESSURE_PERCENT = 85
+        const val MAX_RECENT_VIDEO_ROWS = 5_000
     }
 }

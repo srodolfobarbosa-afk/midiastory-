@@ -3728,3 +3728,9 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #603
 
 ---
+### 📍 [09/12/2026] Pacote v3.0 de IA local, retenção e contraste Light Mode
+- **📖 Estudou / Leu:** Índice mestre, handoff e linha do tempo; estado do commit `57eedf3`; tema Compose, Maria/FTS5/OCR, Manifest, Gradle e WorkManager; documentação LiteRT-LM e Glance
+- **⚙️ Tentou / Executou:** Paleta clara de alto contraste; modelo Qwen3 baixado sob demanda para armazenamento privado com streaming LiteRT-LM local; Share Sheet com OCR/cópia/proteção no índice; widget Glance; alerta semanal; denúncia por resposta; gate AAB de 26 MiB
+- **⚠️ Erros Encontrados:** Build local proibido; sem prova de compilação, CI ou validação física neste checkpoint
+- **🔧 Como Corrigiu:** Reaproveitados o parser seguro de comandos, OCR/FTS5, diagnóstico e WorkManager existentes; downloads são canceláveis, retidos em arquivo temporário até completar e limitados ao espaço privado; modelos não entram no APK/AAB
+- **🎯 Conclusão:** Auditoria Node passou com 434/434 chaves nos 15 catálogos e sem texto visível `MediaStore`; `git diff --check` passou. CI e QA Motorola pendentes; alertas cobrem vídeos recentes >1,5 GB ou armazenamento >85%, sem varredura de hashes de duplicatas no worker semanal.

@@ -427,4 +427,13 @@ Totale: %3$s</string>
     <string name="maria_spoken_settings_opened">Le impostazioni sono aperte.</string>
     <string name="phone_doctor_retry">Riprova</string>
     <string name="phone_doctor_coverage_complete">Copertura completa</string>
+    <string name="maria_local_ai_description">IA locale facoltativa per rispondere senza Internet.</string>
+    <string name="maria_local_ai_download">Scarica IA offline</string>
+    <string name="maria_local_ai_progress">Download IA offline: %1$d%%</string>
+    <string name="maria_report_response">Segnala risposta</string>
+    <string name="widget_free_space">%1$d%% liberi · %2$s</string>
+    <string name="weekly_storage_pressure_title">Avviso settimanale spazio</string>
+    <string name="weekly_storage_pressure_body">Lo spazio è quasi esaurito o i video recenti superano 1,5 GB. Apri Midiastore per controllare.</string>
+    <string name="widget_clean">Pulisci</string>
+    <string name="widget_maria">Maria IA</string>
 </resources>

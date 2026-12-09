@@ -429,4 +429,13 @@
     <string name="maria_spoken_settings_opened">الإعدادات مفتوحة.</string>
     <string name="phone_doctor_retry">حاول مرة أخرى</string>
     <string name="phone_doctor_coverage_complete">تغطية كاملة</string>
+    <string name="maria_local_ai_description">ذكاء اصطناعي محلي اختياري للإجابة دون إنترنت.</string>
+    <string name="maria_local_ai_download">تنزيل الذكاء الاصطناعي دون اتصال</string>
+    <string name="maria_local_ai_progress">جارٍ تنزيل الذكاء الاصطناعي: %1$d%%</string>
+    <string name="maria_report_response">الإبلاغ عن الرد</string>
+    <string name="widget_free_space">%1$d%% متاحة · %2$s</string>
+    <string name="weekly_storage_pressure_title">تنبيه التخزين الأسبوعي</string>
+    <string name="weekly_storage_pressure_body">المساحة ممتلئة تقريبًا أو توجد فيديوهات حديثة تتجاوز 1.5 جيجابايت. افتح Midiastore للمراجعة.</string>
+    <string name="widget_clean">تنظيف</string>
+    <string name="widget_maria">Maria IA</string>
 </resources>

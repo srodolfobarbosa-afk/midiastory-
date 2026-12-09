@@ -429,4 +429,13 @@
     <string name="maria_spoken_settings_opened">সেটিংস খোলা হয়েছে।</string>
     <string name="phone_doctor_retry">আবার চেষ্টা করুন</string>
     <string name="phone_doctor_coverage_complete">সম্পূর্ণ কভারেজ</string>
+    <string name="maria_local_ai_description">ইন্টারনেট ছাড়া উত্তর দেওয়ার ঐচ্ছিক স্থানীয় AI।</string>
+    <string name="maria_local_ai_download">অফলাইন AI ডাউনলোড করুন</string>
+    <string name="maria_local_ai_progress">অফলাইন AI ডাউনলোড হচ্ছে: %1$d%%</string>
+    <string name="maria_report_response">উত্তরটি রিপোর্ট করুন</string>
+    <string name="widget_free_space">%1$d%% ফাঁকা · %2$s</string>
+    <string name="weekly_storage_pressure_title">সাপ্তাহিক স্টোরেজ সতর্কতা</string>
+    <string name="weekly_storage_pressure_body">স্টোরেজ প্রায় পূর্ণ অথবা সাম্প্রতিক ভিডিও ১.৫ জিবির বেশি। পর্যালোচনা করতে Midiastore খুলুন।</string>
+    <string name="widget_clean">পরিষ্কার</string>
+    <string name="widget_maria">Maria IA</string>
 </resources>

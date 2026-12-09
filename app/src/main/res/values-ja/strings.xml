@@ -427,4 +427,13 @@
     <string name="maria_spoken_settings_opened">設定を開きました。</string>
     <string name="phone_doctor_retry">再試行</string>
     <string name="phone_doctor_coverage_complete">全件を確認</string>
+    <string name="maria_local_ai_description">インターネットなしで回答する任意のオンデバイス AI。</string>
+    <string name="maria_local_ai_download">オフライン AI をダウンロード</string>
+    <string name="maria_local_ai_progress">オフライン AI をダウンロード中: %1$d%%</string>
+    <string name="maria_report_response">回答を報告</string>
+    <string name="widget_free_space">空き %1$d%% · %2$s</string>
+    <string name="weekly_storage_pressure_title">週次ストレージ通知</string>
+    <string name="weekly_storage_pressure_body">空き容量が少ないか、最近の動画が 1.5 GB を超えています。Midiastore を開いて確認してください。</string>
+    <string name="widget_clean">クリーン</string>
+    <string name="widget_maria">Maria AI</string>
 </resources>

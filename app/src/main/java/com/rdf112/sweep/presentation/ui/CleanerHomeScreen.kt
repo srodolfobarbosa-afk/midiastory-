@@ -315,7 +315,7 @@ private fun SalesPsychologyProCard(
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = MidiastoreColors.CardSurface,
+        color = MidiastoreColors.HeroSurface,
         modifier = Modifier
             .fillMaxWidth()
             .border(1.dp, Color(0x7A0A84FF), RoundedCornerShape(16.dp))
@@ -329,7 +329,7 @@ private fun SalesPsychologyProCard(
                     Brush.linearGradient(
                         colors = listOf(
                             Color(0x380A84FF),
-                            MidiastoreColors.CardSurface,
+                            MidiastoreColors.HeroSurface,
                         ),
                     ),
                 )
@@ -359,14 +359,14 @@ private fun SalesPsychologyProCard(
                 }
                 Text(
                     text = MariaI18n.proBannerTitle(),
-                    color = MidiastoreColors.TextPrimary,
+                    color = MidiastoreColors.HeroText,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
                     lineHeight = 19.sp,
                 )
                 Text(
                     text = MariaI18n.proBannerSub(),
-                    color = MidiastoreColors.TextMuted,
+                    color = MidiastoreColors.HeroMuted,
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
                 )

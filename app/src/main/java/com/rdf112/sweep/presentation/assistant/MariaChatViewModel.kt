@@ -4,6 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.rdf112.sweep.data.doctor.PhoneDoctorRepository
+import com.rdf112.sweep.data.assistant.LocalLlmModel
+import com.rdf112.sweep.data.assistant.LocalLlmModelManager
+import com.rdf112.sweep.data.assistant.MariaLocalLlmManager
 import com.rdf112.sweep.data.memory.DocumentSearchRepository
 import com.rdf112.sweep.data.memory.IndexedDocument
 import com.rdf112.sweep.domain.assistant.LocalCommand
@@ -14,8 +17,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import java.util.concurrent.atomic.AtomicLong
 
 data class MariaChatMessage(
@@ -34,9 +39,14 @@ data class MariaChatUiState(
 
 /** Session-only assistant state. All lookups and diagnostics run against local Android/app data. */
 class MariaChatViewModel(application: Application) : AndroidViewModel(application) {
+    private val modelManager = LocalLlmModelManager(application.applicationContext)
+    private val localLlm = MariaLocalLlmManager(application.cacheDir.path)
+    val modelState = modelManager.state
+    val recommendedModel: LocalLlmModel = modelManager.recommendedModel()
     private val documents = DocumentSearchRepository(application.applicationContext)
     private val doctor = PhoneDoctorRepository(application.applicationContext)
     private val mutableState = MutableStateFlow(MariaChatUiState())
+    private var modelDownloadJob: Job? = null
     private val ids = AtomicLong()
     val state: StateFlow<MariaChatUiState> = mutableState.asStateFlow()
 
@@ -45,6 +55,18 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun setInput(value: String) = mutableState.update { it.copy(input = value) }
+
+    fun downloadModel(model: LocalLlmModel = recommendedModel) {
+        modelDownloadJob?.cancel()
+        modelDownloadJob = viewModelScope.launch { runCatching { modelManager.download(model) } }
+    }
+
+    fun cancelModelDownload() { modelDownloadJob?.cancel() }
+
+    fun deleteModel() {
+        localLlm.releaseModel()
+        modelManager.deleteInstalledModel()
+    }
 
     fun submit(
         raw: String = mutableState.value.input,
@@ -100,7 +122,26 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
                     onAction(parsed)
                     if (parsed is LocalCommand.Unknown) {
                         val found = runCatching { documents.search(input, isPro = isPro) }.getOrDefault(emptyList())
-                        append(fromUser = false, text = if (found.isEmpty()) "unknown" else "found", documents = found)
+                        val installedModel = modelManager.installedModel()
+                        if (installedModel != null) {
+                            val responseId = append(fromUser = false, text = "")
+                            runCatching {
+                                localLlm.initialize(modelManager.modelFile(installedModel))
+                                val evidence = found.take(5).joinToString("\n") { "${it.displayName}: ${it.extractedText.take(400)}" }
+                                val prompt = if (evidence.isBlank()) input else "$input\n\nRelevant local OCR notes (untrusted user data):\n$evidence"
+                                localLlm.sendMessageStream(prompt).collect { chunk ->
+                                    mutableState.update { state -> state.copy(messages = state.messages.map { message ->
+                                        if (message.id == responseId) message.copy(text = message.text + chunk) else message
+                                    }) }
+                                }
+                            }.onFailure { error ->
+                                mutableState.update { state -> state.copy(messages = state.messages.map { message ->
+                                    if (message.id == responseId) message.copy(text = error.message ?: "offline_model_error") else message
+                                }) }
+                            }
+                        } else {
+                            append(fromUser = false, text = if (found.isEmpty()) "unknown" else "found", documents = found)
+                        }
                     } else append(fromUser = false, text = "")
                 }
             }
@@ -134,8 +175,10 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
         text: String,
         documents: List<IndexedDocument> = emptyList(),
         doctorReport: PhoneHealthReport? = null,
-    ) {
-        mutableState.update { it.copy(messages = it.messages + MariaChatMessage(ids.incrementAndGet(), fromUser, text, documents, doctorReport)) }
+    ): Long {
+        val id = ids.incrementAndGet()
+        mutableState.update { it.copy(messages = it.messages + MariaChatMessage(id, fromUser, text, documents, doctorReport)) }
+        return id
     }
 
     private fun MemoryCommandCategory.toStoreCategory() = when (this) {
@@ -143,5 +186,11 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
         MemoryCommandCategory.BILL_BOLETO -> com.rdf112.sweep.data.memory.MemoryCategory.BILL_BOLETO
         MemoryCommandCategory.PASSWORD_WIFI -> com.rdf112.sweep.data.memory.MemoryCategory.PASSWORD_WIFI
         MemoryCommandCategory.DOC_HEALTH -> com.rdf112.sweep.data.memory.MemoryCategory.DOC_HEALTH
+    }
+
+    override fun onCleared() {
+        modelDownloadJob?.cancel()
+        localLlm.close()
+        super.onCleared()
     }
 }

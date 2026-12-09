@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="title desc">
+  <title id="title">Midiastore v3 light theme preview</title>
+  <desc id="desc">Light mode with a soft off-white canvas, outlined white cards, graphite doctor and Pro hero cards, blue and green accents, and a high-contrast bottom navigation.</desc>
+  <rect width="390" height="844" fill="#F4F6F9"/>
+  <text x="24" y="45" font-family="Arial, sans-serif" font-size="13" fill="#525B6C">9:41</text>
+  <text x="24" y="94" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#111318">Midiastore</text>
+  <text x="24" y="120" font-family="Arial, sans-serif" font-size="13" fill="#525B6C">Seu armazenamento, sob controle</text>
+  <rect x="20" y="146" width="350" height="143" rx="20" fill="#111318"/>
+  <text x="40" y="178" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#10B981">DOUTOR DO CELULAR</text>
+  <text x="40" y="211" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Tudo em ordem?</text>
+  <text x="40" y="237" font-family="Arial, sans-serif" font-size="13" fill="#E2E6EE">Veja espaço e arquivos grandes</text>
+  <rect x="40" y="253" width="132" height="26" rx="13" fill="#2563EB"/>
+  <text x="57" y="271" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Ver diagnóstico</text>
+  <rect x="20" y="305" width="350" height="108" rx="18" fill="#FFFFFF" stroke="#E2E6EE"/>
+  <text x="40" y="337" font-family="Arial, sans-serif" font-size="12" fill="#525B6C">ESPAÇO DISPONÍVEL</text>
+  <text x="40" y="377" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#111318">38%</text>
+  <text x="119" y="376" font-family="Arial, sans-serif" font-size="13" fill="#525B6C">12,4 GB livres</text>
+  <rect x="40" y="390" width="310" height="7" rx="3.5" fill="#E9EDF3"/>
+  <rect x="40" y="390" width="192" height="7" rx="3.5" fill="#2563EB"/>
+  <rect x="20" y="429" width="350" height="87" rx="18" fill="#111318"/>
+  <rect x="38" y="447" width="82" height="20" rx="6" fill="#2563EB"/>
+  <text x="49" y="461" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">MIDIastore PRO</text>
+  <text x="38" y="488" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Mais espaço para o que importa</text>
+  <text x="38" y="505" font-family="Arial, sans-serif" font-size="11" fill="#E2E6EE">Conheça os recursos Pro</text>
+  <text x="341" y="482" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#10B981">›</text>
+  <rect x="20" y="532" width="350" height="91" rx="18" fill="#FFFFFF" stroke="#E2E6EE"/>
+  <text x="40" y="565" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#111318">Maria IA offline</text>
+  <text x="40" y="589" font-family="Arial, sans-serif" font-size="12" fill="#525B6C">Pesquise documentos e peça ajuda no aparelho</text>
+  <rect x="40" y="600" width="126" height="8" rx="4" fill="#10B981"/>
+  <rect x="0" y="772" width="390" height="72" fill="#FFFFFF" stroke="#E2E6EE"/>
+  <g font-family="Arial, sans-serif" font-size="11" text-anchor="middle">
+    <text x="68" y="808" font-weight="700" fill="#111318">Limpar</text>
+    <text x="195" y="808" fill="#525B6C">Arquivos</text>
+    <text x="322" y="808" fill="#525B6C">Pro</text>
+  </g>
+  <circle cx="68" cy="790" r="4" fill="#111318"/>
+  <circle cx="195" cy="790" r="4" fill="#525B6C"/>
+  <circle cx="322" cy="790" r="4" fill="#525B6C"/>
+</svg>

@@ -427,4 +427,13 @@ Total: %3$s</string>
     <string name="maria_spoken_settings_opened">Settings are open.</string>
     <string name="phone_doctor_retry">Try again</string>
     <string name="phone_doctor_coverage_complete">Full coverage</string>
+    <string name="maria_local_ai_description">Optional on-device AI for answers without internet.</string>
+    <string name="maria_local_ai_download">Download offline AI</string>
+    <string name="maria_local_ai_progress">Downloading offline AI: %1$d%%</string>
+    <string name="maria_report_response">Report response</string>
+    <string name="widget_free_space">%1$d%% free · %2$s</string>
+    <string name="weekly_storage_pressure_title">Weekly storage alert</string>
+    <string name="weekly_storage_pressure_body">Storage is nearly full or recent videos exceed 1.5 GB. Open Midiastore to review.</string>
+    <string name="widget_clean">Clean</string>
+    <string name="widget_maria">Maria AI</string>
 </resources>

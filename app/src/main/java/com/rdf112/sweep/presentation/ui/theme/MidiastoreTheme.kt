@@ -1,16 +1,12 @@
 package com.rdf112.sweep.presentation.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -20,7 +16,7 @@ object MidiastoreColors {
     val OledBlack: Color
         @Composable get() = MaterialTheme.colorScheme.background
     val ElevatedBg: Color
-        @Composable get() = MaterialTheme.colorScheme.surfaceContainerLow
+        @Composable get() = MaterialTheme.colorScheme.background
     val CardSurface: Color
         @Composable get() = MaterialTheme.colorScheme.surface
     val CardSurfaceAlt: Color
@@ -47,6 +43,12 @@ object MidiastoreColors {
         @Composable get() = if (isSystemInDarkTheme()) Color(0xFFBF5AF2) else Color(0xFF7B1FA2)
     val AmberSegment: Color
         @Composable get() = if (isSystemInDarkTheme()) Color(0xFFFF9F0A) else Color(0xFF9A5700)
+    val HeroSurface: Color
+        @Composable get() = if (isSystemInDarkTheme()) Color(0xFF191A1E) else Color(0xFF111318)
+    val HeroText: Color
+        @Composable get() = Color.White
+    val HeroMuted: Color
+        @Composable get() = if (isSystemInDarkTheme()) Color(0xFFC2C6CE) else Color(0xFFE2E6EE)
 }
 
 private val MidiastoreDarkFallback = darkColorScheme(
@@ -70,23 +72,23 @@ private val MidiastoreDarkFallback = darkColorScheme(
 )
 
 private val MidiastoreLightFallback = lightColorScheme(
-    primary = Color(0xFF0061A4),
+    primary = Color(0xFF2563EB),
     onPrimary = Color.White,
     primaryContainer = Color(0xFFD1E4FF),
     onPrimaryContainer = Color(0xFF001D36),
-    secondary = Color(0xFF526170),
+    secondary = Color(0xFF525B6C),
     onSecondary = Color.White,
-    background = Color(0xFFF8F9FC),
-    onBackground = Color(0xFF191C20),
+    background = Color(0xFFF4F6F9),
+    onBackground = Color(0xFF111318),
     surface = Color.White,
-    onSurface = Color(0xFF191C20),
+    onSurface = Color(0xFF111318),
     surfaceVariant = Color(0xFFE9EDF3),
-    onSurfaceVariant = Color(0xFF41474D),
-    outline = Color(0xFF71777F),
-    outlineVariant = Color(0xFFC2C7CF),
+    onSurfaceVariant = Color(0xFF525B6C),
+    outline = Color(0xFF737D8D),
+    outlineVariant = Color(0xFFE2E6EE),
     error = Color(0xFFBA1A1A),
-    tertiary = Color(0xFF246B3A),
-    tertiaryContainer = Color(0xFFB7F1C2),
+    tertiary = Color(0xFF10B981),
+    tertiaryContainer = Color(0xFFD1FAE5),
 )
 
 private val MidiastoreTypography = Typography(
@@ -121,14 +123,8 @@ private val MidiastoreTypography = Typography(
 
 @Composable
 fun MidiastoreTheme(content: @Composable () -> Unit) {
-    val context = LocalContext.current
     val darkTheme = isSystemInDarkTheme()
-    val colorScheme = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && darkTheme -> dynamicDarkColorScheme(context)
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicLightColorScheme(context)
-        darkTheme -> MidiastoreDarkFallback
-        else -> MidiastoreLightFallback
-    }
+    val colorScheme = if (darkTheme) MidiastoreDarkFallback else MidiastoreLightFallback
     MaterialTheme(
         colorScheme = colorScheme,
         typography = MidiastoreTypography,

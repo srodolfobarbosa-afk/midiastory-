@@ -3,6 +3,7 @@ package com.rdf112.sweep.presentation.doctor
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,9 +50,9 @@ fun PhoneDoctorCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(14.dp)),
         shape = RoundedCornerShape(14.dp),
-        color = MidiastoreColors.CardSurface,
+        color = MidiastoreColors.HeroSurface,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -59,7 +60,7 @@ fun PhoneDoctorCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.phone_doctor_title), color = MidiastoreColors.TextPrimary, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.phone_doctor_title), color = MidiastoreColors.HeroText, fontWeight = FontWeight.Bold)
                 if (report != null) {
                     Text(
                         stringResource(R.string.phone_doctor_score, report.score),

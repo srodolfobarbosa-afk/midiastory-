@@ -429,4 +429,13 @@
     <string name="maria_spoken_settings_opened">Настройки открыты.</string>
     <string name="phone_doctor_retry">Повторить</string>
     <string name="phone_doctor_coverage_complete">Полный охват</string>
+    <string name="maria_local_ai_description">Локальный ИИ для ответов без интернета (по желанию).</string>
+    <string name="maria_local_ai_download">Скачать офлайн-ИИ</string>
+    <string name="maria_local_ai_progress">Загрузка офлайн-ИИ: %1$d%%</string>
+    <string name="maria_report_response">Пожаловаться на ответ</string>
+    <string name="widget_free_space">Свободно %1$d%% · %2$s</string>
+    <string name="weekly_storage_pressure_title">Еженедельное предупреждение о хранилище</string>
+    <string name="weekly_storage_pressure_body">Хранилище почти заполнено или недавние видео занимают более 1,5 ГБ. Откройте Midiastore для проверки.</string>
+    <string name="widget_clean">Очистить</string>
+    <string name="widget_maria">Maria AI</string>
 </resources>

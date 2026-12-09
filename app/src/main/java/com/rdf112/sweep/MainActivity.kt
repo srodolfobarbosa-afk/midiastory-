@@ -602,6 +602,7 @@ class MainActivity : AppCompatActivity() {
         updateSpaceMetricsCard(viewModel.state.value)
         refreshFlywheelSummary()
         switchTab(AppTab.HOME)
+        handleWidgetIntent(intent)
 
         // Se o usuário já concedeu permissão antes, inicia a leitura automaticamente sem tela vazia!
         if (hasAnyMediaPermission()) {
@@ -943,6 +944,7 @@ class MainActivity : AppCompatActivity() {
                                 mariaChatViewModel.protectDocument(document, isProNow)
                             },
                             onShareAchievement = ::shareAchievement,
+                            onReportResponse = ::reportMariaResponse,
                         )
                     } else if (memoryScreenOpen.value) {
                         BackHandler { closeMemoryScreen() }
@@ -3144,7 +3146,15 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleWidgetIntent(intent)
         handleIncomingSendIntent(intent)
+    }
+
+    private fun handleWidgetIntent(incoming: Intent?) {
+        if (incoming?.getBooleanExtra("open_maria_ai", false) == true) {
+            switchTab(AppTab.HOME)
+            mariaChatOpen.value = true
+        }
     }
 
     private fun openWhatsAppCleanerFlow() {
@@ -4047,10 +4057,49 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun handleIncomingSendIntent(@Suppress("UNUSED_PARAMETER") incomingIntent: Intent?) {
-        // ACTION_SEND / ACTION_SEND_MULTIPLE removidos do manifesto e neutralizados aqui
-        // para jamais expor downloader externo ou estúdio desativado.
-        return
+    private fun handleIncomingSendIntent(incomingIntent: Intent?) {
+        val incoming = incomingIntent ?: return
+        if (incoming.action != Intent.ACTION_SEND || incoming.type?.startsWith("image/") != true) return
+        val imageUri = incoming.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+            ?: incoming.clipData?.getItemAt(0)?.uri
+            ?: incoming.data
+            ?: return
+        lifecycleScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    com.rdf112.sweep.data.memory.SharedImageOcrProcessor(applicationContext).use { processor ->
+                        processor.indexAndProtect(imageUri)
+                    }
+                }
+            }
+            val text = result.getOrNull()
+            if (text == null) {
+                Toast.makeText(this@MainActivity, R.string.maria_command_unknown, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            val copyText = text
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle(R.string.app_name)
+                .setMessage(copyText.ifBlank { getString(R.string.maria_command_unknown) })
+                .setPositiveButton(R.string.memory_copy_text) { _, _ ->
+                    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.memory_copy_text), copyText))
+                    Toast.makeText(this@MainActivity, R.string.memory_copy_text, Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton(android.R.string.ok, null)
+                .show()
+        }
+    }
+
+    private fun reportMariaResponse(response: String) {
+        val email = Intent(Intent.ACTION_SENDTO).apply {
+            data = Uri.parse("mailto:srodolfobarbosa@gmail.com")
+            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.maria_report_response))
+            putExtra(Intent.EXTRA_TEXT, response.take(2_000))
+        }
+        runCatching { startActivity(email) }.onFailure {
+            Toast.makeText(this, R.string.maria_report_response, Toast.LENGTH_LONG).show()
+        }
     }
 
     @Suppress("DEPRECATION")

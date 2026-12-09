@@ -1,3 +1,13 @@
+## Checkpoint 2026-12-09 — pacote de retenção offline v3.0
+
+- Base de trabalho: `feat/v3.0.0-cerebro-offline`, HEAD de entrada `57eedf3`.
+- Light Mode fixo em `#F4F6F9`, cartões `#FFFFFF` com `#E2E6EE`, heróis grafite, acentos `#2563EB`/`#10B981`; Dark Mode continua na paleta escura existente. Mockup: `docs/mockups/v3-light-high-contrast-preview.svg`.
+- Kotlin `2.3.21`, `compileSdk` e `targetSdk` `36` já estavam configurados. Adicionadas LiteRT-LM `0.20.1`, Glance `1.1.1`, ABI `arm64-v8a`, permissões de bibliotecas nativas opcionais e gate AAB `< 26 MiB`; pesos dos modelos ficam em `filesDir/models` e não entram no APK/AAB.
+- Maria agora pode instalar Qwen3 0.6B/1.7B sob demanda, exibe progresso/cancelamento/remoção e transmite respostas pela API local. OCR FTS5 é anexado como contexto local; os comandos continuam passando pelo roteador determinístico existente. Cada resposta da Maria tem ação de denúncia.
+- Share Sheet aceita `ACTION_SEND image/*`, executa OCR local, grava índice protegido no Cofre e oferece cópia do texto. Glance exibe espaço livre percentual e atalhos Limpar/Maria. O monitor semanal exige bateria adequada, respeita permissão de notificações e alerta após >85% de uso ou >1,5 GB em vídeos recentes.
+- Verificações locais: `node scripts/ci-cd-governance-audit.mjs` aprovado (434 chaves em cada um dos 15 catálogos); `git diff --check` aprovado. Gradle local não executado conforme instrução. CI, download de artefatos e QA no Motorola ainda pendentes.
+- Preservar a alteração preexistente em `docs/MOTOR_CRESCIMENTO_META.md` e `.firebase/` fora do commit. Não alterar `v2.8.2-carbon-baseline`, identidade nem versão.
+
 # Checkpoint 2026-12-08 — v3.0.0 Etapa 1/3 (paridade de idiomas e bugs críticos)
 
 - Branch: `feat/v3.0.0-cerebro-offline`.

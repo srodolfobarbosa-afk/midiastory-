@@ -427,4 +427,13 @@
     <string name="maria_spoken_settings_opened">सेटिंग खुल गई हैं।</string>
     <string name="phone_doctor_retry">फिर कोशिश करें</string>
     <string name="phone_doctor_coverage_complete">पूरी जाँच</string>
+    <string name="maria_local_ai_description">इंटरनेट के बिना जवाब देने के लिए वैकल्पिक स्थानीय AI।</string>
+    <string name="maria_local_ai_download">ऑफ़लाइन AI डाउनलोड करें</string>
+    <string name="maria_local_ai_progress">ऑफ़लाइन AI डाउनलोड हो रहा है: %1$d%%</string>
+    <string name="maria_report_response">जवाब की रिपोर्ट करें</string>
+    <string name="widget_free_space">%1$d%% खाली · %2$s</string>
+    <string name="weekly_storage_pressure_title">साप्ताहिक स्टोरेज चेतावनी</string>
+    <string name="weekly_storage_pressure_body">स्टोरेज लगभग भर गया है या हाल के वीडियो 1.5 GB से अधिक हैं। जाँचने के लिए Midiastore खोलें।</string>
+    <string name="widget_clean">साफ़ करें</string>
+    <string name="widget_maria">Maria IA</string>
 </resources>

@@ -107,6 +107,12 @@ class DocumentIndexStore(context: Context) : Closeable {
             document.mimeType?.let { s.bindText(9, it) } ?: s.bindNull(9)
             s.step()
         }
+        if (document.mediaUri.startsWith(SHARED_SOURCE_URI_PREFIX)) {
+            db.execSQL(
+                "DELETE FROM documents WHERE media_uri LIKE 'shared:%' AND rowid NOT IN " +
+                    "(SELECT rowid FROM documents WHERE media_uri LIKE 'shared:%' ORDER BY indexed_at DESC LIMIT $MAX_SHARED_DOCUMENTS)"
+            )
+        }
     }
 
     fun getMetadata(mediaUri: String): IndexedDocument? = withConnection { db ->
@@ -141,12 +147,12 @@ class DocumentIndexStore(context: Context) : Closeable {
     /** Keep the free tier's retained OCR index bounded to the currently visible recent-item window. */
     fun retainOnlyUris(mediaUris: Set<String>) = withConnection { db ->
         if (mediaUris.isEmpty()) {
-            db.execSQL("DELETE FROM documents")
+            db.execSQL("DELETE FROM documents WHERE media_uri NOT LIKE 'shared:%'")
             return@withConnection
         }
         val values = mediaUris.take(SQLITE_BIND_LIMIT)
         val placeholders = values.joinToString(",") { "?" }
-        db.prepare("DELETE FROM documents WHERE media_uri NOT IN ($placeholders)").use { statement ->
+        db.prepare("DELETE FROM documents WHERE media_uri NOT LIKE 'shared:%' AND media_uri NOT IN ($placeholders)").use { statement ->
             values.forEachIndexed { index, uri -> statement.bindText(index + 1, uri) }
             statement.step()
         }
@@ -232,6 +238,8 @@ class DocumentIndexStore(context: Context) : Closeable {
         private const val DB_NAME = "document_memory.db"
         private const val SQLITE_BIND_LIMIT = 900
         const val FREE_PROTECTED_LIMIT = 10
+        const val SHARED_SOURCE_URI_PREFIX = "shared:"
+        private const val MAX_SHARED_DOCUMENTS = 100
     }
 }
 

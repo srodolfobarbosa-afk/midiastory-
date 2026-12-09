@@ -5,6 +5,7 @@ import android.speech.tts.TextToSpeech
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
@@ -44,10 +45,12 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.rdf112.sweep.R
 import com.rdf112.sweep.data.assistant.OnDeviceCommandRecognizer
+import com.rdf112.sweep.data.assistant.LocalLlmModel
 import com.rdf112.sweep.data.memory.IndexedDocument
 import com.rdf112.sweep.domain.assistant.LocalCommand
 import com.rdf112.sweep.domain.doctor.DoctorDiagnosticCode
 import com.rdf112.sweep.domain.doctor.DoctorRepairTarget
+import com.rdf112.sweep.presentation.ui.theme.MidiastoreColors
 import java.util.Locale
 
 /** A session-only chat shell. It has no network client; search and diagnostics use local repositories. */
@@ -67,15 +70,18 @@ fun MariaChatScreen(
     onCopyText: (String) -> Unit = {},
     onProtect: (IndexedDocument) -> Unit = {},
     onShareAchievement: () -> Unit = {},
+    onReportResponse: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsState()
+    val modelState by viewModel.modelState.collectAsState()
     val context = LocalContext.current
     val recognizer = remember(context) { OnDeviceCommandRecognizer(context) }
     val searchSuggestion = stringResource(R.string.memory_search_hint)
     val diagnoseSuggestion = stringResource(R.string.phone_doctor_diagnose)
     var voiceUnavailable by remember { mutableStateOf(false) }
     var proOfferDismissed by remember { mutableStateOf(false) }
+    var selectedModel by remember { mutableStateOf(viewModel.recommendedModel) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     var ttsReady by remember { mutableStateOf(false) }
     val content = MaterialTheme.colorScheme
@@ -129,6 +135,48 @@ fun MariaChatScreen(
             }
         }
 
+        Surface(
+            color = MidiastoreColors.CardSurface,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth()
+                .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(14.dp))
+                .padding(bottom = 8.dp),
+        ) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(if (modelState.installedModel != null) R.string.maria_chat_open else R.string.maria_local_ai_description),
+                    color = content.onSurface,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                if (modelState.installedModel == null && !modelState.isDownloading) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(
+                            selected = selectedModel == LocalLlmModel.QWEN_06B,
+                            onClick = { selectedModel = LocalLlmModel.QWEN_06B },
+                            label = { Text("Qwen3 0.6B · 328 MiB") },
+                        )
+                        FilterChip(
+                            selected = selectedModel == LocalLlmModel.QWEN_17B,
+                            onClick = { selectedModel = LocalLlmModel.QWEN_17B },
+                            label = { Text("Qwen3 1.7B · 932 MiB") },
+                        )
+                    }
+                    Button(onClick = { viewModel.downloadModel(selectedModel) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.maria_local_model_download))
+                    }
+                } else if (modelState.isDownloading) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CircularProgressIndicator(progress = { modelState.progressPercent / 100f }, modifier = Modifier.size(28.dp))
+                        Text(stringResource(R.string.maria_local_model_progress, modelState.progressPercent), modifier = Modifier.weight(1f))
+                        TextButton(onClick = viewModel::cancelModelDownload) { Text(stringResource(android.R.string.cancel)) }
+                    }
+                } else {
+                    TextButton(onClick = viewModel::deleteModel) { Text(stringResource(android.R.string.delete)) }
+                }
+                if (modelState.error != null) Text(stringResource(R.string.maria_command_unknown), color = content.error)
+            }
+        }
+
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             reverseLayout = false,
@@ -161,6 +209,7 @@ fun MariaChatScreen(
                     onCopyText = onCopyText,
                     onProtect = onProtect,
                     onShareAchievement = onShareAchievement,
+                            onReportResponse = onReportResponse,
                 )
             }
             if (state.isThinking) {
@@ -239,6 +288,7 @@ private fun ChatBubble(
     onCopyText: (String) -> Unit,
     onProtect: (IndexedDocument) -> Unit,
     onShareAchievement: () -> Unit,
+    onReportResponse: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val background = if (message.fromUser) colors.primaryContainer else colors.surfaceVariant
@@ -306,6 +356,11 @@ private fun ChatBubble(
                     Text(stringResource(response), color = foreground)
                     if (message.text == "protected") {
                         TextButton(onClick = onShareAchievement) { Text(stringResource(R.string.share_achievement_button)) }
+                    }
+                }
+                if (!message.fromUser && (message.text.isNotBlank() || message.documents.isNotEmpty() || message.doctorReport != null)) {
+                    TextButton(onClick = { onReportResponse(message.text) }) {
+                        Text(stringResource(R.string.maria_report_response))
                     }
                 }
             }

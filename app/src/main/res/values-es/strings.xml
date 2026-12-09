@@ -429,4 +429,13 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="maria_spoken_settings_opened">Los ajustes están abiertos.</string>
     <string name="phone_doctor_retry">Reintentar</string>
     <string name="phone_doctor_coverage_complete">Cobertura completa</string>
+    <string name="maria_local_ai_description">IA local opcional para responder sin Internet.</string>
+    <string name="maria_local_ai_download">Descargar IA sin conexión</string>
+    <string name="maria_local_ai_progress">Descargando IA sin conexión: %1$d%%</string>
+    <string name="maria_report_response">Informar respuesta</string>
+    <string name="widget_free_space">%1$d%% libres · %2$s</string>
+    <string name="weekly_storage_pressure_title">Aviso semanal de almacenamiento</string>
+    <string name="weekly_storage_pressure_body">El almacenamiento está casi lleno o los vídeos recientes superan 1,5 GB. Abre Midiastore para revisar.</string>
+    <string name="widget_clean">Limpiar</string>
+    <string name="widget_maria">Maria IA</string>
 </resources>

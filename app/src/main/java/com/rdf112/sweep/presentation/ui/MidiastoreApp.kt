@@ -216,11 +216,11 @@ private fun MidiastoreBottomBar(
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MidiastoreColors.AccentBlue,
-                    selectedTextColor = MidiastoreColors.AccentBlue,
+                    selectedIconColor = MidiastoreColors.TextPrimary,
+                    selectedTextColor = MidiastoreColors.TextPrimary,
                     unselectedIconColor = MidiastoreColors.TextMuted,
                     unselectedTextColor = MidiastoreColors.TextMuted,
-                    indicatorColor = MidiastoreColors.AccentBlueSoft,
+                    indicatorColor = Color.Transparent,
                 ),
             )
         }
@@ -229,7 +229,7 @@ private fun MidiastoreBottomBar(
 
 @Composable
 private fun TabVectorIcon(tab: MidiastoreTab, active: Boolean) {
-    val tint = if (active) MidiastoreColors.AccentBlue else MidiastoreColors.TextMuted
+    val tint = if (active) MidiastoreColors.TextPrimary else MidiastoreColors.TextMuted
     Canvas(modifier = Modifier.size(20.dp)) {
         val stroke = Stroke(width = 1.9.dp.toPx())
         when (tab) {

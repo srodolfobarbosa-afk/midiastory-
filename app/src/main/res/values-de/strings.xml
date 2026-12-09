@@ -429,4 +429,13 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="maria_spoken_settings_opened">Die Einstellungen sind geöffnet.</string>
     <string name="phone_doctor_retry">Erneut versuchen</string>
     <string name="phone_doctor_coverage_complete">Vollständige Erfassung</string>
+    <string name="maria_local_ai_description">Optionale lokale KI für Antworten ohne Internet.</string>
+    <string name="maria_local_ai_download">Offline-KI laden</string>
+    <string name="maria_local_ai_progress">Offline-KI wird geladen: %1$d%%</string>
+    <string name="maria_report_response">Antwort melden</string>
+    <string name="widget_free_space">%1$d%% frei · %2$s</string>
+    <string name="weekly_storage_pressure_title">Wöchentlicher Speicherhinweis</string>
+    <string name="weekly_storage_pressure_body">Der Speicher ist fast voll oder neue Videos belegen mehr als 1,5 GB. Öffne Midiastore zum Prüfen.</string>
+    <string name="widget_clean">Bereinigen</string>
+    <string name="widget_maria">Maria IA</string>
 </resources>
