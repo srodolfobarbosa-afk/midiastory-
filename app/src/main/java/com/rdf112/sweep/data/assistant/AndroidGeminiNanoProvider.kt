@@ -9,12 +9,17 @@ import kotlinx.coroutines.flow.collect
 
 /** Optional Android system-model provider. Returning null means the caller should try local Qwen. */
 class AndroidGeminiNanoProvider : AutoCloseable {
+    @Volatile
+    private var permanentlyUnavailable = false
+
     private var model: GenerativeModel? = runCatching { Generation.getClient() }
         .onFailure { Log.e(LOG_TAG, "Gemini Nano client initialization failed", it) }
         .getOrNull()
 
     suspend fun generate(prompt: String): String? {
+        if (permanentlyUnavailable) return null
         val client = model ?: run {
+            permanentlyUnavailable = true
             Log.i(LOG_TAG, "Gemini Nano unavailable; local Qwen3 may be used")
             return null
         }
@@ -26,11 +31,15 @@ class AndroidGeminiNanoProvider : AutoCloseable {
                     client.download().collect { }
                 }
                 else -> {
-                    Log.i(LOG_TAG, "Gemini Nano is unavailable; local Qwen3 may be used")
+                    permanentlyUnavailable = true
+                    Log.i(LOG_TAG, "Gemini Nano is unavailable on this device; routing directly to local Qwen3")
                     return null
                 }
             }
-            if (client.checkStatus() != FeatureStatus.AVAILABLE) return null
+            if (client.checkStatus() != FeatureStatus.AVAILABLE) {
+                permanentlyUnavailable = true
+                return null
+            }
 
             client.generateContent(prompt.take(MAX_PROMPT_CHARACTERS))
                 .candidates
@@ -44,7 +53,8 @@ class AndroidGeminiNanoProvider : AutoCloseable {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            Log.e(LOG_TAG, "Gemini Nano generation failed; local Qwen3 may be used", error)
+            permanentlyUnavailable = true
+            Log.e(LOG_TAG, "Gemini Nano generation failed; routing directly to local Qwen3", error)
             null
         }
     }

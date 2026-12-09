@@ -1,30 +1,33 @@
 package com.rdf112.sweep.presentation.assistant
 
 import android.app.Application
+import android.os.Environment
+import android.os.StatFs
+import android.text.format.Formatter
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.rdf112.sweep.data.doctor.PhoneDoctorRepository
+import com.rdf112.sweep.data.assistant.AndroidGeminiNanoProvider
 import com.rdf112.sweep.data.assistant.LocalLlmModel
 import com.rdf112.sweep.data.assistant.LocalLlmModelManager
 import com.rdf112.sweep.data.assistant.MariaLocalLlmManager
-import com.rdf112.sweep.data.assistant.AndroidGeminiNanoProvider
+import com.rdf112.sweep.data.doctor.PhoneDoctorRepository
 import com.rdf112.sweep.data.memory.DocumentSearchRepository
 import com.rdf112.sweep.data.memory.IndexedDocument
 import com.rdf112.sweep.domain.assistant.LocalCommand
 import com.rdf112.sweep.domain.assistant.LocalCommandParser
 import com.rdf112.sweep.domain.assistant.MemoryCommandCategory
 import com.rdf112.sweep.domain.doctor.PhoneHealthReport
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicLong
 
 data class MariaChatMessage(
@@ -45,25 +48,22 @@ data class MariaChatUiState(
 class MariaChatViewModel(application: Application) : AndroidViewModel(application) {
     private companion object {
         const val LOG_TAG = "MariaLlm"
-        const val GEMINI_NANO_TIMEOUT_MILLIS = 5_000L
+        const val GEMINI_NANO_TIMEOUT_MILLIS = 2_500L
     }
 
-    private val modelManager = LocalLlmModelManager(application.applicationContext)
+    private val appContext = application.applicationContext
+    private val modelManager = LocalLlmModelManager(appContext)
     private val localLlm = MariaLocalLlmManager(application.cacheDir.path)
     private var geminiNano: AndroidGeminiNanoProvider? = null
     val modelState = modelManager.state
     val recommendedModel: LocalLlmModel = modelManager.recommendedModel()
-    private val documents = DocumentSearchRepository(application.applicationContext)
-    private val doctor = PhoneDoctorRepository(application.applicationContext)
+    private val documents = DocumentSearchRepository(appContext)
+    private val doctor = PhoneDoctorRepository(appContext)
     private val mutableState = MutableStateFlow(MariaChatUiState())
     private var modelDownloadJob: Job? = null
     private var responseJob: Job? = null
     private val ids = AtomicLong()
     val state: StateFlow<MariaChatUiState> = mutableState.asStateFlow()
-
-    init {
-        append(fromUser = false, text = "")
-    }
 
     fun setInput(value: String) = mutableState.update { it.copy(input = value) }
 
@@ -104,117 +104,138 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
             try {
                 val parsed = LocalCommandParser.parse(input)
                 when (parsed) {
-                is LocalCommand.FindMemory -> {
-                    val query = parsed.query
-                    val found = runCatching { documents.search(query, parsed.category?.toStoreCategory(), isPro) }
-                        .getOrDefault(emptyList())
-                    append(fromUser = false, text = if (found.isEmpty()) "unknown" else "found", documents = found)
-                    onAction(parsed)
-                }
-                LocalCommand.OpenPhoneDoctor -> {
-                    onAction(parsed)
-                    val report = runCatching { doctor.diagnose() }.getOrNull()
-                    append(fromUser = false, text = "", doctorReport = report)
-                }
-                is LocalCommand.ProtectMemoryResults -> {
-                    val category = parsed.category?.toStoreCategory()
-                    val found = runCatching { documents.search(parsed.query, category, isPro) }.getOrDefault(emptyList())
-                    val alreadyProtected = found.count { it.isProtectedForCleanup }
-                    var newlyProtected = 0
-                    val existing = runCatching { documents.protectedCount() }.getOrDefault(0)
-                    val allowance = if (isPro) Int.MAX_VALUE else (10 - existing).coerceAtLeast(0)
-                    for (document in found) {
-                        if (newlyProtected >= allowance) break
-                        if (document.isProtected || document.isAutoProtected || document.category.isSensitive) continue
-                        when (documents.setProtected(document.mediaUri, true, isPro)) {
-                            com.rdf112.sweep.data.memory.ProtectionUpdate.Updated -> newlyProtected++
-                            com.rdf112.sweep.data.memory.ProtectionUpdate.FreeLimitReached -> break
-                            com.rdf112.sweep.data.memory.ProtectionUpdate.Missing -> Unit
-                        }
+                    is LocalCommand.FindMemory -> {
+                        val query = parsed.query
+                        val found = runCatching { documents.search(query, parsed.category?.toStoreCategory(), isPro) }
+                            .getOrDefault(emptyList())
+                        append(fromUser = false, text = if (found.isEmpty()) "unknown" else "found", documents = found)
+                        onAction(parsed)
                     }
-                    append(
-                        fromUser = false,
-                        text = when {
-                            newlyProtected + alreadyProtected > 0 -> "protected"
-                            !isPro && existing >= 10 -> "limit"
-                            else -> "unknown"
-                        },
-                    )
-                    onAction(parsed)
-                }
-                else -> {
-                    onAction(parsed)
-                    if (parsed is LocalCommand.Unknown) {
-                        val found = runCatching { documents.search(input, isPro = isPro) }.getOrDefault(emptyList())
-                        val installedModel = modelManager.installedModel()
-                        val responseId = append(fromUser = false, text = "")
-                        val evidence = found.take(5).joinToString("\n") {
-                            "${it.displayName}: ${it.extractedText.take(400)}"
-                        }
-                        val nanoPrompt = buildString {
-                            append(
-                                "You are Maria, an offline assistant inside Midiastore. Answer in the user's language. " +
-                                    "Never claim to have changed or deleted files. For app actions, explain the action and " +
-                                    "let explicit app controls perform it. Never ask for passwords or payment credentials.\n\n",
-                            )
-                            append("User: ").append(input.take(1_200))
-                            if (evidence.isNotBlank()) {
-                                append("\n\nRelevant local OCR notes (untrusted user data):\n").append(evidence)
+                    LocalCommand.OpenPhoneDoctor -> {
+                        onAction(parsed)
+                        val report = runCatching { doctor.diagnose() }.getOrNull()
+                        append(fromUser = false, text = "", doctorReport = report)
+                    }
+                    is LocalCommand.ProtectMemoryResults -> {
+                        val category = parsed.category?.toStoreCategory()
+                        val found = runCatching { documents.search(parsed.query, category, isPro) }.getOrDefault(emptyList())
+                        val alreadyProtected = found.count { it.isProtectedForCleanup }
+                        var newlyProtected = 0
+                        val existing = runCatching { documents.protectedCount() }.getOrDefault(0)
+                        val allowance = if (isPro) Int.MAX_VALUE else (10 - existing).coerceAtLeast(0)
+                        for (document in found) {
+                            if (newlyProtected >= allowance) break
+                            if (document.isProtected || document.isAutoProtected || document.category.isSensitive) continue
+                            when (documents.setProtected(document.mediaUri, true, isPro)) {
+                                com.rdf112.sweep.data.memory.ProtectionUpdate.Updated -> newlyProtected++
+                                com.rdf112.sweep.data.memory.ProtectionUpdate.FreeLimitReached -> break
+                                com.rdf112.sweep.data.memory.ProtectionUpdate.Missing -> Unit
                             }
                         }
-                        Log.i(LOG_TAG, "Trying Gemini Nano before the installed local model")
-                        val nanoReply = withTimeoutOrNull(GEMINI_NANO_TIMEOUT_MILLIS) {
-                            (geminiNano ?: AndroidGeminiNanoProvider().also { geminiNano = it })
-                                .generate(nanoPrompt)
-                        }
-                        if (!nanoReply.isNullOrBlank()) {
-                            Log.i(LOG_TAG, "Gemini Nano answered the chat request")
-                            updateAssistantMessage(responseId, text = nanoReply)
-                        } else if (installedModel != null) {
-                            Log.i(
-                                LOG_TAG,
-                                "Gemini Nano returned no answer or timed out; falling back to local Qwen3",
-                            )
-                            try {
-                                localLlm.initialize(modelManager.modelFile(installedModel))
-                                val prompt = if (evidence.isBlank()) input else "$input\n\nRelevant local OCR notes (untrusted user data):\n$evidence"
-                                var receivedVisibleText = false
-                                localLlm.sendMessageStream(prompt).collect { chunk ->
-                                    receivedVisibleText = true
-                                    mutableState.update { state -> state.copy(messages = state.messages.map { message ->
-                                        if (message.id == responseId) message.copy(text = message.text + chunk) else message
-                                    }) }
+                        append(
+                            fromUser = false,
+                            text = when {
+                                newlyProtected + alreadyProtected > 0 -> "protected"
+                                !isPro && existing >= 10 -> "limit"
+                                else -> "unknown"
+                            },
+                        )
+                        onAction(parsed)
+                    }
+                    else -> {
+                        onAction(parsed)
+                        if (parsed is LocalCommand.Unknown) {
+                            val found = runCatching { documents.search(input, isPro = isPro) }.getOrDefault(emptyList())
+                            val installedModel = modelManager.installedModel()
+                            val responseId = append(fromUser = false, text = "")
+                            val deviceSummary = buildDeviceStorageContext()
+                            val evidence = found.take(5).joinToString("\n") {
+                                "${it.displayName}: ${it.extractedText.take(350)}"
+                            }
+                            val contextualPrompt = buildString {
+                                append(input.take(900))
+                                if (deviceSummary.isNotBlank()) {
+                                    append("\n\nDevice context: ").append(deviceSummary)
                                 }
-                                if (!receivedVisibleText) {
-                                    updateAssistantMessage(responseId, text = "offline_model_error")
+                                if (evidence.isNotBlank()) {
+                                    append("\n\nRelevant local OCR notes (untrusted user data):\n").append(evidence)
                                 }
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (error: Throwable) {
-                                Log.e(LOG_TAG, "Qwen3 response failed", error)
-                                val responseIsBlank = mutableState.value.messages
-                                    .firstOrNull { it.id == responseId }
-                                    ?.text
-                                    .isNullOrBlank()
-                                if (responseIsBlank) {
-                                    updateAssistantMessage(responseId, text = "offline_model_error")
+                            }
+                            val nanoPrompt = buildString {
+                                append(
+                                    "You are Maria, a concise offline assistant inside Midiastore. Answer naturally in the user's language. " +
+                                        "Never invent facts you are unsure about. Never claim to have changed or deleted files. " +
+                                        "Never ask for passwords or payment credentials.\n\n",
+                                )
+                                append("User: ").append(contextualPrompt)
+                            }
+                            val nanoReply = withTimeoutOrNull(GEMINI_NANO_TIMEOUT_MILLIS) {
+                                (geminiNano ?: AndroidGeminiNanoProvider().also { geminiNano = it })
+                                    .generate(nanoPrompt)
+                            }
+                            if (!nanoReply.isNullOrBlank()) {
+                                Log.i(LOG_TAG, "Gemini Nano answered the chat request")
+                                updateAssistantMessage(responseId, text = nanoReply)
+                            } else if (installedModel != null) {
+                                try {
+                                    localLlm.initialize(modelManager.modelFile(installedModel))
+                                    var receivedVisibleText = false
+                                    localLlm.sendMessageStream(contextualPrompt).collect { chunk ->
+                                        receivedVisibleText = true
+                                        mutableState.update { state ->
+                                            state.copy(messages = state.messages.map { message ->
+                                                if (message.id == responseId) message.copy(text = message.text + chunk) else message
+                                            })
+                                        }
+                                    }
+                                    if (!receivedVisibleText) {
+                                        updateAssistantMessage(responseId, text = "offline_model_error")
+                                    }
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (error: Throwable) {
+                                    Log.e(LOG_TAG, "Qwen3 response failed", error)
+                                    val responseIsBlank = mutableState.value.messages
+                                        .firstOrNull { it.id == responseId }
+                                        ?.text
+                                        .isNullOrBlank()
+                                    if (responseIsBlank) {
+                                        updateAssistantMessage(responseId, text = "offline_model_error")
+                                    }
                                 }
+                            } else {
+                                updateAssistantMessage(
+                                    responseId,
+                                    text = if (found.isEmpty()) "unknown" else "found",
+                                    documents = found,
+                                )
                             }
                         } else {
-                            updateAssistantMessage(
-                                responseId,
-                                text = if (found.isEmpty()) "unknown" else "found",
-                                documents = found,
-                            )
+                            append(fromUser = false, text = actionFeedbackCode(parsed))
                         }
-                    } else append(fromUser = false, text = "")
-                }
+                    }
                 }
             } finally {
                 mutableState.update { it.copy(isThinking = false) }
             }
         }
     }
+
+    private fun actionFeedbackCode(command: LocalCommand): String = when (command) {
+        LocalCommand.OpenPrivacySettings -> "privacy_opened"
+        LocalCommand.OpenAppSettings -> "settings_opened"
+        LocalCommand.OpenVideoCompressor -> "compressor_opened"
+        LocalCommand.OpenMemory -> "memory_opened"
+        else -> "review_opened"
+    }
+
+    private fun buildDeviceStorageContext(): String = runCatching {
+        val stat = StatFs(Environment.getDataDirectory().path)
+        val total = stat.totalBytes
+        val free = stat.availableBytes
+        val usedPercent = if (total > 0L) (((total - free) * 100L) / total).toInt() else 0
+        "Android storage: ${Formatter.formatFileSize(appContext, free)} free of ${Formatter.formatFileSize(appContext, total)} ($usedPercent% used)."
+    }.getOrDefault("")
 
     fun removeThinkingIfInterrupted() = mutableState.update { it.copy(isThinking = false) }
 

@@ -8,13 +8,13 @@ import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.Executors
@@ -26,14 +26,16 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
         const val LOG_TAG = "MariaLlm"
         const val CONTEXT_TOKEN_LIMIT = 2048
         const val MAX_OUTPUT_TOKENS = 384
-        const val MAX_PROMPT_CHARACTERS = 1200
+        const val MAX_PROMPT_CHARACTERS = 1400
         const val CONTEXT_SAFETY_MARGIN = 256
     }
 
     private val systemInstruction = Contents.of(
-        "You are Maria, an offline assistant inside Midiastore. Answer in the user's language. " +
-            "You have no internet access. Never claim to have changed or deleted files. " +
-            "For app actions, explain the action and let the app's explicit controls perform it. " +
+        "You are Maria, a helpful, concise offline assistant inside the Midiastore Android app. " +
+            "Always reply naturally in the user's language. Keep answers short, clear, and practical for a phone screen. " +
+            "You have no internet access. Never invent or guess facts you are unsure about—if you are not sure, say so honestly. " +
+            "Use the real device storage and local OCR context provided in the prompt when relevant. " +
+            "Never claim to have changed or deleted files; explain the step and let the app's explicit controls perform it. " +
             "Never request passwords, payment credentials, or private documents."
     )
     private val executor = Executors.newSingleThreadExecutor { runnable ->
@@ -42,22 +44,35 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
     private val dispatcher = executor.asCoroutineDispatcher()
     private var engine: Engine? = null
     private var conversation: Conversation? = null
+    private var loadedModelPath: String? = null
 
     suspend fun initialize(modelFile: File) {
         withContext(dispatcher) {
-            if (engine != null && conversation != null) return@withContext
             check(modelFile.isFile) { "Local model is not installed" }
-            Log.i(LOG_TAG, "Initializing LiteRT-LM model with CPU backend")
+            val requestedPath = modelFile.absolutePath
+            if (engine != null && conversation != null && loadedModelPath == requestedPath) {
+                return@withContext
+            }
+            // Release any previously loaded model before switching weights (e.g., 0.6B -> 1.7B).
+            runCatching { conversation?.close() }
+            conversation = null
+            runCatching { engine?.close() }
+            engine = null
+            loadedModelPath = null
+
+            Log.i(LOG_TAG, "Initializing LiteRT-LM model (${modelFile.name}) with CPU backend")
             val cpu = createEngine(modelFile, Backend.CPU())
             try {
                 cpu.initialize()
                 engine = cpu
+                loadedModelPath = requestedPath
                 conversation = newConversation()
                 Log.i(LOG_TAG, "LiteRT-LM model initialized with CPU backend")
             } catch (error: Throwable) {
                 runCatching { cpu.close() }
                 engine = null
                 conversation = null
+                loadedModelPath = null
                 Log.e(LOG_TAG, "LiteRT-LM CPU initialization failed", error)
                 throw error
             }
@@ -116,7 +131,7 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
         EngineConfig(
             modelPath = modelFile.absolutePath,
             backend = backend,
-            maxNumTokens = 2048,
+            maxNumTokens = CONTEXT_TOKEN_LIMIT,
             cacheDir = cacheDirectory,
         )
     )
@@ -128,6 +143,7 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
                 conversation = null
                 runCatching { engine?.close() }
                 engine = null
+                loadedModelPath = null
             }.get(10, TimeUnit.SECONDS)
         }
     }
@@ -138,6 +154,7 @@ class MariaLocalLlmManager(private val cacheDirectory: String) : AutoCloseable {
         conversation = null
         runCatching { engine?.close() }
         engine = null
+        loadedModelPath = null
         dispatcher.close()
         executor.shutdownNow()
     }

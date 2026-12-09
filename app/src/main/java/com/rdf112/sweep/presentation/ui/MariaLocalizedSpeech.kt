@@ -96,8 +96,9 @@ internal object MariaLocalizedSpeech {
         return compactDayCount.replace(text, days)
     }
 
-    /** Prefer an installed neural/high-quality voice for the active locale, including Francisca when present. */
+    /** Prefer a natural female/neural voice for Maria (Francisca or Google pt-BR female voices) before generic fallback. */
     private fun configurePreferredVoice(engine: TextToSpeech, requestedLocale: Locale) {
+        val isPtBr = requestedLocale.language.equals("pt", ignoreCase = true)
         val candidates = runCatching { engine.voices.orEmpty() }
             .getOrDefault(emptySet())
             .filter { voice ->
@@ -106,11 +107,7 @@ internal object MariaLocalizedSpeech {
                         voice.locale.country.equals(requestedLocale.country, ignoreCase = true))
             }
             .sortedWith(
-                compareByDescending<Voice> { voice ->
-                        voice.name.contains("francisca", ignoreCase = true) ||
-                            voice.name.contains("neural", ignoreCase = true) ||
-                            voice.name.contains("natural", ignoreCase = true)
-                    }
+                compareByDescending<Voice> { voice -> voicePreferenceScore(voice, isPtBr) }
                     .thenBy { it.isNetworkConnectionRequired }
                     .thenByDescending { it.quality }
                     .thenBy { it.latency },
@@ -121,9 +118,23 @@ internal object MariaLocalizedSpeech {
             runCatching { engine.setVoice(voice) == TextToSpeech.SUCCESS }.getOrDefault(false)
         } ?: false
         if (!selectedSuccessfully) {
-            // Preserve the baseline's locale fallback when this engine exposes no usable matching voice.
             engine.setLanguage(requestedLocale)
         }
+    }
+
+    private fun voicePreferenceScore(voice: Voice, isPtBr: Boolean): Int {
+        val lower = voice.name.lowercase(Locale.ROOT)
+        var score = 0
+        if (lower.contains("francisca")) score += 100
+        if (lower.contains("neural") || lower.contains("natural") || lower.contains("wavenet")) score += 40
+        if (lower.contains("female") || lower.contains("mulher")) score += 25
+        if (isPtBr) {
+            // Google TTS pt-BR female local/network voices (closest natural female timbre to Maria).
+            if (lower.contains("pt-br-x-pte") || lower.contains("pt-br-x-ptd") || lower.contains("pt-br-x-ptf")) score += 35
+            // Deprioritize known male pt-BR voices when female voices exist.
+            if (lower.contains("pt-br-x-ptb") || lower.contains("male")) score -= 30
+        }
+        return score
     }
 
     private fun initializeResult(context: Context): CompletableDeferred<Boolean> {
