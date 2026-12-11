@@ -231,11 +231,11 @@ fun CleanerHomeScreen(
                         .background(MidiastoreColors.AccentBlueSoft),
                     contentAlignment = Alignment.Center,
                 ) {
+                    val c = MidiastoreColors.AccentBlue
                     Canvas(modifier = Modifier.size(18.dp)) {
                         val gap = size.width * 0.16f
                         val cell = (size.width - gap) / 2f
                         val r = androidx.compose.ui.geometry.CornerRadius(cell * 0.28f, cell * 0.28f)
-                        val c = MidiastoreColors.AccentBlue
                         drawRoundRect(c, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Size(cell, cell), r)
                         drawRoundRect(c, androidx.compose.ui.geometry.Offset(cell + gap, 0f), androidx.compose.ui.geometry.Size(cell, cell), r)
                         drawRoundRect(c, androidx.compose.ui.geometry.Offset(0f, cell + gap), androidx.compose.ui.geometry.Size(cell, cell), r)
