@@ -34,7 +34,8 @@ class OnDeviceCommandRecognizer(context: Context) {
             return
         }
         destroy()
-        val engine = if (isOnDeviceAvailable()) {
+        val useOnDevice = isOnDeviceAvailable()
+        val engine = if (useOnDevice) {
             runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(appContext) }.getOrNull()
         } else {
             runCatching { SpeechRecognizer.createSpeechRecognizer(appContext) }.getOrNull()
@@ -71,7 +72,9 @@ class OnDeviceCommandRecognizer(context: Context) {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
-            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            if (useOnDevice) {
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            }
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
         }

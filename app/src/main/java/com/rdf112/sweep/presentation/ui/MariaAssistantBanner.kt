@@ -1177,13 +1177,14 @@ fun MariaHeroBanner(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
                         text = brandAnnotated,
-                        fontSize = if (isSpeaking) 14.5.sp else if (bottomContent != null) 14.sp else 16.sp,
-                        letterSpacing = (-0.3).sp,
+                        fontSize = if (bottomContent != null) 14.sp else if (isSpeaking) 15.sp else 16.sp,
+                        letterSpacing = (-0.4).sp,
                         maxLines = 1,
+                        softWrap = false,
                     )
                     if (isProBadgeActive) {
                         Surface(
@@ -1213,10 +1214,11 @@ fun MariaHeroBanner(
                                 else -> "MARIA"
                             },
                             color = if (isNeuralVideoSpeaking) MidiastoreColors.GreenSegment else MidiastoreColors.AccentBlue,
-                            fontSize = 10.sp,
+                            fontSize = 9.5.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.6.sp,
+                            letterSpacing = 0.2.sp,
                             maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
