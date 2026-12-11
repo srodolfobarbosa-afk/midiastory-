@@ -1,0 +1,6 @@
+# Segredos — nunca subir para o GitHub
+.env
+
+# Estado local gerado pelo central.py
+central-estado.json
+__pycache__/

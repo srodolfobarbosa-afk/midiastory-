@@ -1,0 +1,33 @@
+name: Central Midiastore
+
+# Roda a central de hora em hora no GitHub Actions (sem gastar token do Muse
+# e sem precisar do PC ligado). Requer o segredo META_ACCESS_TOKEN em
+# Settings > Secrets and variables > Actions do repositorio.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  central:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rodar uma rodada da central
+        working-directory: central-midiastore
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+        run: python3 central.py --uma-rodada
+      - name: Salvar fila e estado atualizados
+        run: |
+          git config user.name "central-midiastore[bot]"
+          git config user.email "central-midiastore@users.noreply.github.com"
+          git add central-midiastore/fila-midiastore.csv central-midiastore/vistos.md central-midiastore/estado.md 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "chore(central-midiastore): atualiza fila/estado apos rodada"
+          git push
