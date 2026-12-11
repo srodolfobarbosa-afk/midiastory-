@@ -72,22 +72,9 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
             "wie viel speicher ist frei",
             "quanto spazio libero",
             "berapa ruang kosong",
-            "????? ??? ????",
-            "????? ??????? ????",
-            "?? ??????? ???????",
-            "?? ????? ?????",
-            "??????? ????????",
-            "??????",
-            "????",
-            "????",
-            "????",
-            "????",
-            "?? ??",
-            "?? ??",
-            "?? ?????? ????",
-            "?? ??????? ????",
-            "??????? ?????????? ?????",
-            "??????? ?????? ????????",
+            "espaco livre",
+            "free space",
+            "storage left",
         )
     }
 
@@ -255,9 +242,18 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
                                     }
                                 }
                             } else {
+                                val smartReply = if (found.isEmpty()) {
+                                    buildSmartLocalReply(input, deviceSummary, activeLocale)
+                                } else {
+                                    null
+                                }
                                 updateAssistantMessage(
                                     responseId,
-                                    text = if (found.isEmpty()) "unknown" else "found",
+                                    text = when {
+                                        found.isNotEmpty() -> "found"
+                                        !smartReply.isNullOrBlank() -> smartReply
+                                        else -> "unknown"
+                                    },
                                     documents = found,
                                 )
                             }
@@ -287,6 +283,90 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
         val totalText = Formatter.formatFileSize(appContext, stat.totalBytes)
         "${appContext.getString(R.string.storage_free_subline, freeText)} / $totalText"
     }.getOrDefault("")
+
+    private fun buildSmartLocalReply(
+        input: String,
+        deviceSummary: String,
+        locale: Locale,
+    ): String? {
+        val norm = LocalCommandParser.normalize(input)
+        val lang = locale.language.lowercase(Locale.ROOT)
+        val storageNote = if (deviceSummary.isNotBlank()) deviceSummary else ""
+
+        val isGreeting = listOf(
+            "oi", "ola", "bom dia", "boa tarde", "boa noite", "tudo bem", "tudo bom",
+            "ta ouvindo", "esta ouvindo", "me ouvindo", "e ai", "fala maria", "oi maria",
+            "hello", "hi ", "hey", "how are you", "good morning", "good afternoon", "good evening",
+            "can you hear", "hola", "buenos dias", "buenas tardes", "buenas noches", "como estas",
+            "me escuchas", "bonjour", "salut", "hallo", "ciao", "halo",
+        ).any { token -> norm == token.trim() || norm.contains(token) }
+
+        val isThanks = listOf(
+            "obrigado", "obrigada", "valeu", "muito bem", "perfeito", "show", "gostei", "legal",
+            "tchau", "ate logo", "thanks", "thank you", "awesome", "great", "bye",
+            "gracias", "genial", "adios", "merci", "danke", "grazie",
+        ).any { token -> norm.contains(token) }
+
+        val isWhoOrHelp = listOf(
+            "quem e voce", "o que voce faz", "como funciona", "me ajuda", "ajuda",
+            "who are you", "what can you do", "help me", "help",
+            "quien eres", "que puedes hacer", "ayuda",
+        ).any { token -> norm.contains(token) }
+
+        val isSlowOrFull = listOf(
+            "lento", "travando", "sem espaco", "memoria cheia", "armazenamento cheio", "cel cheio",
+            "liberar espaco", "limpar celular", "slow", "lagging", "out of space", "storage full",
+            "clean phone", "lleno", "sin espacio", "limpiar telefono",
+        ).any { token -> norm.contains(token) }
+
+        return when {
+            isGreeting -> when (lang) {
+                "pt" -> if (storageNote.isNotBlank()) {
+                    "Oi! Estou te ouvindo perfeitamente e está tudo ótimo por aqui. Agora seu aparelho tem $storageNote. Posso revisar vídeos grandes, fotos parecidas, WhatsApp ou apps pesados — o que você quer fazer primeiro?"
+                } else {
+                    "Oi! Estou te ouvindo perfeitamente. Posso revisar vídeos grandes, fotos parecidas, WhatsApp ou apps pesados — o que você quer fazer primeiro?"
+                }
+                "es" -> if (storageNote.isNotBlank()) {
+                    "¡Hola! Te escucho perfecto. Ahora mismo tienes $storageNote. Puedo revisar videos grandes, fotos parecidas, WhatsApp o las apps más pesadas. ¿Qué prefieres revisar primero?"
+                } else {
+                    "¡Hola! Te escucho perfecto. Puedo revisar videos grandes, fotos parecidas, WhatsApp o las apps más pesadas. ¿Qué prefieres revisar primero?"
+                }
+                else -> if (storageNote.isNotBlank()) {
+                    "Hi! I can hear you clearly. Right now you have $storageNote. I can review large videos, similar photos, WhatsApp media, or heavy apps — what would you like to check first?"
+                } else {
+                    "Hi! I can hear you clearly. I can review large videos, similar photos, WhatsApp media, or heavy apps — what would you like to check first?"
+                }
+            }
+            isThanks -> when (lang) {
+                "pt" -> "Por nada! Sempre que precisar liberar espaço ou organizar o celular com segurança, é só me chamar."
+                "es" -> "¡De nada! Cuando necesites liberar espacio u organizar tu teléfono con seguridad, aquí estoy."
+                else -> "You're welcome! Whenever you need to free up space or organize your phone safely, just ask."
+            }
+            isWhoOrHelp -> when (lang) {
+                "pt" -> "Sou a Maria, sua assistente no Midiastore. Encontro fotos repetidas, vídeos pesados, arquivos do WhatsApp e apps que consomem muito espaço — e você sempre revisa tudo antes de apagar."
+                "es" -> "Soy María, tu asistente en Midiastore. Encuentro fotos repetidas, videos grandes, archivos de WhatsApp y apps pesadas — y siempre revisas todo antes de borrar."
+                else -> "I'm Maria, your assistant in Midiastore. I find duplicate photos, large videos, WhatsApp clutter, and heavy apps — and you always review everything before deleting."
+            }
+            isSlowOrFull -> when (lang) {
+                "pt" -> if (storageNote.isNotBlank()) {
+                    "Vamos resolver isso agora! Hoje você tem $storageNote. Para ganhar espaço rápido, peça: "limpar vídeos grandes", "revisar WhatsApp" ou "revisar capturas"."
+                } else {
+                    "Vamos resolver isso agora! Para ganhar espaço rápido, peça: "limpar vídeos grandes", "revisar WhatsApp" ou "revisar capturas"."
+                }
+                "es" -> if (storageNote.isNotBlank()) {
+                    "¡Vamos a solucionarlo! Ahora tienes $storageNote. Para liberar espacio rápido, dime: "revisar videos grandes", "limpiar WhatsApp" o "revisar capturas"."
+                } else {
+                    "¡Vamos a solucionarlo! Para liberar espacio rápido, dime: "revisar videos grandes", "limpiar WhatsApp" o "revisar capturas"."
+                }
+                else -> if (storageNote.isNotBlank()) {
+                    "Let's fix that right now! You currently have $storageNote. To free space fast, try saying: "review large videos", "clean WhatsApp", or "review screenshots"."
+                } else {
+                    "Let's fix that right now! To free space fast, try saying: "review large videos", "clean WhatsApp", or "review screenshots"."
+                }
+            }
+            else -> null
+        }
+    }
 
     private fun isFreeSpaceQuestion(input: String): Boolean {
         val normalized = LocalCommandParser.normalize(input)

@@ -182,17 +182,21 @@ fun MariaChatScreen(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                modelState.installedModel?.let { installed ->
+                val installed = modelState.installedModel
+                val subtitleLabel = if (installed != null) {
                     val modelTag = if (installed == LocalLlmModel.QWEN_17B) "Qwen3 1.7B" else "Qwen3 0.6B"
-                    Text(
-                        text = "$modelTag · ${stringResource(R.string.on_device_label)}",
-                        color = content.primary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        modifier = Modifier.clickable { showModelPanel = !showModelPanel },
-                    )
+                    "$modelTag · ${stringResource(R.string.on_device_label)}"
+                } else {
+                    stringResource(R.string.maria_local_ai_download)
                 }
+                Text(
+                    text = subtitleLabel,
+                    color = content.primary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    modifier = Modifier.clickable { showModelPanel = !showModelPanel },
+                )
             }
             IconButton(
                 onClick = {
@@ -223,8 +227,8 @@ fun MariaChatScreen(
             }
         }
 
-        // Show the offline AI setup card only when no model is installed, downloading, or user tapped the status badge.
-        if (modelState.installedModel == null || modelState.isDownloading || showModelPanel) {
+        // Keep chat clean by default; show the optional offline AI setup card only while downloading or when tapped.
+        if (modelState.isDownloading || showModelPanel) {
             Surface(
                 color = MidiastoreColors.CardSurface,
                 shape = RoundedCornerShape(18.dp),
