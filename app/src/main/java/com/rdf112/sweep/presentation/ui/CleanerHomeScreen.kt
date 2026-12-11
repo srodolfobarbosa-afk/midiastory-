@@ -209,22 +209,40 @@ fun CleanerHomeScreen(
         )
 
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(18.dp),
             color = MidiastoreColors.CardSurface,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp)
-                .border(1.dp, MidiastoreColors.AccentBlue.copy(alpha = 0.28f), RoundedCornerShape(16.dp))
-                .clip(RoundedCornerShape(16.dp))
+                .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(18.dp))
                 .clickable(onClick = onOpenHeavyAppsRadar),
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 14.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MidiastoreColors.AccentBlueSoft),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Canvas(modifier = Modifier.size(18.dp)) {
+                        val gap = size.width * 0.16f
+                        val cell = (size.width - gap) / 2f
+                        val r = androidx.compose.ui.geometry.CornerRadius(cell * 0.28f, cell * 0.28f)
+                        val c = MidiastoreColors.AccentBlue
+                        drawRoundRect(c, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Size(cell, cell), r)
+                        drawRoundRect(c, androidx.compose.ui.geometry.Offset(cell + gap, 0f), androidx.compose.ui.geometry.Size(cell, cell), r)
+                        drawRoundRect(c, androidx.compose.ui.geometry.Offset(0f, cell + gap), androidx.compose.ui.geometry.Size(cell, cell), r)
+                        drawRoundRect(c.copy(alpha = 0.45f), androidx.compose.ui.geometry.Offset(cell + gap, cell + gap), androidx.compose.ui.geometry.Size(cell, cell), r)
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -233,7 +251,7 @@ fun CleanerHomeScreen(
                         text = stringResource(R.string.app_cache_radar_title),
                         color = MidiastoreColors.TextPrimary,
                         fontSize = 14.5.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -247,10 +265,10 @@ fun CleanerHomeScreen(
                 }
                 Text(
                     text = "›",
-                    color = MidiastoreColors.AccentBlue,
-                    fontSize = 22.sp,
+                    color = MidiastoreColors.TextMuted,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 10.dp),
+                    modifier = Modifier.padding(start = 8.dp),
                 )
             }
         }

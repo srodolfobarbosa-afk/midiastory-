@@ -117,6 +117,8 @@ import com.rdf112.sweep.presentation.scan.ScanUiStatus
 import com.rdf112.sweep.presentation.ui.CleanCollectionUiModel
 import com.rdf112.sweep.presentation.ui.CleanMission
 import com.rdf112.sweep.presentation.ui.CleanerHomeScreen
+import com.rdf112.sweep.presentation.ui.HeavyAppsRadarScreen
+import com.rdf112.sweep.presentation.ui.UnusedAppUiItem
 import com.rdf112.sweep.presentation.ui.FilesMariaHeaderSection
 import com.rdf112.sweep.presentation.ui.HomeUiState
 import com.rdf112.sweep.presentation.ui.MariaI18n
@@ -221,7 +223,13 @@ class MainActivity : AppCompatActivity() {
         homeComposeState.value = homeComposeState.value.copy(needsMediaPermissionPrompt = !hasFullVisualAccess())
         if (hasAnyMediaPermission()) {
             // The user saw the system sheet and decided; never nag again with our own sheet in this session.
-            if (!hasFullVisualAccess()) limitedAccessAcknowledged = true
+            if (!hasFullVisualAccess()) {
+                limitedAccessAcknowledged = true
+                getSharedPreferences("midiastore_prefs", MODE_PRIVATE).edit().putBoolean("limited_access_ack", true).apply()
+            } else {
+                limitedAccessAcknowledged = false
+                getSharedPreferences("midiastore_prefs", MODE_PRIVATE).edit().putBoolean("limited_access_ack", false).apply()
+            }
             lastHadFullVisualAccess = hasFullVisualAccess()
             viewModel.startSession()
             refreshStorageStats()
@@ -460,6 +468,9 @@ class MainActivity : AppCompatActivity() {
     private val memoryScreenOpen = mutableStateOf(false)
     private val phoneDoctorScreenOpen = mutableStateOf(false)
     private val mariaChatOpen = mutableStateOf(false)
+    private val heavyAppsRadarOpen = mutableStateOf(false)
+    private val heavyAppsRadarList = mutableStateOf<List<AppStorageFootprint>>(emptyList())
+    private val unusedAppsRadarList = mutableStateOf<List<UnusedAppUiItem>>(emptyList())
     private val livePhotosSizeState = mutableStateOf<String?>(null)
     private val liveVideosSizeState = mutableStateOf<String?>(null)
     private val liveChatsSizeState = mutableStateOf<String?>(null)
@@ -617,6 +628,7 @@ class MainActivity : AppCompatActivity() {
         memorySearchViewModel = ViewModelProvider(this)[MemorySearchViewModel::class.java]
         phoneDoctorViewModel = ViewModelProvider(this)[PhoneDoctorViewModel::class.java]
         mariaChatViewModel = ViewModelProvider(this)[MariaChatViewModel::class.java]
+        limitedAccessAcknowledged = getSharedPreferences("midiastore_prefs", MODE_PRIVATE).getBoolean("limited_access_ack", false) && !hasFullVisualAccess()
         mariaCommandRecognizer = OnDeviceCommandRecognizer(applicationContext)
         setContentView(createModern2027Layout())
         lifecycleScope.launch {
@@ -843,7 +855,10 @@ class MainActivity : AppCompatActivity() {
         val returnedFromSettingsWithAccess = awaitingPermissionSettingsReturn && hasAnyMediaPermission()
         awaitingPermissionSettingsReturn = false
         lastHadFullVisualAccess = nowFullVisual
-        if (nowFullVisual) limitedAccessAcknowledged = false
+        if (nowFullVisual) {
+            limitedAccessAcknowledged = false
+            getSharedPreferences("midiastore_prefs", MODE_PRIVATE).edit().putBoolean("limited_access_ack", false).apply()
+        }
         else if (returnedFromSettingsWithAccess) limitedAccessAcknowledged = true
         homeComposeState.value = homeComposeState.value.copy(
             needsMediaPermissionPrompt = !nowFullVisual,
@@ -1044,6 +1059,19 @@ class MainActivity : AppCompatActivity() {
                                 }
                             },
                             onShareAchievement = ::shareAchievement,
+                        )
+                    } else if (heavyAppsRadarOpen.value) {
+                        HeavyAppsRadarScreen(
+                            heavyApps = heavyAppsRadarList.value,
+                            unusedApps = unusedAppsRadarList.value,
+                            locale = activeAppLocale(),
+                            onBack = { heavyAppsRadarOpen.value = false },
+                            onSelectHeavyApp = { app -> showCacheShieldDialog(app) },
+                            onUninstallUnusedApp = { app ->
+                                requestUninstallUnusedApp(
+                                    UnusedAppInfo(app.packageName, app.displayName, app.lastUsedMillis)
+                                )
+                            },
                         )
                     } else {
                         CleanerHomeScreen(
@@ -2810,6 +2838,7 @@ class MainActivity : AppCompatActivity() {
         val continueBtn = button(getString(R.string.limited_access_continue_selected)) {
             sheet.dismiss()
             limitedAccessAcknowledged = true
+            getSharedPreferences("midiastore_prefs", MODE_PRIVATE).edit().putBoolean("limited_access_ack", true).apply()
             onContinueWithSelected()
         }.apply {
             minHeight = dp(48)
@@ -4214,77 +4243,12 @@ class MainActivity : AppCompatActivity() {
                     .show()
                 return@launch
             }
-            if (heavyApps.isEmpty()) {
-                showUnusedAppsUninstallDialog(suggestions)
-                return@launch
+            heavyAppsRadarList.value = heavyApps
+            unusedAppsRadarList.value = suggestions.map {
+                UnusedAppUiItem(it.packageName, it.displayName, it.lastUsedMillis)
             }
-            val totalSafeCache = AppCacheRadarPlanner.totalSafeCacheBytes(heavyApps)
-            val totalSafeCacheFmt = Formatter.formatFileSize(this@MainActivity, totalSafeCache)
-            val (sheet, root) = createAppleBottomSheet(
-                title = getString(R.string.app_cache_radar_title),
-                subtitle = getString(R.string.app_cache_radar_summary, totalSafeCacheFmt, heavyApps.size),
-            )
-            val listLayout = LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(0, dp(6), 0, dp(6))
-            }
-            heavyApps.forEach { app ->
-                val totalFmt = Formatter.formatFileSize(this@MainActivity, app.totalBytes)
-                val cacheFmt = Formatter.formatFileSize(this@MainActivity, app.cacheBytes)
-                val dataFmt = Formatter.formatFileSize(this@MainActivity, app.userDataBytes)
-                val row = LinearLayout(this@MainActivity).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(dp(12), dp(10), dp(12), dp(10))
-                    background = roundedBackground(color(R.color.sweep_surface_alt), dp(12))
-                }
-                val topRow = LinearLayout(this@MainActivity).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                }
-                topRow.addView(
-                    label(app.displayName, 14f, R.color.sweep_text, true),
-                    LinearLayout.LayoutParams(0, -2, 1f),
-                )
-                topRow.addView(label(totalFmt, 13.5f, R.color.google_blue_primary, true))
-                row.addView(topRow)
-                row.addView(
-                    label(
-                        getString(R.string.app_cache_radar_row_meta, cacheFmt, dataFmt),
-                        11.5f,
-                        if (app.cacheBytes > 0L) R.color.sweep_success else R.color.sweep_muted,
-                        false,
-                    ),
-                    top(3),
-                )
-                row.setOnClickListener {
-                    sheet.dismiss()
-                    showCacheShieldDialog(app)
-                }
-                listLayout.addView(row, bottom(8))
-            }
-            val maxHeight = (resources.displayMetrics.heightPixels * 0.44f).toInt().coerceIn(dp(200), dp(400))
-            root.addView(
-                ScrollView(this@MainActivity).apply { addView(listLayout, ViewGroup.LayoutParams(-1, -2)) },
-                LinearLayout.LayoutParams(-1, maxHeight).apply { topMargin = dp(8) },
-            )
-            if (suggestions.isNotEmpty()) {
-                val unusedBtn = button(getString(R.string.app_cache_radar_unused_btn, suggestions.size)) {
-                    sheet.dismiss()
-                    showUnusedAppsUninstallDialog(suggestions)
-                }.apply {
-                    minHeight = dp(48)
-                    setTextColor(color(R.color.sweep_text))
-                    backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.sweep_surface_alt))
-                }
-                root.addView(unusedBtn, top(10))
-            }
-            val closeBtn = button(getString(android.R.string.cancel)) { sheet.dismiss() }.apply {
-                minHeight = dp(48)
-                setTextColor(color(R.color.sweep_muted))
-                backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
-            }
-            root.addView(closeBtn, top(4))
-            sheet.show()
+            switchTab(AppTab.HOME)
+            heavyAppsRadarOpen.value = true
         }
     }
 
@@ -4474,7 +4438,7 @@ class MainActivity : AppCompatActivity() {
             alreadyRequestedBefore &&
             missing.none { shouldShowRequestPermissionRationale(it) }
 
-        if (allowSettingsFallback && permanentlyDenied) {
+        if (allowSettingsFallback && (permanentlyDenied || (hasPartialVisualGrant && alreadyRequestedBefore))) {
             awaitingPermissionSettingsReturn = true
             Toast.makeText(this, R.string.limited_access_settings_hint, Toast.LENGTH_LONG).show()
             openAppDetailsSettings()
