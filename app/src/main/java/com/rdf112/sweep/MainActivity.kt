@@ -25,6 +25,7 @@ import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
 import android.provider.Settings
+import android.speech.RecognizerIntent
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.format.Formatter
@@ -404,6 +405,26 @@ class MainActivity : AppCompatActivity() {
     private lateinit var memorySearchViewModel: MemorySearchViewModel
     private lateinit var phoneDoctorViewModel: PhoneDoctorViewModel
     private lateinit var mariaChatViewModel: MariaChatViewModel
+    private val mariaVoicePromptLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        mariaListeningState.value = false
+        val forChat = pendingMariaChatVoice
+        pendingMariaChatVoice = false
+        if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
+        val phrase = result.data
+            ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            ?.firstOrNull()
+            ?.trim()
+            .orEmpty()
+        if (phrase.isBlank()) return@registerForActivityResult
+        if (forChat && ::mariaChatViewModel.isInitialized) {
+            mariaChatViewModel.submit(phrase, hasEffectiveProAccess(), ::executeMariaChatAction)
+        } else {
+            handleHomeMariaCommand(phrase)
+        }
+    }
+
     private var mariaCommandRecognizer: OnDeviceCommandRecognizer? = null
     private var pendingMariaChatVoice = false
     private val mariaListeningState = mutableStateOf(false)
@@ -633,7 +654,21 @@ class MainActivity : AppCompatActivity() {
     private fun activeAppLocale(): Locale =
         AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
 
+    private fun launchSystemVoiceDialog(forChat: Boolean): Boolean {
+        val prompt = getString(R.string.maria_command_text_hint)
+        val intent = OnDeviceCommandRecognizer.buildVoicePromptIntent(prompt)
+        pendingMariaChatVoice = forChat
+        return runCatching {
+            mariaVoicePromptLauncher.launch(intent)
+            true
+        }.getOrElse {
+            pendingMariaChatVoice = false
+            false
+        }
+    }
+
     private fun requestMariaVoiceCommand() {
+        if (launchSystemVoiceDialog(forChat = false)) return
         val recognizer = mariaCommandRecognizer ?: return
         if (!recognizer.isAvailable()) {
             Toast.makeText(this, R.string.maria_command_voice_unavailable, Toast.LENGTH_LONG).show()
@@ -656,16 +691,19 @@ class MainActivity : AppCompatActivity() {
                     handleHomeMariaCommand(phrase)
                 }
             },
-            onFailure = {
+            onFailure = { errorCode ->
                 runOnUiThread {
                     mariaListeningState.value = false
-                    Toast.makeText(this, R.string.maria_command_voice_unavailable, Toast.LENGTH_LONG).show()
+                    if (!OnDeviceCommandRecognizer.isSilentOrCancelledError(errorCode)) {
+                        Toast.makeText(this, R.string.maria_command_voice_unavailable, Toast.LENGTH_LONG).show()
+                    }
                 }
             },
         )
     }
 
     private fun startMariaChatVoiceRecognition() {
+        if (launchSystemVoiceDialog(forChat = true)) return
         pendingMariaChatVoice = false
         val recognizer = mariaCommandRecognizer ?: return
         mariaListeningState.value = true
@@ -678,10 +716,12 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             },
-            onFailure = {
+            onFailure = { errorCode ->
                 runOnUiThread {
                     mariaListeningState.value = false
-                    Toast.makeText(this, R.string.maria_command_voice_unavailable, Toast.LENGTH_LONG).show()
+                    if (!OnDeviceCommandRecognizer.isSilentOrCancelledError(errorCode)) {
+                        Toast.makeText(this, R.string.maria_command_voice_unavailable, Toast.LENGTH_LONG).show()
+                    }
                 }
             },
         )

@@ -89,8 +89,10 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            manifestPlaceholders["appLabel"] = "Midiastore Teste"
         }
         release {
+            manifestPlaceholders["appLabel"] = "@string/app_name"
             // Ativa o otimizador R8 oficial do Google para redução de APK e geração de símbolos
             isMinifyEnabled = true
             isShrinkResources = true

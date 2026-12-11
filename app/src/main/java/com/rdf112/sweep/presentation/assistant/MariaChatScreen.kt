@@ -1,7 +1,11 @@
 package com.rdf112.sweep.presentation.assistant
 
+import android.app.Activity
+import android.speech.RecognizerIntent
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -105,7 +109,24 @@ fun MariaChatScreen(
     val diagnoseSuggestion = stringResource(R.string.phone_doctor_diagnose)
     val sendLabel = stringResource(R.string.maria_command_send)
     val voiceLabel = stringResource(R.string.maria_command_voice)
+    val voicePromptHint = stringResource(R.string.maria_command_text_hint)
     var voiceUnavailable by remember { mutableStateOf(false) }
+    val voicePromptLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
+        val phrase = result.data
+            ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            ?.firstOrNull()
+            ?.trim()
+            .orEmpty()
+        if (phrase.isNotBlank()) {
+            voiceUnavailable = false
+            onVoice(phrase)
+            viewModel.setInput(phrase)
+            submitChat(viewModel, phrase, isProActive, onAction, onDoctor, onSubmit)
+        }
+    }
     var proOfferDismissed by remember { mutableStateOf(false) }
     var selectedModel by remember { mutableStateOf(viewModel.recommendedModel) }
     var showModelPanel by remember { mutableStateOf(false) }
@@ -447,6 +468,13 @@ fun MariaChatScreen(
                 IconButton(
                     onClick = {
                         voiceUnavailable = false
+                        val launchedDialog = runCatching {
+                            voicePromptLauncher.launch(
+                                OnDeviceCommandRecognizer.buildVoicePromptIntent(voicePromptHint)
+                            )
+                            true
+                        }.getOrDefault(false)
+                        if (launchedDialog) return@IconButton
                         if (!recognizer.isAvailable()) {
                             voiceUnavailable = true
                         } else if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -458,7 +486,11 @@ fun MariaChatScreen(
                                     viewModel.setInput(phrase)
                                     submitChat(viewModel, phrase, isProActive, onAction, onDoctor, onSubmit)
                                 },
-                                onFailure = { voiceUnavailable = true },
+                                onFailure = { errorCode ->
+                                    if (!OnDeviceCommandRecognizer.isSilentOrCancelledError(errorCode)) {
+                                        voiceUnavailable = true
+                                    }
+                                },
                             )
                         }
                     },

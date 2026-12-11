@@ -96,4 +96,22 @@ class OnDeviceCommandRecognizer(context: Context) {
         runCatching { active?.cancel() }
         runCatching { active?.destroy() }
     }
+
+    companion object {
+        fun buildVoicePromptIntent(prompt: String): Intent {
+            val locale = AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()
+            return Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale.toLanguageTag())
+                putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            }
+        }
+
+        fun isSilentOrCancelledError(error: Int): Boolean {
+            return error == SpeechRecognizer.ERROR_NO_MATCH ||
+                error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+        }
+    }
 }
