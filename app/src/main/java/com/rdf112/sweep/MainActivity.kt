@@ -203,12 +203,10 @@ class MainActivity : AppCompatActivity() {
             isGranted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) &&
             !hasFullVisualAccess()
         if (
-            accessUnchanged && !hasFullVisualAccess() && !hasPartialVisualGrant &&
+            accessUnchanged && !hasFullVisualAccess() &&
             elapsedMs in 0..SYSTEM_PERMISSION_DIALOG_SKIPPED_MS
         ) {
-            awaitingPermissionSettingsReturn = true
-            Toast.makeText(this, R.string.limited_access_settings_hint, Toast.LENGTH_LONG).show()
-            openAppDetailsSettings()
+            showPermissionSettingsGuideSheet()
             return@registerForActivityResult
         }
         val homeCleanupPending = pendingOutcomeMission == DesiredOutcomeMission.FREE_MAX_SPACE_NOW
@@ -844,6 +842,14 @@ class MainActivity : AppCompatActivity() {
             isGranted(Manifest.permission.READ_EXTERNAL_STORAGE)
         else -> isGranted(Manifest.permission.READ_MEDIA_IMAGES) &&
             isGranted(Manifest.permission.READ_MEDIA_VIDEO)
+    }
+
+    private fun hasAnyVisualPermission(): Boolean = when {
+        Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2 ->
+            isGranted(Manifest.permission.READ_EXTERNAL_STORAGE)
+        else -> isGranted(Manifest.permission.READ_MEDIA_IMAGES) ||
+            isGranted(Manifest.permission.READ_MEDIA_VIDEO) ||
+            (Build.VERSION.SDK_INT >= 34 && isGranted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED))
     }
 
     override fun onResume() {
@@ -2750,8 +2756,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun startScanOrRequestAccess() {
         when {
-            hasFullVisualAccess() || (limitedAccessAcknowledged && hasAnyMediaPermission()) -> viewModel.startSession()
-            hasAnyMediaPermission() -> showLimitedAccessPromptSheet { viewModel.startSession() }
+            hasFullVisualAccess() || (limitedAccessAcknowledged && hasAnyVisualPermission()) -> viewModel.startSession()
+            hasAnyVisualPermission() -> showLimitedAccessPromptSheet { viewModel.startSession() }
             else -> requestMediaPermissions(allowSettingsFallback = true)
         }
     }
@@ -3273,7 +3279,7 @@ class MainActivity : AppCompatActivity() {
     private fun openWhatsAppCleanerFlow() {
         if (!hasFullVisualAccess() && !limitedAccessAcknowledged) {
             pendingWhatsAppCleanerAfterPermission = true
-            if (hasAnyMediaPermission()) {
+            if (hasAnyVisualPermission()) {
                 showLimitedAccessPromptSheet {
                     pendingWhatsAppCleanerAfterPermission = false
                     openWhatsAppCleanerFlow()
@@ -3502,7 +3508,7 @@ class MainActivity : AppCompatActivity() {
     private fun openBlurCleanerFlow() {
         if (!hasFullVisualAccess() && !limitedAccessAcknowledged) {
             pendingBlurScanAfterPermission = true
-            if (hasAnyMediaPermission()) {
+            if (hasAnyVisualPermission()) {
                 showLimitedAccessPromptSheet {
                     pendingBlurScanAfterPermission = false
                     openBlurCleanerFlow()
@@ -3603,7 +3609,7 @@ class MainActivity : AppCompatActivity() {
     private fun openSimilarPhotosCleanerFlow() {
         if (!hasFullVisualAccess() && !limitedAccessAcknowledged) {
             pendingSimilarScanAfterPermission = true
-            if (hasAnyMediaPermission()) {
+            if (hasAnyVisualPermission()) {
                 showLimitedAccessPromptSheet {
                     pendingSimilarScanAfterPermission = false
                     openSimilarPhotosCleanerFlow()
@@ -3901,7 +3907,7 @@ class MainActivity : AppCompatActivity() {
     private fun openVideoCompressorCandidatesSheet() {
         if (!hasFullVisualAccess() && !limitedAccessAcknowledged) {
             pendingVideoCompressAfterPermission = true
-            if (hasAnyMediaPermission()) {
+            if (hasAnyVisualPermission()) {
                 showLimitedAccessPromptSheet {
                     pendingVideoCompressAfterPermission = false
                     openVideoCompressorCandidatesSheet()
@@ -4419,36 +4425,58 @@ class MainActivity : AppCompatActivity() {
         runCatching { startActivity(intent) }
     }
 
+    private fun showPermissionSettingsGuideSheet() {
+        val (sheet, root) = createAppleBottomSheet(
+            title = getString(R.string.limited_access_allow_all),
+            subtitle = getString(R.string.limited_access_settings_hint),
+        )
+        val openSettingsBtn = button(getString(R.string.permission_continue)) {
+            sheet.dismiss()
+            awaitingPermissionSettingsReturn = true
+            openAppDetailsSettings()
+        }.apply {
+            minHeight = dp(50)
+            setTextColor(Color.WHITE)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.google_blue_primary))
+        }
+        root.addView(openSettingsBtn, top(14))
+
+        val cancelBtn = button(getString(android.R.string.cancel)) {
+            sheet.dismiss()
+        }.apply {
+            minHeight = dp(44)
+            setTextColor(color(R.color.sweep_text_muted))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
+        }
+        root.addView(cancelBtn, top(4))
+        sheet.show()
+    }
+
     private fun requestMediaPermissions(allowSettingsFallback: Boolean = true) {
-        val requested = MediaPermissionPolicy.permissionsToRequest(
+        val visualKinds = setOf(MediaKind.IMAGE, MediaKind.VIDEO)
+        val visualRequested = MediaPermissionPolicy.permissionsToRequest(
+            apiLevel = Build.VERSION.SDK_INT,
+            kinds = visualKinds,
+        )
+        val allRequested = MediaPermissionPolicy.permissionsToRequest(
             apiLevel = Build.VERSION.SDK_INT,
             kinds = setOf(MediaKind.IMAGE, MediaKind.VIDEO, MediaKind.AUDIO),
         )
-        val missing = requested.filter { !isGranted(it) }
+        // Always attempt Android's native permission prompt first (including on Android 14+ partial access,
+        // where re-requesting visual permissions opens the official "Allow all" / "Select more" sheet).
+        // If Android auto-denies without showing a dialog (USER_FIXED), permissionLauncher detects the
+        // instant callback (<500ms) and opens showPermissionSettingsGuideSheet() cleanly.
+        val toLaunch = if (!hasFullVisualAccess()) visualRequested else allRequested
         val prefs = getSharedPreferences("midiastore_prefs", MODE_PRIVATE)
-        val alreadyRequestedBefore = prefs.getBoolean("media_perm_requested_once", false)
-        // On Android 14+ with "Select photos" active, re-requesting READ_MEDIA_IMAGES + READ_MEDIA_VIDEO +
-        // READ_MEDIA_VISUAL_USER_SELECTED opens the system's 3-option upgrade sheet ("Allow all" / "Select more")
-        // unless the user/OS has marked the permission USER_FIXED — handled by the <500ms detector in permissionLauncher.
-        val hasPartialVisualGrant = Build.VERSION.SDK_INT >= 34 &&
-            isGranted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) &&
-            !hasFullVisualAccess()
-        val permanentlyDenied = missing.isNotEmpty() &&
-            !hasPartialVisualGrant &&
-            alreadyRequestedBefore &&
-            missing.none { shouldShowRequestPermissionRationale(it) }
-
-        if (allowSettingsFallback && (permanentlyDenied || (hasPartialVisualGrant && alreadyRequestedBefore))) {
-            awaitingPermissionSettingsReturn = true
-            Toast.makeText(this, R.string.limited_access_settings_hint, Toast.LENGTH_LONG).show()
-            openAppDetailsSettings()
-            return
-        }
         prefs.edit().putBoolean("media_perm_requested_once", true).apply()
         permissionRequestStartedAtMs = SystemClock.elapsedRealtime()
         permissionRequestHadFullAccess = hasFullVisualAccess()
         permissionRequestHadAnyAccess = hasAnyMediaPermission()
-        permissionLauncher.launch(requested.toTypedArray())
+        if (toLaunch.isEmpty() && allowSettingsFallback) {
+            showPermissionSettingsGuideSheet()
+            return
+        }
+        permissionLauncher.launch(toLaunch.toTypedArray())
     }
 
     private fun hasAnyMediaPermission(): Boolean = when {
@@ -5150,7 +5178,7 @@ class MainActivity : AppCompatActivity() {
     private fun runOutcomeMission(mission: DesiredOutcomeMission) {
         if (!hasFullVisualAccess() && !limitedAccessAcknowledged) {
             pendingOutcomeMission = mission
-            if (hasAnyMediaPermission()) {
+            if (hasAnyVisualPermission()) {
                 showLimitedAccessPromptSheet { runOutcomeMission(mission) }
             } else {
                 requestMediaPermissions(allowSettingsFallback = true)
