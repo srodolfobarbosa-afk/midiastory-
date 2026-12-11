@@ -239,7 +239,7 @@ fun CleanerHomeScreen(
                     )
                     Text(
                         text = stringResource(R.string.pro_unused_apps_title),
-                        color = MidiastoreColors.TextSecondary,
+                        color = MidiastoreColors.TextMuted,
                         fontSize = 12.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
