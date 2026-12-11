@@ -1067,6 +1067,7 @@ class MainActivity : AppCompatActivity() {
                                 homeComposeState.value = homeComposeState.value.copy(shareAchievementAvailable = false)
                             },
                             onOpenLanguageSelector = ::showAppLanguagePicker,
+                            onOpenHeavyAppsRadar = ::requestUnusedAppSuggestions,
                             hasAnnualFreeTrial = hasAnnualTrialNow,
                             isTabActive = activeTabComposeState.value == AppTab.HOME,
                         )

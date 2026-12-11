@@ -67,6 +67,7 @@ fun CleanerHomeScreen(
     onShareResultOrInvite: (Long) -> Unit = {},
     onShareAchievement: () -> Unit = {},
     onOpenLanguageSelector: () -> Unit = {},
+    onOpenHeavyAppsRadar: () -> Unit = {},
     hasAnnualFreeTrial: Boolean = false,
     modifier: Modifier = Modifier,
     /** The host Activity already renders a Pro pill in its top bar; only standalone hosts should enable this. */
@@ -206,6 +207,53 @@ fun CleanerHomeScreen(
                 onMissionClick(mission)
             },
         )
+
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MidiastoreColors.CardSurface,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp)
+                .border(1.dp, MidiastoreColors.AccentBlue.copy(alpha = 0.28f), RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(onClick = onOpenHeavyAppsRadar),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_cache_radar_title),
+                        color = MidiastoreColors.TextPrimary,
+                        fontSize = 14.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(R.string.pro_unused_apps_title),
+                        color = MidiastoreColors.TextSecondary,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    text = "›",
+                    color = MidiastoreColors.AccentBlue,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = 10.dp),
+                )
+            }
+        }
 
         ShareViralHomeCard(
             freedBytes = state.lifetimeFreedBytes,
