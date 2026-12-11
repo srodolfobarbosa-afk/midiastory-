@@ -4445,7 +4445,7 @@ class MainActivity : AppCompatActivity() {
             sheet.dismiss()
         }.apply {
             minHeight = dp(44)
-            setTextColor(color(R.color.sweep_text_muted))
+            setTextColor(color(R.color.sweep_muted))
             backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
         }
         root.addView(cancelBtn, top(4))
