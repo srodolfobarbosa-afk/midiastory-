@@ -349,19 +349,19 @@ class MariaChatViewModel(application: Application) : AndroidViewModel(applicatio
             }
             isSlowOrFull -> when (lang) {
                 "pt" -> if (storageNote.isNotBlank()) {
-                    "Vamos resolver isso agora! Hoje você tem $storageNote. Para ganhar espaço rápido, peça: "limpar vídeos grandes", "revisar WhatsApp" ou "revisar capturas"."
+                    "Vamos resolver isso agora! Hoje você tem $storageNote. Para ganhar espaço rápido, peça: 'limpar vídeos grandes', 'revisar WhatsApp' ou 'revisar capturas'."
                 } else {
-                    "Vamos resolver isso agora! Para ganhar espaço rápido, peça: "limpar vídeos grandes", "revisar WhatsApp" ou "revisar capturas"."
+                    "Vamos resolver isso agora! Para ganhar espaço rápido, peça: 'limpar vídeos grandes', 'revisar WhatsApp' ou 'revisar capturas'."
                 }
                 "es" -> if (storageNote.isNotBlank()) {
-                    "¡Vamos a solucionarlo! Ahora tienes $storageNote. Para liberar espacio rápido, dime: "revisar videos grandes", "limpiar WhatsApp" o "revisar capturas"."
+                    "¡Vamos a solucionarlo! Ahora tienes $storageNote. Para liberar espacio rápido, dime: 'revisar videos grandes', 'limpiar WhatsApp' o 'revisar capturas'."
                 } else {
-                    "¡Vamos a solucionarlo! Para liberar espacio rápido, dime: "revisar videos grandes", "limpiar WhatsApp" o "revisar capturas"."
+                    "¡Vamos a solucionarlo! Para liberar espacio rápido, dime: 'revisar videos grandes', 'limpiar WhatsApp' o 'revisar capturas'."
                 }
                 else -> if (storageNote.isNotBlank()) {
-                    "Let's fix that right now! You currently have $storageNote. To free space fast, try saying: "review large videos", "clean WhatsApp", or "review screenshots"."
+                    "Let's fix that right now! You currently have $storageNote. To free space fast, try saying: 'review large videos', 'clean WhatsApp', or 'review screenshots'."
                 } else {
-                    "Let's fix that right now! To free space fast, try saying: "review large videos", "clean WhatsApp", or "review screenshots"."
+                    "Let's fix that right now! To free space fast, try saying: 'review large videos', 'clean WhatsApp', or 'review screenshots'."
                 }
             }
             else -> null
