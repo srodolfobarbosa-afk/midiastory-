@@ -2253,14 +2253,14 @@ class MainActivity : AppCompatActivity() {
             mission = CleanMission.DUPLICATES,
             title = getString(R.string.cleaner_home_fallback_duplicates_title),
             subtitle = getString(R.string.cleaner_home_fallback_duplicates_sub),
-            sizeLabel = "SHA-256",
+            sizeLabel = "100%",
             itemCount = 0,
         ),
         CleanCollectionUiModel(
             mission = CleanMission.SIMILAR_PHOTOS,
             title = getString(R.string.cleaner_home_fallback_similar_title),
             subtitle = getString(R.string.cleaner_home_fallback_similar_sub),
-            sizeLabel = "dHash",
+            sizeLabel = getString(R.string.local_label),
             itemCount = 0,
         ),
         CleanCollectionUiModel(
@@ -2920,14 +2920,8 @@ class MainActivity : AppCompatActivity() {
 
         val currentlySelectedUris = viewModel.state.value.selection.records.map { it.uri }.toSet()
         val hasOverlapWithSelection = cappedRecords.any { it.uri in currentlySelectedUris }
-        val allowAutoCheck = mission != DesiredOutcomeMission.ELIMINATE_DUPLICATE_COPIES || coverageComplete
         val initialChecked = BooleanArray(cappedRecords.size) { index ->
-            val rec = cappedRecords[index]
-            when {
-                hasOverlapWithSelection -> rec.uri in currentlySelectedUris
-                allowAutoCheck -> true
-                else -> false
-            }
+            if (hasOverlapWithSelection) cappedRecords[index].uri in currentlySelectedUris else false
         }
 
         val headerSubtitle = customSubtitle ?: getString(
@@ -3309,7 +3303,7 @@ class MainActivity : AppCompatActivity() {
                 WhatsAppMediaCategory.OTHER to getString(R.string.wa_cat_other),
             ).filter { (cat, _) -> !mediaRecordsByCategory[cat].isNullOrEmpty() }
 
-            val checked = BooleanArray(orderedCategories.size) { true }
+            val checked = BooleanArray(orderedCategories.size) { false }
             val (waSheet, waRoot) = createAppleBottomSheet(
                 title = getString(R.string.wa_found_title),
                 subtitle = getString(R.string.wa_sheet_subtitle),
@@ -3623,7 +3617,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val indexByUri = allCandidates.withIndex().associate { it.value.uri to it.index }
-        val checked = BooleanArray(allCandidates.size) { coverageComplete }
+        val checked = BooleanArray(allCandidates.size) { false }
         val boxByIndex = arrayOfNulls<CheckBox>(allCandidates.size)
 
         val (dialog, root) = createAppleBottomSheet(
@@ -4196,7 +4190,7 @@ class MainActivity : AppCompatActivity() {
             heavyApps.forEach { app ->
                 val totalFmt = Formatter.formatFileSize(this@MainActivity, app.totalBytes)
                 val cacheFmt = Formatter.formatFileSize(this@MainActivity, app.cacheBytes)
-                val dataFmt = Formatter.formatFileSize(this@MainActivity, app.dataBytes)
+                val dataFmt = Formatter.formatFileSize(this@MainActivity, app.userDataBytes)
                 val row = LinearLayout(this@MainActivity).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(dp(12), dp(10), dp(12), dp(10))

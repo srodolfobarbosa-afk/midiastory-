@@ -7,8 +7,12 @@ data class AppStorageFootprint(
     val dataBytes: Long,
     val cacheBytes: Long,
 ) {
+    /** Android StorageStats.dataBytes already includes cacheBytes. */
+    val userDataBytes: Long
+        get() = (dataBytes.coerceAtLeast(0L) - cacheBytes.coerceAtLeast(0L)).coerceAtLeast(0L)
+
     val totalBytes: Long
-        get() = (appBytes.coerceAtLeast(0L) + dataBytes.coerceAtLeast(0L) + cacheBytes.coerceAtLeast(0L))
+        get() = appBytes.coerceAtLeast(0L) + dataBytes.coerceAtLeast(0L)
 }
 
 object AppCacheRadarPlanner {

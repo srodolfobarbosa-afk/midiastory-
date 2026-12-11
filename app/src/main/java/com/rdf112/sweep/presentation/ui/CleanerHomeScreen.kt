@@ -172,44 +172,6 @@ fun CleanerHomeScreen(
             }
         }
 
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = MidiastoreColors.CardSurface,
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(12.dp))
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onOpenMemory),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.memory_open_button),
-                    color = MidiastoreColors.TextPrimary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = "›",
-                    color = MidiastoreColors.AccentBlue,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-        }
-
-        PhoneDoctorCard(
-            report = phoneDoctorReport,
-            onOpen = onOpenPhoneDoctor,
-            modifier = Modifier.padding(horizontal = 14.dp),
-        )
-
         // Quadradinhos 2x2 com valores em MB logo acima para aparecerem inteiros na tela inicial!
         QuickMissionGrid(
             collections = state.collections,
@@ -243,12 +205,6 @@ fun CleanerHomeScreen(
                 speechNonce++
                 onMissionClick(mission)
             },
-        )
-
-        // Keep the optional Pro offer after the core cleanup actions.
-        SalesPsychologyProCard(
-            onOpenPro = onOpenPro,
-            hasAnnualFreeTrial = hasAnnualFreeTrial && !isProActive,
         )
 
         ShareViralHomeCard(

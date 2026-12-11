@@ -28,8 +28,11 @@ class AppCacheRadarPlannerTest {
     fun computeFreedBytesAndCacheCalculateDeltaAndNeverReturnNegative() {
         val mb = 1024L * 1024L
         val before = AppStorageFootprint("com.android.chrome", "Chrome", 257 * mb, 8080 * mb, 1990 * mb)
-        val after = AppStorageFootprint("com.android.chrome", "Chrome", 257 * mb, 8080 * mb, 10 * mb)
+        val after = AppStorageFootprint("com.android.chrome", "Chrome", 257 * mb, 6100 * mb, 10 * mb)
 
+        assertEquals((257 + 8080) * mb, before.totalBytes)
+        assertEquals(6090 * mb, before.userDataBytes)
+        assertEquals(6090 * mb, after.userDataBytes)
         assertEquals(1980 * mb, AppCacheRadarPlanner.computeFreedBytes(before, after))
         assertEquals(1980 * mb, AppCacheRadarPlanner.computeFreedCacheBytes(before, after))
         assertEquals(0L, AppCacheRadarPlanner.computeFreedBytes(after, before))
