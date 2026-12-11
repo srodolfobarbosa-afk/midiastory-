@@ -186,7 +186,7 @@
     <string name="pro_unused_apps_disclosure_not_now">今はしない</string>
     <string name="pro_billing_terms_disclosure">月額プランと年額プランは、解約するまでGoogle Play経由で自動更新される定期購入です。更新日前であればいつでもGoogle Playストアから解約できます。買い切り（ライフタイム）プランは1回払いのみです。</string>
     <string name="pro_all_plans_include">すべてのProプランに含まれる機能：</string>
-    <string name="pro_benefit_h265_local">端末内でのH.265動画圧縮</string>
+    <string name="pro_benefit_h265_local">画質を保ったまま大容量動画を端末内で軽量化</string>
     <string name="quick_clean_title">クイック整理</string>
     <string name="cleanup_dialog_subtitle_candidates">以下の検出ファイルを確認してください。残したい項目のチェックを外し、ゴミ箱移動または完全削除（Android公式確認付き）を選択できます。</string>
     <string name="cleanup_dialog_subtitle_fallback">10 MBを超える単一ファイルは見つかりませんでした。今すぐ容量を空けられるよう、端末内の大きいメディアファイルを表示しています：</string>
@@ -326,7 +326,7 @@
     <string name="pro_plan_annual_title">Pro 年間プラン</string>
     <string name="pro_plan_monthly_title">Pro 月間プラン</string>
     <string name="pro_plan_lifetime_title">Pro 永久プラン</string>
-    <string name="pro_plan_annual_description">SHA-256 の全体スキャンと無制限の一括クリーンアップ。</string>
+    <string name="pro_plan_annual_description">重複・ブレ写真や重いアプリのキャッシュを整理し、大容量動画を画質を保って軽量化します。</string>
     <string name="pro_plan_monthly_description">月ごとの柔軟な支払いで Pro の全機能を利用できます。</string>
     <string name="pro_plan_lifetime_description">サブスクリプション不要の一回払い。Google Play Billing 経由で永久に利用できます。</string>
     <string name="pro_featured_badge">おすすめ</string>
@@ -439,4 +439,16 @@
     <string name="widget_clean">クリーン</string>
     <string name="widget_maria">Maria AI</string>
     <string name="on_device_label">端末内</string>
+    <string name="app_cache_radar_title">大容量アプリ＆キャッシュレーダー</string>
+    <string name="app_cache_radar_summary">%2$d個の重いアプリに%1$sの安全なキャッシュがあります。タップして安全に整理できます。</string>
+    <string name="app_cache_radar_row_meta">安全なキャッシュ: %1$s · データ: %2$s</string>
+    <string name="app_cache_radar_shield_title">誤削除ガード · %1$s</string>
+    <string name="app_cache_radar_shield_message">推奨: ストレージとキャッシュ → キャッシュを削除（%1$s・ログインやデータは保持）。</string>
+    <string name="app_cache_radar_shield_sensitive">注意: %1$sでは「ストレージを削除」を押さないでください。ログインや履歴が消えます。</string>
+    <string name="app_cache_radar_shield_archive">ヒント (Android 15): 使わないアプリはアーカイブでデータを残して軽量化できます。</string>
+    <string name="app_cache_radar_open_settings">アプリ設定を開く</string>
+    <string name="app_cache_radar_freed_title">容量を解放しました！</string>
+    <string name="app_cache_radar_freed_body">%2$sから%1$sを解放しました。</string>
+    <string name="app_cache_radar_share_btn">結果をシェア</string>
+    <string name="app_cache_radar_unused_btn">90日以上未使用のアプリ (%1$d)</string>
 </resources>

@@ -82,29 +82,6 @@ fun ProScreen(
             )
         }
 
-        item {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MidiastoreColors.CardSurface,
-                modifier = Modifier.fillMaxWidth().border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(14.dp)),
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        stringResource(R.string.pro_memory_bundle_title),
-                        color = MidiastoreColors.TextPrimary,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        stringResource(R.string.pro_memory_bundle_body),
-                        color = MidiastoreColors.TextMuted,
-                        fontSize = 12.sp,
-                        lineHeight = 17.sp,
-                    )
-                }
-            }
-        }
-
         items(plans, key = { it.productId }) { plan ->
             Surface(
                 shape = RoundedCornerShape(14.dp),
@@ -174,6 +151,29 @@ fun ProScreen(
                             fontWeight = FontWeight.Bold,
                         )
                     }
+                }
+            }
+        }
+
+        item {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MidiastoreColors.CardSurface,
+                modifier = Modifier.fillMaxWidth().border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(14.dp)),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        stringResource(R.string.pro_memory_bundle_title),
+                        color = MidiastoreColors.TextPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        stringResource(R.string.pro_memory_bundle_body),
+                        color = MidiastoreColors.TextMuted,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                    )
                 }
             }
         }

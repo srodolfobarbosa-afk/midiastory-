@@ -186,7 +186,7 @@ Totale: %3$s</string>
     <string name="pro_unused_apps_disclosure_not_now">Non ora</string>
     <string name="pro_billing_terms_disclosure">I piani mensile e annuale sono abbonamenti con rinnovo automatico tramite Google Play finché non vengono annullati. Puoi annullarli in qualsiasi momento dal Google Play Store prima del rinnovo. Il piano con accesso a vita prevede un pagamento unico.</string>
     <string name="pro_all_plans_include">Tutti i piani Pro includono:</string>
-    <string name="pro_benefit_h265_local">Compressione video H.265 sul dispositivo</string>
+    <string name="pro_benefit_h265_local">Riduci i video pesanti sul dispositivo senza perdere qualità</string>
     <string name="quick_clean_title">Pulizia rapida</string>
     <string name="cleanup_dialog_subtitle_candidates">Controlla i file trovati qui sotto. Deseleziona quelli che vuoi conservare, poi scegli Sposta nel cestino o Elimina definitivamente con la conferma ufficiale di Android.</string>
     <string name="cleanup_dialog_subtitle_fallback">Non è stato trovato alcun file singolo oltre 10 MB. Ecco i file multimediali più grandi del telefono: controllali e libera spazio quando vuoi.</string>
@@ -326,7 +326,7 @@ Totale: %3$s</string>
     <string name="pro_plan_annual_title">Pro annuale</string>
     <string name="pro_plan_monthly_title">Pro mensile</string>
     <string name="pro_plan_lifetime_title">Pro a vita</string>
-    <string name="pro_plan_annual_description">Scansione SHA-256 globale e pulizia illimitata in batch.</string>
+    <string name="pro_plan_annual_description">Pulisci foto duplicate o sfocate, cache di app pesanti e riduci i video grandi senza perdere qualità.</string>
     <string name="pro_plan_monthly_description">Accesso completo alle funzioni Pro con flessibilità mensile.</string>
     <string name="pro_plan_lifetime_description">Pagamento unico, senza abbonamento. Accesso permanente tramite Google Play Billing.</string>
     <string name="pro_featured_badge">Consigliato</string>
@@ -439,4 +439,16 @@ Totale: %3$s</string>
     <string name="widget_clean">Pulisci</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">Sul dispositivo</string>
+    <string name="app_cache_radar_title">Radar App Pesanti e Cache</string>
+    <string name="app_cache_radar_summary">%1$s di cache sicura trovati in %2$d app pesanti. Tocca un’app per pulire in sicurezza.</string>
+    <string name="app_cache_radar_row_meta">Cache sicura: %1$s · Dati: %2$s</string>
+    <string name="app_cache_radar_shield_title">Scudo Anti-Errore · %1$s</string>
+    <string name="app_cache_radar_shield_message">Consigliato: Spazio di archiviazione → Svuota cache (%1$s sicuri, mantiene accessi e file).</string>
+    <string name="app_cache_radar_shield_sensitive">Attenzione: NON toccare Cancella spazio su %1$s — elimina accessi, chat o schede salvate.</string>
+    <string name="app_cache_radar_shield_archive">Consiglio (Android 15): usa Archivia per le app inutilizzate senza perdere i dati.</string>
+    <string name="app_cache_radar_open_settings">Apri spazio app</string>
+    <string name="app_cache_radar_freed_title">Spazio liberato!</string>
+    <string name="app_cache_radar_freed_body">Hai appena liberato %1$s da %2$s.</string>
+    <string name="app_cache_radar_share_btn">Condividi risultato</string>
+    <string name="app_cache_radar_unused_btn">App inutilizzate da 90+ giorni (%1$d)</string>
 </resources>

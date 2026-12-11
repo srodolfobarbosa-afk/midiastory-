@@ -186,7 +186,7 @@
     <string name="pro_unused_apps_disclosure_not_now">나중에</string>
     <string name="pro_billing_terms_disclosure">월간 및 연간 플랜은 해지할 때까지 Google Play를 통해 자동 갱신되는 정기 결제 상품입니다. 갱신일 전에 언제든지 Google Play 스토어에서 해지할 수 있습니다. 평생 소장 플랜은 1회 결제 상품입니다.</string>
     <string name="pro_all_plans_include">모든 Pro 요금제에 포함:</string>
-    <string name="pro_benefit_h265_local">기기 내 H.265 동영상 압축</string>
+    <string name="pro_benefit_h265_local">화질 저하 없이 기기에서 대용량 동영상 용량 줄이기</string>
     <string name="quick_clean_title">빠른 정리</string>
     <string name="cleanup_dialog_subtitle_candidates">아래에 있는 파일을 검토하세요. 보관하고 싶은 항목을 선택 취소하고 휴지통으로 이동 또는 영구 삭제(공식 Android 확인 포함)를 선택하세요.</string>
     <string name="cleanup_dialog_subtitle_fallback">10MB를 초과하는 단일 파일을 찾을 수 없습니다. 지금 당장 공간을 확인하고 확보할 수 있도록 휴대전화에 있는 가장 큰 미디어 파일은 다음과 같습니다.</string>
@@ -328,7 +328,7 @@
     <string name="pro_plan_annual_title">Pro 연간 요금제</string>
     <string name="pro_plan_monthly_title">Pro 월간 요금제</string>
     <string name="pro_plan_lifetime_title">Pro 평생 요금제</string>
-    <string name="pro_plan_annual_description">전체 SHA-256 검사와 무제한 일괄 정리.</string>
+    <string name="pro_plan_annual_description">중복·흐린 사진과 무거운 앱 캐시를 정리하고 대용량 동영상을 화질 저하 없이 줄이세요.</string>
     <string name="pro_plan_monthly_description">매월 유연하게 Pro 기능을 모두 이용하세요.</string>
     <string name="pro_plan_lifetime_description">구독 없는 일회성 결제입니다. Google Play Billing을 통해 영구 이용할 수 있습니다.</string>
     <string name="pro_featured_badge">추천</string>
@@ -441,4 +441,16 @@
     <string name="widget_clean">정리</string>
     <string name="widget_maria">Maria AI</string>
     <string name="on_device_label">기기 내</string>
+    <string name="app_cache_radar_title">무거운 앱 및 캐시 레이더</string>
+    <string name="app_cache_radar_summary">%2$d개 무거운 앱에서 안전한 캐시 %1$s를 찾았습니다. 탭해서 안전하게 정리하세요.</string>
+    <string name="app_cache_radar_row_meta">안전한 캐시: %1$s · 데이터: %2$s</string>
+    <string name="app_cache_radar_shield_title">오삭제 방지 쉴드 · %1$s</string>
+    <string name="app_cache_radar_shield_message">권장: 저장공간 및 캐시 → 캐시 삭제(%1$s 안전, 로그인과 파일 유지).</string>
+    <string name="app_cache_radar_shield_sensitive">주의: %1$s에서 저장공간 삭제를 누르지 마세요. 로그인·대화·탭이 지워집니다.</string>
+    <string name="app_cache_radar_shield_archive">팁 (Android 15): 안 쓰는 앱은 보관 기능으로 데이터를 지키며 공간을 확보하세요.</string>
+    <string name="app_cache_radar_open_settings">앱 저장공간 열기</string>
+    <string name="app_cache_radar_freed_title">공간을 확보했습니다!</string>
+    <string name="app_cache_radar_freed_body">%2$s에서 %1$s를 확보했습니다.</string>
+    <string name="app_cache_radar_share_btn">결과 공유하기</string>
+    <string name="app_cache_radar_unused_btn">90일 이상 미사용 앱 (%1$d)</string>
 </resources>

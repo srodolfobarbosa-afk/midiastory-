@@ -186,7 +186,7 @@ Gesamt: %3$s</string>
     <string name="pro_unused_apps_disclosure_not_now">Nicht jetzt</string>
     <string name="pro_billing_terms_disclosure">Monats- und Jahres-Tarife sind Abonnements mit automatischer Verlängerung über Google Play bis zur Kündigung. Sie können jederzeit vor dem Verlängerungsdatum im Google Play Store kündigen. Der Lebenszeit-Tarif ist eine Einmalzahlung.</string>
     <string name="pro_all_plans_include">Alle Pro-Tarife enthalten:</string>
-    <string name="pro_benefit_h265_local">H.265-Videokomprimierung auf dem Gerät</string>
+    <string name="pro_benefit_h265_local">Große Videos lokal verkleinern ohne Qualitätsverlust</string>
     <string name="quick_clean_title">Schnellreinigung</string>
     <string name="cleanup_dialog_subtitle_candidates">Prüfe die gefundenen Dateien. Entferne das Häkchen bei Dateien, die du behalten willst, und wähle „In Papierkorb“ oder „Endgültig löschen“ mit offizieller Android-Bestätigung.</string>
     <string name="cleanup_dialog_subtitle_fallback">Keine einzelne Datei über 10 MB gefunden. Hier sind die größten Mediendateien auf deinem Smartphone, die du jetzt prüfen und entfernen kannst:</string>
@@ -328,7 +328,7 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="pro_plan_annual_title">Pro Jahresabo</string>
     <string name="pro_plan_monthly_title">Pro Monatsabo</string>
     <string name="pro_plan_lifetime_title">Pro auf Lebenszeit</string>
-    <string name="pro_plan_annual_description">Globale SHA-256-Prüfung und unbegrenzte Bereinigung in Stapeln.</string>
+    <string name="pro_plan_annual_description">Bereinige doppelte &amp; unscharfe Fotos, App-Cache und verkleinere große Videos ohne Qualitätsverlust.</string>
     <string name="pro_plan_monthly_description">Voller Zugriff auf Pro-Funktionen mit monatlicher Flexibilität.</string>
     <string name="pro_plan_lifetime_description">Einmalzahlung ohne Abo. Dauerhafter Zugriff über Google Play Billing.</string>
     <string name="pro_featured_badge">Empfohlen</string>
@@ -441,4 +441,16 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="widget_clean">Bereinigen</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">Auf dem Gerät</string>
+    <string name="app_cache_radar_title">Radar für große Apps &amp; Cache</string>
+    <string name="app_cache_radar_summary">%1$s sicherer Cache in %2$d großen Apps gefunden. Tippe auf eine App zum sicheren Bereinigen.</string>
+    <string name="app_cache_radar_row_meta">Sicherer Cache: %1$s · Daten: %2$s</string>
+    <string name="app_cache_radar_shield_title">Unfallschutz · %1$s</string>
+    <string name="app_cache_radar_shield_message">Empfohlen: Speicher &amp; Cache → Cache leeren (%1$s sicher, Logins und Dateien bleiben erhalten).</string>
+    <string name="app_cache_radar_shield_sensitive">Warnung: Tippe bei %1$s NICHT auf Speicherinhalt löschen — das löscht Logins, Chats oder Tabs.</string>
+    <string name="app_cache_radar_shield_archive">Tipp (Android 15): Nutze Archivieren für ungenutzte Apps, um Platz zu sparen.</string>
+    <string name="app_cache_radar_open_settings">App-Speicher öffnen</string>
+    <string name="app_cache_radar_freed_title">Speicher freigegeben!</string>
+    <string name="app_cache_radar_freed_body">Du hast gerade %1$s bei %2$s freigegeben.</string>
+    <string name="app_cache_radar_share_btn">Ergebnis teilen</string>
+    <string name="app_cache_radar_unused_btn">90+ Tage ungenutzte Apps (%1$d)</string>
 </resources>

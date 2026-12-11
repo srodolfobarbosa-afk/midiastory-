@@ -3,7 +3,12 @@ package com.rdf112.sweep
 import android.Manifest
 import android.app.Activity
 import android.app.AppOpsManager
+import android.app.usage.StorageStatsManager
 import android.app.usage.UsageStatsManager
+import android.os.Process
+import android.os.storage.StorageManager
+import com.rdf112.sweep.domain.analysis.AppCacheRadarPlanner
+import com.rdf112.sweep.domain.analysis.AppStorageFootprint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -408,6 +413,7 @@ class MainActivity : AppCompatActivity() {
     private var protectionIndexReady = false
     private lateinit var outcomeTelemetry: AndroidOutcomeTelemetryStore
     private lateinit var inAppReviewCoordinator: InAppReviewCoordinator
+    private var pendingCacheRadarApp: AppStorageFootprint? = null
     private lateinit var whatsAppCleaner: WhatsAppCleanerDataSource
     private var pendingWhatsAppCleanerAfterPermission: Boolean = false
     private var pendingOperationUris: List<String> = emptyList()
@@ -792,6 +798,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         WeeklyDigestScheduler.recordAppOpenedAndSchedule(this)
+        checkPendingCacheRadarReturn()
         val nowFullVisual = hasFullVisualAccess()
         val gainedVisualAccess = !lastHadFullVisualAccess && nowFullVisual
         val returnedFromSettingsWithAccess = awaitingPermissionSettingsReturn && hasAnyMediaPermission()
@@ -4157,8 +4164,15 @@ class MainActivity : AppCompatActivity() {
     private fun loadUnusedAppSuggestions() {
         Toast.makeText(this, R.string.pro_unused_apps_searching, Toast.LENGTH_SHORT).show()
         lifecycleScope.launch {
-            val suggestions = withContext(Dispatchers.IO) { queryUnusedApps() }
-            if (suggestions.isEmpty()) {
+            val (heavyApps, suggestions) = withContext(Dispatchers.IO) {
+                val heavy = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    queryHeavyAppsStorage()
+                } else {
+                    emptyList()
+                }
+                heavy to queryUnusedApps()
+            }
+            if (heavyApps.isEmpty() && suggestions.isEmpty()) {
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle(R.string.pro_unused_apps_title)
                     .setMessage(R.string.pro_unused_apps_empty)
@@ -4166,21 +4180,194 @@ class MainActivity : AppCompatActivity() {
                     .show()
                 return@launch
             }
-            val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, activeAppLocale())
-            val labels = suggestions.map { app ->
-                val usage = if (app.lastUsedMillis > 0L) {
-                    getString(R.string.pro_unused_apps_last_used, dateFormat.format(Date(app.lastUsedMillis)))
-                } else {
-                    getString(R.string.pro_unused_apps_never_used)
+            if (heavyApps.isEmpty()) {
+                showUnusedAppsUninstallDialog(suggestions)
+                return@launch
+            }
+            val totalSafeCache = AppCacheRadarPlanner.totalSafeCacheBytes(heavyApps)
+            val totalSafeCacheFmt = Formatter.formatFileSize(this@MainActivity, totalSafeCache)
+            val (sheet, root) = createAppleBottomSheet(
+                title = getString(R.string.app_cache_radar_title),
+                subtitle = getString(R.string.app_cache_radar_summary, totalSafeCacheFmt, heavyApps.size),
+            )
+            val listLayout = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, dp(6), 0, dp(6))
+            }
+            heavyApps.forEach { app ->
+                val totalFmt = Formatter.formatFileSize(this@MainActivity, app.totalBytes)
+                val cacheFmt = Formatter.formatFileSize(this@MainActivity, app.cacheBytes)
+                val dataFmt = Formatter.formatFileSize(this@MainActivity, app.dataBytes)
+                val row = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    background = roundedBackground(color(R.color.sweep_surface_alt), dp(12))
                 }
-                "${app.displayName} · $usage"
-            }.toTypedArray()
+                val topRow = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                topRow.addView(
+                    label(app.displayName, 14f, R.color.sweep_text, true),
+                    LinearLayout.LayoutParams(0, -2, 1f),
+                )
+                topRow.addView(label(totalFmt, 13.5f, R.color.google_blue_primary, true))
+                row.addView(topRow)
+                row.addView(
+                    label(
+                        getString(R.string.app_cache_radar_row_meta, cacheFmt, dataFmt),
+                        11.5f,
+                        if (app.cacheBytes > 0L) R.color.sweep_success else R.color.sweep_muted,
+                        false,
+                    ),
+                    top(3),
+                )
+                row.setOnClickListener {
+                    sheet.dismiss()
+                    showCacheShieldDialog(app)
+                }
+                listLayout.addView(row, bottom(8))
+            }
+            val maxHeight = (resources.displayMetrics.heightPixels * 0.44f).toInt().coerceIn(dp(200), dp(400))
+            root.addView(
+                ScrollView(this@MainActivity).apply { addView(listLayout, ViewGroup.LayoutParams(-1, -2)) },
+                LinearLayout.LayoutParams(-1, maxHeight).apply { topMargin = dp(8) },
+            )
+            if (suggestions.isNotEmpty()) {
+                val unusedBtn = button(getString(R.string.app_cache_radar_unused_btn, suggestions.size)) {
+                    sheet.dismiss()
+                    showUnusedAppsUninstallDialog(suggestions)
+                }.apply {
+                    minHeight = dp(48)
+                    setTextColor(color(R.color.sweep_text))
+                    backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.sweep_surface_alt))
+                }
+                root.addView(unusedBtn, top(10))
+            }
+            val closeBtn = button(getString(android.R.string.cancel)) { sheet.dismiss() }.apply {
+                minHeight = dp(48)
+                setTextColor(color(R.color.sweep_muted))
+                backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
+            }
+            root.addView(closeBtn, top(4))
+            sheet.show()
+        }
+    }
+
+    private fun showUnusedAppsUninstallDialog(suggestions: List<UnusedAppInfo>) {
+        val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, activeAppLocale())
+        val labels = suggestions.map { app ->
+            val usage = if (app.lastUsedMillis > 0L) {
+                getString(R.string.pro_unused_apps_last_used, dateFormat.format(Date(app.lastUsedMillis)))
+            } else {
+                getString(R.string.pro_unused_apps_never_used)
+            }
+            "${app.displayName} · $usage"
+        }.toTypedArray()
+        AlertDialog.Builder(this@MainActivity)
+            .setTitle(R.string.pro_unused_apps_title)
+            .setItems(labels) { _, index -> requestUninstallUnusedApp(suggestions[index]) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showCacheShieldDialog(app: AppStorageFootprint) {
+        val cacheFmt = Formatter.formatFileSize(this, app.cacheBytes)
+        val lines = mutableListOf(
+            getString(R.string.app_cache_radar_shield_message, cacheFmt),
+        )
+        if (AppCacheRadarPlanner.isSensitiveAppPackage(app.packageName)) {
+            lines.add(getString(R.string.app_cache_radar_shield_sensitive, app.displayName))
+        }
+        if (Build.VERSION.SDK_INT >= 35) {
+            lines.add(getString(R.string.app_cache_radar_shield_archive))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.app_cache_radar_shield_title, app.displayName))
+            .setMessage(lines.joinToString("\n\n"))
+            .setPositiveButton(R.string.app_cache_radar_open_settings) { _, _ ->
+                pendingCacheRadarApp = app
+                val intent = Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", app.packageName, null),
+                )
+                runCatching { startActivity(intent) }
+                    .onFailure {
+                        pendingCacheRadarApp = null
+                        Toast.makeText(this, R.string.pro_unused_apps_permission_denied, Toast.LENGTH_LONG).show()
+                    }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun checkPendingCacheRadarReturn() {
+        val before = pendingCacheRadarApp ?: return
+        pendingCacheRadarApp = null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !hasUsageStatsAccess()) return
+        lifecycleScope.launch {
+            val after = withContext(Dispatchers.IO) {
+                querySingleAppFootprint(before.packageName, before.displayName)
+            } ?: return@launch
+            val freed = AppCacheRadarPlanner.computeFreedBytes(before, after)
+            if (freed <= 0L) return@launch
+            val freedFmt = Formatter.formatFileSize(this@MainActivity, freed)
+            inAppReviewCoordinator.requestReviewIfAppropriate(freed, freed)
             AlertDialog.Builder(this@MainActivity)
-                .setTitle(R.string.pro_unused_apps_title)
-                .setItems(labels) { _, index -> requestUninstallUnusedApp(suggestions[index]) }
-                .setNegativeButton(android.R.string.cancel, null)
+                .setTitle(R.string.app_cache_radar_freed_title)
+                .setMessage(getString(R.string.app_cache_radar_freed_body, freedFmt, before.displayName))
+                .setPositiveButton(R.string.app_cache_radar_share_btn) { _, _ -> shareApp(freed) }
+                .setNegativeButton(android.R.string.ok, null)
                 .show()
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun queryHeavyAppsStorage(): List<AppStorageFootprint> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return emptyList()
+        val statsManager = getSystemService(StorageStatsManager::class.java) ?: return emptyList()
+        val userHandle = Process.myUserHandle()
+        val launchableApps = packageManager.queryIntentActivities(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
+            0,
+        )
+        val seen = hashSetOf<String>()
+        val results = mutableListOf<AppStorageFootprint>()
+        for (resolveInfo in launchableApps) {
+            val appPackage = resolveInfo.activityInfo?.packageName ?: continue
+            if (appPackage == packageName || !seen.add(appPackage)) continue
+            val displayName = runCatching {
+                resolveInfo.loadLabel(packageManager).toString()
+            }.getOrDefault(appPackage)
+            val stats = runCatching {
+                statsManager.queryStatsForPackage(StorageManager.UUID_DEFAULT, appPackage, userHandle)
+            }.getOrNull() ?: continue
+            results.add(
+                AppStorageFootprint(
+                    packageName = appPackage,
+                    displayName = displayName,
+                    appBytes = stats.appBytes,
+                    dataBytes = stats.dataBytes,
+                    cacheBytes = stats.cacheBytes,
+                ),
+            )
+        }
+        return AppCacheRadarPlanner.rankHeavyApps(results)
+    }
+
+    private fun querySingleAppFootprint(appPackage: String, displayName: String): AppStorageFootprint? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        val statsManager = getSystemService(StorageStatsManager::class.java) ?: return null
+        val stats = runCatching {
+            statsManager.queryStatsForPackage(StorageManager.UUID_DEFAULT, appPackage, Process.myUserHandle())
+        }.getOrNull() ?: return null
+        return AppStorageFootprint(
+            packageName = appPackage,
+            displayName = displayName,
+            appBytes = stats.appBytes,
+            dataBytes = stats.dataBytes,
+            cacheBytes = stats.cacheBytes,
+        )
     }
 
     @Suppress("DEPRECATION")

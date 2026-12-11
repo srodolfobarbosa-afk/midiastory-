@@ -186,7 +186,7 @@ Total: %3$s</string>
     <string name="pro_unused_apps_disclosure_not_now">Nanti saja</string>
     <string name="pro_billing_terms_disclosure">Paket Bulanan dan Tahunan adalah langganan dengan perpanjangan otomatis melalui Google Play hingga dibatalkan. Anda dapat membatalkan kapan saja di Google Play Store sebelum tanggal perpanjangan. Paket Selamanya adalah pembayaran sekali beli.</string>
     <string name="pro_all_plans_include">Semua paket Pro mencakup:</string>
-    <string name="pro_benefit_h265_local">Kompresi video H.265 di perangkat</string>
+    <string name="pro_benefit_h265_local">Kecilkan video besar langsung di HP tanpa turun kualitas</string>
     <string name="quick_clean_title">Pembersihan Cepat</string>
     <string name="cleanup_dialog_subtitle_candidates">Tinjau file di bawah ini. Hapus centang file yang ingin disimpan, lalu pilih Pindahkan ke Sampah atau Hapus Permanen dengan konfirmasi Android.</string>
     <string name="cleanup_dialog_subtitle_fallback">Tidak ditemukan file di atas 10 MB. Berikut media terbesar di ponsel untuk ditinjau dan membantu mengosongkan ruang:</string>
@@ -328,7 +328,7 @@ Anda dapat memindai File Besar atau melihat semua file di tab File.</string>
     <string name="pro_plan_annual_title">Pro Tahunan</string>
     <string name="pro_plan_monthly_title">Pro Bulanan</string>
     <string name="pro_plan_lifetime_title">Pro Selamanya</string>
-    <string name="pro_plan_annual_description">Pemindaian SHA-256 global dan pembersihan batch tanpa batas.</string>
+    <string name="pro_plan_annual_description">Bersihkan foto duplikat &amp; buram, cache aplikasi berat, dan kompres video besar tanpa turun kualitas.</string>
     <string name="pro_plan_monthly_description">Akses penuh ke fitur Pro dengan fleksibilitas bulanan.</string>
     <string name="pro_plan_lifetime_description">Pembayaran sekali tanpa langganan. Akses permanen melalui Google Play Billing.</string>
     <string name="pro_featured_badge">Direkomendasikan</string>
@@ -441,4 +441,16 @@ Anda dapat memindai File Besar atau melihat semua file di tab File.</string>
     <string name="widget_clean">Bersihkan</string>
     <string name="widget_maria">Maria AI</string>
     <string name="on_device_label">Di perangkat</string>
+    <string name="app_cache_radar_title">Radar Aplikasi Berat &amp; Cache</string>
+    <string name="app_cache_radar_summary">%1$s cache aman ditemukan di %2$d aplikasi berat. Ketuk aplikasi untuk membersihkan dengan aman.</string>
+    <string name="app_cache_radar_row_meta">Cache aman: %1$s · Data: %2$s</string>
+    <string name="app_cache_radar_shield_title">Perisai Anti-Salah Hapus · %1$s</string>
+    <string name="app_cache_radar_shield_message">Disarankan: Penyimpanan &amp; cache → Hapus cache (%1$s aman, akun &amp; file tetap utuh).</string>
+    <string name="app_cache_radar_shield_sensitive">Peringatan: JANGAN ketuk Hapus penyimpanan di %1$s — login, chat, atau tab bisa terhapus.</string>
+    <string name="app_cache_radar_shield_archive">Tips (Android 15): gunakan Arsipkan untuk aplikasi jarang dipakai agar hemat ruang.</string>
+    <string name="app_cache_radar_open_settings">Buka Penyimpanan Aplikasi</string>
+    <string name="app_cache_radar_freed_title">Ruang berhasil dibebaskan!</string>
+    <string name="app_cache_radar_freed_body">Anda baru saja membebaskan %1$s dari %2$s.</string>
+    <string name="app_cache_radar_share_btn">Bagikan hasil</string>
+    <string name="app_cache_radar_unused_btn">Aplikasi tak terpakai 90+ hari (%1$d)</string>
 </resources>

@@ -186,7 +186,7 @@ Total : %3$s</string>
     <string name="pro_unused_apps_disclosure_not_now">Pas maintenant</string>
     <string name="pro_billing_terms_disclosure">Les offres Mensuelle et Annuelle sont des abonnements à renouvellement automatique via Google Play jusqu’à résiliation. Vous pouvez annuler à tout moment dans le Google Play Store avant la date de renouvellement. L’offre À vie est un paiement unique.</string>
     <string name="pro_all_plans_include">Tous les forfaits Pro incluent :</string>
-    <string name="pro_benefit_h265_local">Compression vidéo H.265 sur l’appareil</string>
+    <string name="pro_benefit_h265_local">Réduire les vidéos lourdes sur l’appareil sans perte de qualité</string>
     <string name="quick_clean_title">Nettoyage Rapide</string>
     <string name="cleanup_dialog_subtitle_candidates">Vérifiez les fichiers trouvés ci-dessous. Décochez ceux à garder et choisissez Corbeille ou Suppression Définitive (avec confirmation Android).</string>
     <string name="cleanup_dialog_subtitle_fallback">Aucun fichier unique de plus de 10 Mo trouvé. Voici les fichiers les plus volumineux de votre téléphone pour libérer de l’espace maintenant :</string>
@@ -326,7 +326,7 @@ Total : %3$s</string>
     <string name="pro_plan_annual_title">Pro annuel</string>
     <string name="pro_plan_monthly_title">Pro mensuel</string>
     <string name="pro_plan_lifetime_title">Pro à vie</string>
-    <string name="pro_plan_annual_description">Analyse SHA-256 globale et nettoyage par lots illimité.</string>
+    <string name="pro_plan_annual_description">Nettoyez photos en double ou floues, cache des applis lourdes et réduisez vos vidéos sans perte.</string>
     <string name="pro_plan_monthly_description">Accès complet aux fonctionnalités Pro avec une formule mensuelle flexible.</string>
     <string name="pro_plan_lifetime_description">Paiement unique, sans abonnement. Accès permanent via Google Play Billing.</string>
     <string name="pro_featured_badge">Recommandé</string>
@@ -439,4 +439,16 @@ Total : %3$s</string>
     <string name="widget_clean">Nettoyer</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">Sur l’appareil</string>
+    <string name="app_cache_radar_title">Radar d’Applis Lourdes &amp; Cache</string>
+    <string name="app_cache_radar_summary">%1$s de cache sûr trouvés dans %2$d applis lourdes. Touchez une appli pour nettoyer sans risque.</string>
+    <string name="app_cache_radar_row_meta">Cache sûr : %1$s · Données : %2$s</string>
+    <string name="app_cache_radar_shield_title">Bouclier Anti-Erreur · %1$s</string>
+    <string name="app_cache_radar_shield_message">Recommandé : Stockage et cache → Vider le cache (%1$s sûrs, garde vos comptes et fichiers).</string>
+    <string name="app_cache_radar_shield_sensitive">Attention : NE touchez PAS Effacer le stockage sur %1$s — cela efface connexions, chats ou onglets.</string>
+    <string name="app_cache_radar_shield_archive">Astuce (Android 15) : utilisez Archiver pour les applis inutilisées sans perdre vos données.</string>
+    <string name="app_cache_radar_open_settings">Ouvrir le stockage</string>
+    <string name="app_cache_radar_freed_title">Espace libéré !</string>
+    <string name="app_cache_radar_freed_body">Vous venez de libérer %1$s sur %2$s.</string>
+    <string name="app_cache_radar_share_btn">Partager le résultat</string>
+    <string name="app_cache_radar_unused_btn">Applis inutilisées 90 j+ (%1$d)</string>
 </resources>

@@ -186,7 +186,7 @@
     <string name="pro_unused_apps_disclosure_not_now">ليس الآن</string>
     <string name="pro_billing_terms_disclosure">الخطتان الشهرية والسنوية هما اشتراكان يتجددان تلقائياً عبر Google Play حتى يتم إلغاؤهما. يمكنك الإلغاء في أي وقت من متجر Google Play قبل تاريخ التجديد. خطة مدى الحياة تُدفع لمرة واحدة فقط.</string>
     <string name="pro_all_plans_include">تتضمن جميع خطط Pro:</string>
-    <string name="pro_benefit_h265_local">ضغط الفيديو محليًا بتنسيق H.265</string>
+    <string name="pro_benefit_h265_local">ضغط الفيديوهات الكبيرة على جهازك دون فقدان الجودة</string>
     <string name="quick_clean_title">تنظيف سريع</string>
     <string name="cleanup_dialog_subtitle_candidates">راجع الملفات أدناه. أزل التحديد عما تريد الاحتفاظ به، ثم اختر النقل إلى المهملات أو الحذف النهائي بتأكيد Android الرسمي.</string>
     <string name="cleanup_dialog_subtitle_fallback">لم يتم العثور على ملف منفرد أكبر من 10 MB. هذه أكبر ملفات الوسائط على هاتفك لتراجعها وتحرر مساحة الآن:</string>
@@ -328,7 +328,7 @@
     <string name="pro_plan_annual_title">Pro سنوي</string>
     <string name="pro_plan_monthly_title">Pro شهري</string>
     <string name="pro_plan_lifetime_title">Pro مدى الحياة</string>
-    <string name="pro_plan_annual_description">فحص SHA-256 شامل وتنظيف مجموعات بلا حدود.</string>
+    <string name="pro_plan_annual_description">نظّف الصور المكررة والضبابية وذاكرة التطبيقات الثقيلة واضغط الفيديوهات الكبيرة دون فقدان الجودة.</string>
     <string name="pro_plan_monthly_description">وصول كامل إلى ميزات Pro مع مرونة شهرية.</string>
     <string name="pro_plan_lifetime_description">دفعة واحدة بلا اشتراك. وصول دائم عبر Google Play Billing.</string>
     <string name="pro_featured_badge">موصى به</string>
@@ -441,4 +441,16 @@
     <string name="widget_clean">تنظيف</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">على الجهاز</string>
+    <string name="app_cache_radar_title">رادار التطبيقات الثقيلة والكاش</string>
+    <string name="app_cache_radar_summary">تم العثور على %1$s من الكاش الآمن في %2$d تطبيقًا ثقيلًا. اضغط للتنظيف بأمان.</string>
+    <string name="app_cache_radar_row_meta">كاش آمن: %1$s · بيانات: %2$s</string>
+    <string name="app_cache_radar_shield_title">درع الحماية · %1$s</string>
+    <string name="app_cache_radar_shield_message">موصى به: التخزين والكاش ← مسح ذاكرة التخزين المؤقت (%1$s آمن ويحفظ حساباتك وملفاتك).</string>
+    <string name="app_cache_radar_shield_sensitive">تنبيه: لا تضغط مسح مساحة التخزين في %1$s حتى لا تفقد تسجيل الدخول أو المحادثات.</string>
+    <string name="app_cache_radar_shield_archive">نصيحة (Android 15): يمكنك أرشفة التطبيقات غير المستخدمة لتوفير المساحة دون فقدان بياناتك.</string>
+    <string name="app_cache_radar_open_settings">فتح تخزين التطبيق</string>
+    <string name="app_cache_radar_freed_title">تم تحرير المساحة!</string>
+    <string name="app_cache_radar_freed_body">حررت للتو %1$s من تطبيق %2$s.</string>
+    <string name="app_cache_radar_share_btn">مشاركة النتيجة</string>
+    <string name="app_cache_radar_unused_btn">تطبيقات غير مستخدمة منذ 90 يومًا (%1$d)</string>
 </resources>

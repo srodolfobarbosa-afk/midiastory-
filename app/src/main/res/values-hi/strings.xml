@@ -186,7 +186,7 @@
     <string name="pro_unused_apps_disclosure_not_now">अभी नहीं</string>
     <string name="pro_billing_terms_disclosure">मासिक और वार्षिक प्लान Google Play के माध्यम से रद्द किए जाने तक स्वतः नवीनीकृत होने वाली सदस्यताएँ हैं। आप नवीनीकरण तिथि से पहले कभी भी Google Play Store में रद्द कर सकते हैं। लाइफटाइम प्लान एक बार का भुगतान है।</string>
     <string name="pro_all_plans_include">सभी Pro प्लान में शामिल है:</string>
-    <string name="pro_benefit_h265_local">डिवाइस पर H.265 वीडियो कंप्रेशन</string>
+    <string name="pro_benefit_h265_local">क्वालिटी खोए बिना बड़े वीडियो फ़ोन पर ही छोटे करें</string>
     <string name="quick_clean_title">त्वरित सफ़ाई</string>
     <string name="cleanup_dialog_subtitle_candidates">नीचे मिली फ़ाइलों की समीक्षा करें। जिन्हें रखना है उन्हें अनचेक करें और ट्रैश या स्थायी रूप से हटाएँ चुनें।</string>
     <string name="cleanup_dialog_subtitle_fallback">10 MB से बड़ी कोई फ़ाइल नहीं मिली। तुरंत जगह खाली करने के लिए आपके फ़ोन की सबसे बड़ी मीडिया फ़ाइलें यहाँ हैं:</string>
@@ -326,7 +326,7 @@
     <string name="pro_plan_annual_title">वार्षिक Pro</string>
     <string name="pro_plan_monthly_title">मासिक Pro</string>
     <string name="pro_plan_lifetime_title">आजीवन Pro</string>
-    <string name="pro_plan_annual_description">वैश्विक SHA-256 स्कैन और असीमित बैच सफ़ाई।</string>
+    <string name="pro_plan_annual_description">डुप्लिकेट व धुंधली फ़ोटो, भारी ऐप कैश साफ़ करें और बड़े वीडियो बिना क्वालिटी खोए छोटे करें।</string>
     <string name="pro_plan_monthly_description">मासिक सुविधा के साथ सभी Pro सुविधाओं का पूरा उपयोग।</string>
     <string name="pro_plan_lifetime_description">बिना सदस्यता का एकमुश्त भुगतान। Google Play Billing से स्थायी पहुँच।</string>
     <string name="pro_featured_badge">अनुशंसित</string>
@@ -439,4 +439,16 @@
     <string name="widget_clean">साफ़ करें</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">डिवाइस पर</string>
+    <string name="app_cache_radar_title">भारी ऐप्स और कैश रडार</string>
+    <string name="app_cache_radar_summary">%2$d भारी ऐप्स में %1$s सुरक्षित कैश मिला। सुरक्षित साफ़ करने के लिए ऐप पर टैप करें।</string>
+    <string name="app_cache_radar_row_meta">सुरक्षित कैश: %1$s · डेटा: %2$s</string>
+    <string name="app_cache_radar_shield_title">सुरक्षा शील्ड · %1$s</string>
+    <string name="app_cache_radar_shield_message">सुझाव: स्टोरेज → कैश साफ़ करें (%1$s सुरक्षित, लॉगिन और फ़ाइलें सुरक्षित रहेंगी)।</string>
+    <string name="app_cache_radar_shield_sensitive">चेतावनी: %1$s में स्टोरेज साफ़ करें न दबाएँ — इससे लॉगिन, चैट या टैब मिट सकते हैं।</string>
+    <string name="app_cache_radar_shield_archive">टिप (Android 15): कम उपयोग होने वाले ऐप्स को आर्काइव करके जगह बचाएँ।</string>
+    <string name="app_cache_radar_open_settings">ऐप स्टोरेज खोलें</string>
+    <string name="app_cache_radar_freed_title">जगह खाली हुई!</string>
+    <string name="app_cache_radar_freed_body">आपने %2$s से %1$s खाली कर दिए।</string>
+    <string name="app_cache_radar_share_btn">परिणाम शेयर करें</string>
+    <string name="app_cache_radar_unused_btn">90 दिनों से अप्रयुक्त ऐप्स (%1$d)</string>
 </resources>

@@ -186,7 +186,7 @@
     <string name="pro_unused_apps_disclosure_not_now">暂不</string>
     <string name="pro_billing_terms_disclosure">月度与年度方案为通过 Google Play 自动续订的订阅服务，直至取消为止。您可在续订日期前随时在 Google Play 商店中取消。终身方案为一次性买断付款。</string>
     <string name="pro_all_plans_include">所有 Pro 方案均包含：</string>
-    <string name="pro_benefit_h265_local">在设备上进行 H.265 视频压缩</string>
+    <string name="pro_benefit_h265_local">在本地无损压缩大体积视频，释放更多空间</string>
     <string name="quick_clean_title">快速清理</string>
     <string name="cleanup_dialog_subtitle_candidates">请检查下方找到的文件。取消勾选要保留的项目，然后选择移至回收站或永久删除（带 Android 官方确认）。</string>
     <string name="cleanup_dialog_subtitle_fallback">未找到大于 10 MB 的单个文件。已为您列出手机中最大的媒体文件，可立即勾选并释放空间：</string>
@@ -326,7 +326,7 @@
     <string name="pro_plan_annual_title">Pro 年度版</string>
     <string name="pro_plan_monthly_title">Pro 月度版</string>
     <string name="pro_plan_lifetime_title">Pro 终身版</string>
-    <string name="pro_plan_annual_description">全局 SHA-256 扫描和不限量批量清理。</string>
+    <string name="pro_plan_annual_description">清理重复与模糊照片、臃肿应用缓存，并在本地无损压缩大体积视频。</string>
     <string name="pro_plan_monthly_description">灵活月付，使用全部 Pro 功能。</string>
     <string name="pro_plan_lifetime_description">一次性付款，无需订阅。通过 Google Play Billing 永久使用。</string>
     <string name="pro_featured_badge">推荐</string>
@@ -439,4 +439,16 @@
     <string name="widget_clean">清理</string>
     <string name="widget_maria">Maria AI</string>
     <string name="on_device_label">在设备上</string>
+    <string name="app_cache_radar_title">臃肿应用与缓存雷达</string>
+    <string name="app_cache_radar_summary">在 %2$d 个大体积应用中发现 %1$s 安全缓存，点击即可安全清理。</string>
+    <string name="app_cache_radar_row_meta">安全缓存：%1$s · 数据：%2$s</string>
+    <string name="app_cache_radar_shield_title">防误删护盾 · %1$s</string>
+    <string name="app_cache_radar_shield_message">推荐：存储和缓存 → 清除缓存（%1$s 安全释放，不退出登录也不删文件）。</string>
+    <string name="app_cache_radar_shield_sensitive">注意：请勿点击 %1$s 的“清除存储空间”，否则会清除登录状态或聊天记录。</string>
+    <string name="app_cache_radar_shield_archive">提示 (Android 15)：对长期未用的应用可使用“归档”来释放空间。</string>
+    <string name="app_cache_radar_open_settings">打开应用存储设置</string>
+    <string name="app_cache_radar_freed_title">空间已释放！</string>
+    <string name="app_cache_radar_freed_body">您刚刚从 %2$s 释放了 %1$s。</string>
+    <string name="app_cache_radar_share_btn">分享成果</string>
+    <string name="app_cache_radar_unused_btn">90天未使用的应用 (%1$d)</string>
 </resources>

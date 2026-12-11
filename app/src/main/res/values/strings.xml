@@ -186,7 +186,7 @@ Total: %3$s</string>
     <string name="pro_unused_apps_disclosure_not_now">Not now</string>
     <string name="pro_billing_terms_disclosure">Monthly and Annual plans are subscriptions with automatic renewal via Google Play until cancelled. You can cancel anytime in Google Play Store before the renewal date. The Lifetime plan is a one-time payment.</string>
     <string name="pro_all_plans_include">All Pro plans include:</string>
-    <string name="pro_benefit_h265_local">On-device H.265 video compression</string>
+    <string name="pro_benefit_h265_local">Shrink heavy videos locally without losing quality</string>
     <string name="quick_clean_title">Quick Cleanup</string>
     <string name="cleanup_dialog_subtitle_candidates">Review the files found below. Uncheck anything you want to keep and choose Move to Trash or Delete Permanently (with official Android confirmation).</string>
     <string name="cleanup_dialog_subtitle_fallback">No single file over 10 MB was found. Here are the largest media files on your phone so you can check and free up space right now:</string>
@@ -329,7 +329,7 @@ Total: %3$s</string>
     <string name="pro_plan_annual_title">Annual Pro</string>
     <string name="pro_plan_monthly_title">Monthly Pro</string>
     <string name="pro_plan_lifetime_title">Lifetime Pro</string>
-    <string name="pro_plan_annual_description">Global SHA-256 scan and unlimited batch cleanup.</string>
+    <string name="pro_plan_annual_description">Clean exact duplicates, blurry photos, bloated app cache, and compress heavy videos locally.</string>
     <string name="pro_plan_monthly_description">Full access to Pro features with monthly flexibility.</string>
     <string name="pro_plan_lifetime_description">One-time payment with no subscription. Permanent access through Google Play Billing.</string>
     <string name="pro_featured_badge">Recommended</string>
@@ -439,4 +439,16 @@ Total: %3$s</string>
     <string name="widget_clean">Limpar</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">On-device</string>
+    <string name="app_cache_radar_title">Heavy Apps &amp; Cache Radar</string>
+    <string name="app_cache_radar_summary">%1$s of safe cache found across %2$d heavy apps. Tap an app to clean safely.</string>
+    <string name="app_cache_radar_row_meta">Safe cache: %1$s · Data: %2$s</string>
+    <string name="app_cache_radar_shield_title">Safe Cache Shield · %1$s</string>
+    <string name="app_cache_radar_shield_message">Recommended: tap Storage &amp; cache → Clear cache (%1$s safe, keeps all logins and files).</string>
+    <string name="app_cache_radar_shield_sensitive">Warning: do NOT tap Clear storage on %1$s — it erases logins, chats, or local browser tabs.</string>
+    <string name="app_cache_radar_shield_archive">Tip (Android 15): for apps you rarely use, tap Archive to free space while keeping your data.</string>
+    <string name="app_cache_radar_open_settings">Open App Storage</string>
+    <string name="app_cache_radar_freed_title">Space freed!</string>
+    <string name="app_cache_radar_freed_body">You just freed %1$s from %2$s.</string>
+    <string name="app_cache_radar_share_btn">Share result</string>
+    <string name="app_cache_radar_unused_btn">Apps unused for 90+ days (%1$d)</string>
 </resources>

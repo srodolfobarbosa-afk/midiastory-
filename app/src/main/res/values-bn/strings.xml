@@ -186,7 +186,7 @@
     <string name="pro_unused_apps_disclosure_not_now">এখন নয়</string>
     <string name="pro_billing_terms_disclosure">মাসিক ও বার্ষিক প্ল্যান হলো সাবস্ক্রিপশন যা বাতিল না করা পর্যন্ত Google Play-এর মাধ্যমে স্বয়ংক্রিয়ভাবে নবায়ন হয়। নবায়নের তারিখের আগে যেকোনো সময় Google Play Store থেকে বাতিল করতে পারবেন। লাইফটাইম প্ল্যান এককালীন পেমেন্ট।</string>
     <string name="pro_all_plans_include">সব Pro প্ল্যানে রয়েছে:</string>
-    <string name="pro_benefit_h265_local">ডিভাইসে H.265 ভিডিও কমপ্রেশন</string>
+    <string name="pro_benefit_h265_local">কোয়ালিটি না হারিয়ে ফোনেই বড় ভিডিও ছোট করুন</string>
     <string name="quick_clean_title">দ্রুত ক্লিনআপ</string>
     <string name="cleanup_dialog_subtitle_candidates">নিচে পাওয়া ফাইল পর্যালোচনা করুন। রাখতে চান এমন ফাইলের টিক তুলে দিন, তারপর ট্র্যাশে সরানো বা Android-এর নিশ্চিতকরণসহ স্থায়ীভাবে মুছে ফেলা বেছে নিন।</string>
     <string name="cleanup_dialog_subtitle_fallback">১০ MB-এর বেশি কোনো একক ফাইল পাওয়া যায়নি। এখন পর্যালোচনা করে জায়গা খালি করতে ফোনের বড় মিডিয়া ফাইলগুলো দেখুন:</string>
@@ -328,7 +328,7 @@
     <string name="pro_plan_annual_title">Pro বার্ষিক প্ল্যান</string>
     <string name="pro_plan_monthly_title">Pro মাসিক প্ল্যান</string>
     <string name="pro_plan_lifetime_title">Pro আজীবন প্ল্যান</string>
-    <string name="pro_plan_annual_description">সম্পূর্ণ SHA-256 স্ক্যান ও সীমাহীন ব্যাচ পরিষ্কার।</string>
+    <string name="pro_plan_annual_description">ডুপ্লিকেট ও ঝাপসা ছবি, ভারী অ্যাপের ক্যাশ পরিষ্কার করুন এবং কোয়ালিটি না হারিয়ে বড় ভিডিও ছোট করুন।</string>
     <string name="pro_plan_monthly_description">মাসিক নমনীয়তায় Pro-এর সব সুবিধা ব্যবহার করুন।</string>
     <string name="pro_plan_lifetime_description">সাবস্ক্রিপশন ছাড়া এককালীন পেমেন্ট। Google Play Billing-এর মাধ্যমে স্থায়ী অ্যাক্সেস।</string>
     <string name="pro_featured_badge">প্রস্তাবিত</string>
@@ -441,4 +441,16 @@
     <string name="widget_clean">পরিষ্কার</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">ডিভাইসে</string>
+    <string name="app_cache_radar_title">ভারী অ্যাপ ও ক্যাশ রাডার</string>
+    <string name="app_cache_radar_summary">%2$dটি ভারী অ্যাপে %1$s নিরাপদ ক্যাশ পাওয়া গেছে। নিরাপদে পরিষ্কার করতে ট্যাপ করুন।</string>
+    <string name="app_cache_radar_row_meta">নিরাপদ ক্যাশ: %1$s · ডেটা: %2$s</string>
+    <string name="app_cache_radar_shield_title">নিরাপত্তা শিল্ড · %1$s</string>
+    <string name="app_cache_radar_shield_message">পরামর্শ: স্টোরেজ → ক্যাশ পরিষ্কার করুন (%1$s নিরাপদ, লগইন ও ফাইল অক্ষত থাকবে)।</string>
+    <string name="app_cache_radar_shield_sensitive">সতর্কতা: %1$s-এ স্টোরেজ মুছুন চাপবেন না — এতে লগইন, চ্যাট বা ট্যাব মুছে যাবে।</string>
+    <string name="app_cache_radar_shield_archive">টিপস (Android 15): অব্যবহৃত অ্যাপ আর্কাইভ করে ডেটা রেখেই জায়গা বাঁচান।</string>
+    <string name="app_cache_radar_open_settings">অ্যাপ স্টোরেজ খুলুন</string>
+    <string name="app_cache_radar_freed_title">জায়গা খালি হয়েছে!</string>
+    <string name="app_cache_radar_freed_body">আপনি %2$s থেকে %1$s খালি করেছেন।</string>
+    <string name="app_cache_radar_share_btn">ফলাফল শেয়ার করুন</string>
+    <string name="app_cache_radar_unused_btn">৯০+ দিন অব্যবহৃত অ্যাপ (%1$d)</string>
 </resources>

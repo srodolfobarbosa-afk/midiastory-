@@ -186,7 +186,7 @@
     <string name="pro_unused_apps_disclosure_not_now">Не сейчас</string>
     <string name="pro_billing_terms_disclosure">Месячный и Годовой тарифы — это подписки с автоматическим продлением через Google Play до момента отмены. Отменить подписку можно в любое время в Google Play Store до даты продления. Тариф «Навсегда» оплачивается один раз.</string>
     <string name="pro_all_plans_include">Во все планы Pro входят:</string>
-    <string name="pro_benefit_h265_local">Сжатие видео H.265 на устройстве</string>
+    <string name="pro_benefit_h265_local">Сжатие тяжёлых видео на устройстве без потери качества</string>
     <string name="quick_clean_title">Быстрая Очистка</string>
     <string name="cleanup_dialog_subtitle_candidates">Просмотрите файлы, найденные ниже. Снимите флажки со всего, что хотите сохранить, и выберите «Переместить в корзину» или «Удалить навсегда» (с официальным подтверждением Android).</string>
     <string name="cleanup_dialog_subtitle_fallback">Ни одного файла размером более 10 МБ не обнаружено. Вот самые большие медиафайлы на вашем телефоне, которые вы можете проверить и освободить место прямо сейчас:</string>
@@ -328,7 +328,7 @@
     <string name="pro_plan_annual_title">Pro на год</string>
     <string name="pro_plan_monthly_title">Pro на месяц</string>
     <string name="pro_plan_lifetime_title">Pro навсегда</string>
-    <string name="pro_plan_annual_description">Полное сканирование SHA-256 и неограниченная пакетная очистка.</string>
+    <string name="pro_plan_annual_description">Очищайте дубликаты, размытые фото, тяжёлый кэш приложений и сжимайте видео без потери качества.</string>
     <string name="pro_plan_monthly_description">Полный доступ к Pro с помесячной оплатой.</string>
     <string name="pro_plan_lifetime_description">Разовый платёж без подписки. Постоянный доступ через Google Play Billing.</string>
     <string name="pro_featured_badge">Рекомендуем</string>
@@ -441,4 +441,16 @@
     <string name="widget_clean">Очистить</string>
     <string name="widget_maria">Maria AI</string>
     <string name="on_device_label">На устройстве</string>
+    <string name="app_cache_radar_title">Радар тяжёлых приложений и кэша</string>
+    <string name="app_cache_radar_summary">Найдено %1$s безопасного кэша в %2$d приложениях. Нажмите для безопасной очистки.</string>
+    <string name="app_cache_radar_row_meta">Безопасный кэш: %1$s · Данные: %2$s</string>
+    <string name="app_cache_radar_shield_title">Защита от случайного удаления · %1$s</string>
+    <string name="app_cache_radar_shield_message">Рекомендуем: Хранилище и кэш → Очистить кэш (%1$s безопасно, аккаунты сохранятся).</string>
+    <string name="app_cache_radar_shield_sensitive">Внимание: НЕ нажимайте «Очистить хранилище» в %1$s — это удалит входы, чаты или вкладки.</string>
+    <string name="app_cache_radar_shield_archive">Совет (Android 15): используйте «Архивировать» для редких приложений без потери данных.</string>
+    <string name="app_cache_radar_open_settings">Открыть хранилище</string>
+    <string name="app_cache_radar_freed_title">Место освобождено!</string>
+    <string name="app_cache_radar_freed_body">Вы освободили %1$s в приложении %2$s.</string>
+    <string name="app_cache_radar_share_btn">Поделиться результатом</string>
+    <string name="app_cache_radar_unused_btn">Неиспользуемые 90+ дней (%1$d)</string>
 </resources>

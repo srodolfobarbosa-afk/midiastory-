@@ -186,7 +186,7 @@ Total: %3$s</string>
     <string name="pro_unused_apps_disclosure_not_now">Ahora no</string>
     <string name="pro_billing_terms_disclosure">Los planes Mensual y Anual son suscripciones con renovación automática a través de Google Play hasta que se cancelen. Puedes cancelar en cualquier momento en Google Play Store antes de la fecha de renovación. El plan Vitalicio es un pago único.</string>
     <string name="pro_all_plans_include">Todos los planes Pro incluyen:</string>
-    <string name="pro_benefit_h265_local">Compresión de vídeo H.265 en el dispositivo</string>
+    <string name="pro_benefit_h265_local">Reducir videos pesados en tu teléfono sin perder calidad</string>
     <string name="quick_clean_title">Limpieza Rápida</string>
     <string name="cleanup_dialog_subtitle_candidates">Revisa los archivos encontrados. Desmarca lo que quieras conservar y elige mover a la papelera o eliminar definitivamente con la confirmación oficial de Android.</string>
     <string name="cleanup_dialog_subtitle_fallback">No se encontró ningún archivo individual de más de 10 MB. Estos son los archivos multimedia más grandes para que los revises y liberes espacio:</string>
@@ -328,7 +328,7 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="pro_plan_annual_title">Pro Anual</string>
     <string name="pro_plan_monthly_title">Pro Mensual</string>
     <string name="pro_plan_lifetime_title">Pro de por vida</string>
-    <string name="pro_plan_annual_description">Análisis global SHA-256 y limpieza por lotes ilimitada.</string>
+    <string name="pro_plan_annual_description">Limpia fotos repetidas y borrosas, caché de apps pesadas y reduce videos grandes sin perder calidad.</string>
     <string name="pro_plan_monthly_description">Acceso completo a las funciones Pro con flexibilidad mensual.</string>
     <string name="pro_plan_lifetime_description">Pago único, sin suscripción. Acceso permanente mediante Google Play Billing.</string>
     <string name="pro_featured_badge">Recomendado</string>
@@ -441,4 +441,16 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="widget_clean">Limpiar</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">En el dispositivo</string>
+    <string name="app_cache_radar_title">Radar de Apps Pesadas y Caché</string>
+    <string name="app_cache_radar_summary">%1$s de caché segura en %2$d apps pesadas. Toca una app para limpiar sin riesgos.</string>
+    <string name="app_cache_radar_row_meta">Caché segura: %1$s · Datos: %2$s</string>
+    <string name="app_cache_radar_shield_title">Escudo Anti-Accidentes · %1$s</string>
+    <string name="app_cache_radar_shield_message">Recomendado: toca Almacenamiento → Borrar caché (%1$s seguros, conserva sesiones y archivos).</string>
+    <string name="app_cache_radar_shield_sensitive">Atención: NO toques Borrar almacenamiento en %1$s — borra sesiones, chats o pestañas guardadas.</string>
+    <string name="app_cache_radar_shield_archive">Consejo (Android 15): para apps sin uso, usa Archivar para liberar espacio sin perder datos.</string>
+    <string name="app_cache_radar_open_settings">Abrir Almacenamiento</string>
+    <string name="app_cache_radar_freed_title">¡Espacio liberado!</string>
+    <string name="app_cache_radar_freed_body">Acabas de liberar %1$s en %2$s.</string>
+    <string name="app_cache_radar_share_btn">Compartir logro</string>
+    <string name="app_cache_radar_unused_btn">Apps sin uso por 90 días (%1$d)</string>
 </resources>

@@ -60,7 +60,7 @@ const EMOJI_IN_HEADLINE_RX = /[\p{Extended_Pictographic}]/u;
 export const LISTINGS_15_V290 = {
   "pt-BR": {
     title: "Midiastore: Limpar Espaço",
-    shortDescription: "Limpador leve (< 7 MB): duplicatas SHA-256, vídeos grandes e revisão segura.",
+    shortDescription: "Limpe WhatsApp, vídeos grandes, cache de apps e fotos repetidas com IA offline.",
     fullDescription:
       "Midiastore é um limpador de armazenamento para Android ultraleve (menos de 7 MB), rápido e 100% transparente, com análise local no seu aparelho.\n\n" +
       "O QUE O MIDIASTORE FAZ DE VERDADE:\n" +

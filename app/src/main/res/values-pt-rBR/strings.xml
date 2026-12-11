@@ -186,7 +186,7 @@ Total: %3$s</string>
     <string name="pro_unused_apps_disclosure_not_now">Agora não</string>
     <string name="pro_billing_terms_disclosure">Os planos Mensal e Anual são assinaturas com renovação automática pela Google Play até o cancelamento. Você pode cancelar a qualquer momento na Google Play Store antes da data de renovação. O plano Vitalício é pagamento único.</string>
     <string name="pro_all_plans_include">Todos os planos Pro incluem:</string>
-    <string name="pro_benefit_h265_local">Compressão de vídeo H.265 no aparelho</string>
+    <string name="pro_benefit_h265_local">Encolher vídeos pesados no aparelho sem perder qualidade</string>
     <string name="quick_clean_title">Limpeza Rápida</string>
     <string name="cleanup_dialog_subtitle_candidates">Revise os arquivos encontrados abaixo. Desmarque o que quiser manter e escolha Lixeira ou Exclusão Definitiva (com confirmação oficial do Android).</string>
     <string name="cleanup_dialog_subtitle_fallback">Nenhum arquivo único acima de 10 MB foi encontrado. Listamos as maiores mídias do seu aparelho para você marcar e liberar espaço agora:</string>
@@ -326,7 +326,7 @@ Total: %3$s</string>
     <string name="pro_plan_annual_title">Pro Anual</string>
     <string name="pro_plan_monthly_title">Pro Mensal</string>
     <string name="pro_plan_lifetime_title">Pro Vitalício</string>
-    <string name="pro_plan_annual_description">Varredura global SHA-256 e limpeza em lote ilimitada.</string>
+    <string name="pro_plan_annual_description">Limpe fotos repetidas e borradas, cache de apps inchados e encolha vídeos pesados sem perder qualidade.</string>
     <string name="pro_plan_monthly_description">Acesso completo aos recursos Pro com flexibilidade mensal.</string>
     <string name="pro_plan_lifetime_description">Pagamento único, sem assinatura. Acesso permanente pelo Google Play Billing.</string>
     <string name="pro_featured_badge">Recomendado</string>
@@ -439,4 +439,16 @@ Total: %3$s</string>
     <string name="widget_clean">Limpar</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">No aparelho</string>
+    <string name="app_cache_radar_title">Radar de Apps Inchados &amp; Cache</string>
+    <string name="app_cache_radar_summary">%1$s de cache seguro encontrados em %2$d apps pesados. Toque em um app para limpar com segurança.</string>
+    <string name="app_cache_radar_row_meta">Cache seguro: %1$s · Dados: %2$s</string>
+    <string name="app_cache_radar_shield_title">Escudo Anti-Acidente · %1$s</string>
+    <string name="app_cache_radar_shield_message">Recomendado: toque em Armazenamento → Limpar cache (%1$s seguros, não desloga nem apaga arquivos).</string>
+    <string name="app_cache_radar_shield_sensitive">Atenção: NÃO toque em Limpar armazenamento em %1$s — isso apaga logins, conversas ou abas salvas.</string>
+    <string name="app_cache_radar_shield_archive">Dica (Android 15): para apps parados, use Arquivar para liberar espaço sem perder seus dados.</string>
+    <string name="app_cache_radar_open_settings">Abrir Armazenamento do App</string>
+    <string name="app_cache_radar_freed_title">Espaço liberado!</string>
+    <string name="app_cache_radar_freed_body">Você acabou de liberar %1$s no app %2$s.</string>
+    <string name="app_cache_radar_share_btn">Compartilhar conquista</string>
+    <string name="app_cache_radar_unused_btn">Apps sem uso há 90 dias (%1$d)</string>
 </resources>
