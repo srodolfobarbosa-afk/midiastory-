@@ -22,7 +22,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.Environment
-import android.os.Process
 import android.os.StatFs
 import android.os.SystemClock
 import android.provider.Settings
@@ -5689,3 +5688,4 @@ class MainActivity : AppCompatActivity() {
             setStroke(dp(6), strokeColor)
         }
 }
+
