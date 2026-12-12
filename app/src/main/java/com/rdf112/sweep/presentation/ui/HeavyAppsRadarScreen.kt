@@ -100,12 +100,11 @@ fun HeavyAppsRadarScreen(
                 )
             }
             Text(
-                text = stringResource(R.string.app_cache_radar_title),
+                text = stringResource(R.string.home_card_apps_battery_title),
                 color = MidiastoreColors.TextPrimary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
                 modifier = Modifier.weight(1f),
             )
         }

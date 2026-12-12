@@ -35,7 +35,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -71,7 +70,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.rdf112.sweep.R
-import com.rdf112.sweep.data.assistant.LocalLlmModel
 import com.rdf112.sweep.data.assistant.OnDeviceCommandRecognizer
 import com.rdf112.sweep.data.memory.IndexedDocument
 import com.rdf112.sweep.domain.assistant.LocalCommand
@@ -102,7 +100,6 @@ fun MariaChatScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsState()
-    val modelState by viewModel.modelState.collectAsState()
     val context = LocalContext.current
     val recognizer = remember(context) { OnDeviceCommandRecognizer(context) }
     val searchSuggestion = stringResource(R.string.memory_search_hint)
@@ -128,8 +125,6 @@ fun MariaChatScreen(
         }
     }
     var proOfferDismissed by remember { mutableStateOf(false) }
-    var selectedModel by remember { mutableStateOf(viewModel.recommendedModel) }
-    var showModelPanel by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val speechScope = rememberCoroutineScope()
     val content = MaterialTheme.colorScheme
@@ -177,25 +172,22 @@ fun MariaChatScreen(
                 Text(
                     text = stringResource(R.string.app_name),
                     color = content.onBackground,
-                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
                 )
-                val installed = modelState.installedModel
-                val subtitleLabel = if (installed != null) {
-                    val modelTag = if (installed == LocalLlmModel.QWEN_17B) "Qwen3 1.7B" else "Qwen3 0.6B"
-                    "$modelTag · ${stringResource(R.string.on_device_label)}"
-                } else {
-                    stringResource(R.string.maria_local_ai_download)
-                }
                 Text(
-                    text = subtitleLabel,
+                    text = stringResource(R.string.on_device_label),
                     color = content.primary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
-                    modifier = Modifier.clickable { showModelPanel = !showModelPanel },
+                )
+                Text(
+                    text = stringResource(R.string.maria_ai_disclaimer),
+                    color = content.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 2,
                 )
             }
             IconButton(
@@ -220,128 +212,10 @@ fun MariaChatScreen(
                     }
                 },
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .background(content.primary.copy(alpha = 0.12f), CircleShape),
             ) {
                 SpeakerVectorIcon(tint = content.primary, modifier = Modifier.size(20.dp))
-            }
-        }
-
-        // Keep chat clean by default; show the optional offline AI setup card only while downloading or when tapped.
-        if (modelState.isDownloading || showModelPanel) {
-            Surface(
-                color = MidiastoreColors.CardSurface,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp)
-                    .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(18.dp)),
-            ) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = stringResource(
-                            if (modelState.installedModel != null) R.string.maria_chat_open
-                            else R.string.maria_local_ai_description,
-                        ),
-                        color = content.onSurface,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
-                    )
-                    if (modelState.installedModel == null && !modelState.isDownloading) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            FilterChip(
-                                selected = selectedModel == LocalLlmModel.QWEN_06B,
-                                onClick = { selectedModel = LocalLlmModel.QWEN_06B },
-                                modifier = Modifier.weight(1f),
-                                label = {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                    ) {
-                                        Text("Qwen3 0.6B", maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold)
-                                        Text("328 MiB", maxLines = 1, softWrap = false, fontSize = 12.sp)
-                                    }
-                                },
-                            )
-                            FilterChip(
-                                selected = selectedModel == LocalLlmModel.QWEN_17B,
-                                onClick = { selectedModel = LocalLlmModel.QWEN_17B },
-                                modifier = Modifier.weight(1f),
-                                label = {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                    ) {
-                                        Text("Qwen3 1.7B", maxLines = 1, softWrap = false, fontWeight = FontWeight.SemiBold)
-                                        Text("932 MiB", maxLines = 1, softWrap = false, fontSize = 12.sp)
-                                    }
-                                },
-                            )
-                        }
-                        Button(
-                            onClick = { viewModel.downloadModel(selectedModel) },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(24.dp),
-                        ) {
-                            Text(stringResource(R.string.maria_local_ai_download), fontWeight = FontWeight.SemiBold)
-                        }
-                    } else if (modelState.isDownloading) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            CircularProgressIndicator(
-                                progress = { modelState.progressPercent / 100f },
-                                modifier = Modifier.size(28.dp),
-                                strokeWidth = 3.dp,
-                            )
-                            Text(
-                                stringResource(R.string.maria_local_ai_progress, modelState.progressPercent),
-                                modifier = Modifier.weight(1f),
-                                color = content.onSurface,
-                            )
-                            TextButton(onClick = viewModel::cancelModelDownload) {
-                                Text(stringResource(android.R.string.cancel))
-                            }
-                        }
-                    } else {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            TextButton(
-                                onClick = {
-                                    viewModel.deleteModel()
-                                    showModelPanel = false
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(
-                                    stringResource(R.string.maria_local_ai_delete),
-                                    color = content.error,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            TextButton(
-                                onClick = { showModelPanel = false },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(
-                                    stringResource(R.string.memory_back),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                    if (modelState.error != null) {
-                        Text(stringResource(R.string.maria_offline_model_error), color = content.error, fontSize = 13.sp)
-                    }
-                }
             }
         }
 
@@ -356,7 +230,7 @@ fun MariaChatScreen(
             if (state.messages.isEmpty()) {
                 item(key = "welcome") {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.padding(top = 12.dp),
                     ) {
                         Text(
@@ -403,7 +277,7 @@ fun MariaChatScreen(
                 item(key = "thinking") {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp),
                     ) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -435,16 +309,16 @@ fun MariaChatScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                        .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 BasicTextField(
                     value = state.input,
                     onValueChange = viewModel::setInput,
                     modifier = Modifier
                         .weight(1f)
-                        .padding(vertical = 10.dp),
+                        .padding(vertical = 12.dp),
                     maxLines = 4,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         color = content.onSurface,
@@ -499,7 +373,7 @@ fun MariaChatScreen(
                         }
                     },
                     modifier = Modifier
-                        .size(42.dp)
+                        .size(48.dp)
                         .semantics { contentDescription = voiceLabel },
                 ) {
                     MicVectorIcon(tint = content.onSurfaceVariant, modifier = Modifier.size(20.dp))
@@ -511,7 +385,7 @@ fun MariaChatScreen(
                     shape = CircleShape,
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(48.dp)
                         .semantics { contentDescription = sendLabel },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = content.primary,
@@ -647,13 +521,13 @@ private fun ChatBubble(
                     else Modifier,
                 ),
         ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (message.fromUser) {
                     Text(message.text, color = foreground, fontSize = 15.sp, lineHeight = 21.sp)
                 } else if (message.documents.isNotEmpty()) {
                     Text(stringResource(R.string.memory_count_format, message.documents.size), color = foreground, fontWeight = FontWeight.SemiBold)
                     message.documents.take(8).forEach { document ->
-                        Surface(color = colors.surfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = colors.surfaceVariant, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(document.displayName, color = colors.onSurface, fontWeight = FontWeight.Medium)
                                 if (document.extractedText.isNotBlank()) {
@@ -672,7 +546,7 @@ private fun ChatBubble(
                     }
                     TextButton(onClick = onOpenMemory) { Text(stringResource(R.string.memory_open_button)) }
                     if (!isProActive && !proOfferDismissed) {
-                        Surface(color = colors.surfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = colors.surfaceVariant, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(stringResource(R.string.maria_pro_context_title), color = colors.onSurface, fontWeight = FontWeight.SemiBold)
                                 Text(stringResource(R.string.maria_pro_context_body), color = colors.onSurfaceVariant, fontSize = 12.sp)

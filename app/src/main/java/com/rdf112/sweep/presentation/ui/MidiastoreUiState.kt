@@ -2,7 +2,16 @@ package com.rdf112.sweep.presentation.ui
 
 enum class MidiastoreTab { Clean, Files, Pro }
 
-enum class CleanMission { DUPLICATES, SIMILAR_PHOTOS, LARGE_VIDEOS, WHATSAPP, OLD_SCREENSHOTS, BLURRY_PHOTOS }
+enum class CleanMission {
+    DUPLICATES,
+    SIMILAR_PHOTOS,
+    LARGE_VIDEOS,
+    WHATSAPP,
+    TRASH_DOWNLOADS,
+    APPS_BATTERY_RADAR,
+    OLD_SCREENSHOTS,
+    BLURRY_PHOTOS,
+}
 
 enum class FilesFilter { ALL, DUPLICATES, LARGE, SCREENSHOTS, WHATSAPP }
 
@@ -12,6 +21,8 @@ data class CleanCollectionUiModel(
     val subtitle: String,
     val sizeLabel: String,
     val itemCount: Int,
+    val badgeText: String? = null,
+    val isProtectedBadge: Boolean = false,
 )
 
 data class HomeUiState(
@@ -21,11 +32,18 @@ data class HomeUiState(
     val usedPercent: Int = 0,
     val usedFraction: Float = 0f,
     val recoverableBytes: Long = 0L,
-    val recoverableLabel: String = "0 MB",
+    val recoverableLabel: String = "",
+    val whatsappMapLabel: String = "",
+    val largeVideosMapLabel: String = "",
+    val copiesMapLabel: String = "",
+    val trashedMapLabel: String = "",
+    val trashedCount: Int = 0,
+    val downloadsMapLabel: String = "",
     val categoryFractions: List<Float> = emptyList(),
     val collections: List<CleanCollectionUiModel> = emptyList(),
     val isScanning: Boolean = false,
     val needsMediaPermissionPrompt: Boolean = false,
+    val momPhoneModeEnabled: Boolean = false,
     /** Live feedback of the cleanup flow (progress, result, freed bytes) rendered under the primary button. */
     val statusMessage: String? = null,
     val shareAchievementAvailable: Boolean = false,

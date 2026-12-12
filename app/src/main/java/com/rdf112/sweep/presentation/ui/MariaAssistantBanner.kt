@@ -454,19 +454,20 @@ object MariaI18n {
     }
 
     fun duplicatesTitle(): String = when (lang()) {
-        "pt" -> "Duplicatas SHA-256"
-        "es" -> "Duplicados SHA-256"
-        "fr" -> "Doublons SHA-256"
-        "de" -> "Duplikate SHA-256"
-        "zh" -> "重复文件 SHA-256"
-        "ja" -> "重複ファイル"
-        "ko" -> "중복 파일 SHA-256"
-        "ru" -> "Дубликаты SHA-256"
-        "ar" -> "الملفات المكررة"
-        "hi" -> "डुप्लिकेट फ़ाइलें"
-        "bn" -> "ডুপ্লিকেট ফাইল"
-        "in", "id" -> "Duplikat SHA-256"
-        else -> "Duplicates SHA-256"
+        "pt" -> "Cópias idênticas"
+        "es" -> "Copias idénticas"
+        "fr" -> "Copies identiques"
+        "de" -> "Exakte Kopien"
+        "it" -> "Copie identiche"
+        "zh" -> "完全相同的文件"
+        "ja" -> "同一コピー"
+        "ko" -> "똑같은 사본"
+        "ru" -> "Точные копии"
+        "ar" -> "نسخ متطابقة"
+        "hi" -> "हूबहू कॉपी फ़ाइलें"
+        "bn" -> "হুবহু কপি ফাইল"
+        "in", "id" -> "Salinan identik"
+        else -> "Exact copies"
     }
 
     fun unusedAppsTitle(): String = when (lang()) {
@@ -519,51 +520,71 @@ object MariaI18n {
     }
 
     fun similarPhotosTitle(): String = when (lang()) {
-        "pt" -> "Fotos Parecidas IA"
-        "es" -> "Fotos Similares IA"
-        "fr" -> "Photos Similaires IA"
-        "de" -> "Ähnliche Fotos KI"
-        "zh" -> "相似连拍照片 AI"
-        "ja" -> "類似・連写写真 AI"
-        "ko" -> "유사·연사 사진 AI"
-        "ru" -> "Похожие фото ИИ"
-        "ar" -> "الصور المتشابهة AI"
-        "hi" -> "मिलती-जुलती फ़ोटो AI"
-        "bn" -> "একই রকম ছবি AI"
-        "in", "id" -> "Foto Mirip AI"
-        else -> "Similar Photos AI"
+        "pt" -> "Fotos quase iguais"
+        "es" -> "Fotos casi iguales"
+        "fr" -> "Photos presque identiques"
+        "de" -> "Fast gleiche Fotos"
+        "it" -> "Foto quasi uguali"
+        "zh" -> "相似连拍照片"
+        "ja" -> "よく似た写真"
+        "ko" -> "거의 같은 사진"
+        "ru" -> "Похожие фото"
+        "ar" -> "صور شبه متطابقة"
+        "hi" -> "लगभग एक जैसी फ़ोटो"
+        "bn" -> "প্রায় একই ছবি"
+        "in", "id" -> "Foto hampir sama"
+        else -> "Nearly identical photos"
     }
 
     fun bestShotProtectedSub(): String = when (lang()) {
-        "pt" -> "Melhor foto protegida"
-        "es" -> "Mejor foto protegida"
-        "fr" -> "Meilleure photo gardée"
-        "de" -> "Bestes Foto geschützt"
-        "zh" -> "自动保留最清晰一张"
-        "ja" -> "ベストショット保護"
-        "ko" -> "베스트 사진 자동 보호"
-        "ru" -> "Лучший кадр защищён"
-        "ar" -> "حماية أفضل لقطة"
-        "hi" -> "सबसे साफ़ फ़ोटो सुरक्षित"
-        "bn" -> "সেরা ছবিটি সুরক্ষিত"
-        "in", "id" -> "Foto terbaik dilindungi"
-        else -> "Best shot protected"
+        "pt" -> "Família protegida"
+        "es" -> "Familia protegida"
+        "fr" -> "Famille protégée"
+        "de" -> "Familie geschützt"
+        "it" -> "Famiglia protetta"
+        "zh" -> "家人照片受保护"
+        "ja" -> "家族の写真を保護"
+        "ko" -> "가족 사진 보호됨"
+        "ru" -> "Семья защищена"
+        "ar" -> "حماية صور العائلة"
+        "hi" -> "परिवार की फ़ोटो सुरक्षित"
+        "bn" -> "পরিবারের ছবি সুরক্ষিত"
+        "in", "id" -> "Keluarga terlindungi"
+        else -> "Family protected"
     }
 
     fun videoCompressorTitle(): String = when (lang()) {
-        "pt" -> "Compressor H.265"
-        "es" -> "Compresor H.265"
-        "fr" -> "Compresseur H.265"
-        "de" -> "H.265-Kompressor"
-        "zh" -> "H.265 视频压缩"
-        "ja" -> "H.265 動画圧縮"
-        "ko" -> "H.265 동영상 압축"
-        "ru" -> "Сжатие видео H.265"
-        "ar" -> "ضاغط الفيديو H.265"
-        "hi" -> "H.265 वीडियो कंप्रेसर"
-        "bn" -> "H.265 ভিডিও কমপ্রেসর"
-        "in", "id" -> "Kompresor H.265"
-        else -> "H.265 Compressor"
+        "pt" -> "Reduzir vídeos"
+        "es" -> "Reducir videos"
+        "fr" -> "Réduire les vidéos"
+        "de" -> "Videos verkleinern"
+        "it" -> "Riduci video"
+        "zh" -> "视频智能瘦身"
+        "ja" -> "動画を軽量化"
+        "ko" -> "동영상 용량 줄이기"
+        "ru" -> "Сжатие видео"
+        "ar" -> "تصغير حجم الفيديو"
+        "hi" -> "वीडियो छोटा करें"
+        "bn" -> "ভিডিও ছোট করুন"
+        "in", "id" -> "Kecilkan video"
+        else -> "Shrink large videos"
+    }
+
+    fun freeForeverBadge(): String = when (lang()) {
+        "pt" -> "Grátis"
+        "es" -> "Gratis"
+        "fr" -> "Gratuit"
+        "de" -> "Gratis"
+        "it" -> "Gratis"
+        "zh" -> "永久免费"
+        "ja" -> "ずっと無料"
+        "ko" -> "평생 무료"
+        "ru" -> "Бесплатно"
+        "ar" -> "مجاني"
+        "hi" -> "मुफ़्त"
+        "bn" -> "ফ্রি"
+        "in", "id" -> "Gratis"
+        else -> "Free"
     }
 
     fun videoCompressorSub(): String = when (lang()) {
@@ -631,19 +652,20 @@ object MariaI18n {
     }
 
     fun onDeviceAiSummary(): String = when (lang()) {
-        "pt" -> "Análise inteligente de fotos borradas, duplicatas SHA-256 e voz neural 100% privada no seu aparelho."
-        "es" -> "Análisis inteligente de fotos borrosas, duplicados SHA-256 y voz neural 100% privada en tu dispositivo."
-        "fr" -> "Analyse intelligente des photos floues, doublons SHA-256 et voix neurale 100 % privée sur votre appareil."
-        "de" -> "Lokale Analyse unscharfer Fotos, SHA-256-Duplikate und 100 % private Sprachassistentin auf Ihrem Gerät."
-        "zh" -> "本地智能检测模糊照片、SHA-256 重复文件，配备 100% 隐私保护的语音助手。"
-        "ja" -> "端末内でのブレ写真検出、SHA-256重複分析、100%プライベートな音声アシスタント。"
-        "ko" -> "기기 내 흐린 사진 분석, SHA-256 중복 파일 검사 및 100% 개인정보 보호 음성 어시스턴트."
-        "ru" -> "Локальный поиск размытых фото, дубликатов SHA-256 и 100% приватный голосовой ассистент на устройстве."
-        "ar" -> "فحص ذكي للصور الضبابية والملفات المكررة SHA-256 ومساعدة صوتية خاصة 100% على جهازك."
-        "hi" -> "डिवाइस पर धुंधली फ़ोटो की स्मार्ट जाँच, SHA-256 डुप्लिकेट और 100% निजी वॉइस असिस्टेंट।"
-        "bn" -> "ডিভাইসে ঝাপসা ছবি বিশ্লেষণ, SHA-256 ডুপ্লিকেট শনাক্তকরণ এবং ১০০% গোপনীয় ভয়েস সহকারী।"
-        "in", "id" -> "Analisis cerdas foto buram di perangkat, duplikat SHA-256, dan asisten suara 100% privat."
-        else -> "Smart on-device blurry photo check, SHA-256 duplicates, and 100% private neural voice assistant."
+        "pt" -> "Análise inteligente de fotos borradas, cópias idênticas e voz neural 100% privada no seu aparelho."
+        "es" -> "Análisis inteligente de fotos borrosas, copias idénticas y voz neural 100% privada en tu dispositivo."
+        "fr" -> "Analyse intelligente des photos floues, copies identiques et voix neurale 100 % privée sur votre appareil."
+        "de" -> "Lokale Analyse unscharfer Fotos, exakter Kopien und 100 % private Sprachassistentin auf Ihrem Gerät."
+        "it" -> "Analisi locale di foto sfocate, copie identiche e assistente vocale 100% privata sul tuo telefono."
+        "zh" -> "本地智能检测模糊照片与完全相同文件，配备 100% 隐私保护的语音助手。"
+        "ja" -> "端末内でのブレ写真検出、同一コピー分析、100%プライベートな音声アシスタント。"
+        "ko" -> "기기 내 흐린 사진 분석, 똑같은 사본 검사 및 100% 개인정보 보호 음성 어시스턴트."
+        "ru" -> "Локальный поиск размытых фото, точных копий и 100% приватный голосовой ассистент на устройстве."
+        "ar" -> "فحص ذكي للصور الضبابية والنسخ المتطابقة ومساعدة صوتية خاصة 100% على جهازك."
+        "hi" -> "डिवाइस पर धुंधली फ़ोटो की स्मार्ट जाँच, हूबहू कॉपी और 100% निजी वॉइस असिस्टेंट।"
+        "bn" -> "ডিভাইসে ঝাপসা ছবি বিশ্লেষণ, হুবহু কপি শনাক্তকরণ এবং ১০০% গোপনীয় ভয়েস সহকারী।"
+        "in", "id" -> "Analisis cerdas foto buram di perangkat, salinan identik, dan asisten suara 100% privat."
+        else -> "Smart on-device blurry photo check, exact copies, and 100% private neural voice assistant."
     }
 
     fun proBannerSub(): String = when (lang()) {
@@ -1381,9 +1403,10 @@ fun FilesMariaHeaderSection(
             ) {
                 MariaSquareTile(
                     label = MariaI18n.socialChatTileTitle(),
-                    highlight = chatsSizeLabel?.takeIf { it.isNotBlank() && it != "—" } ?: "Midiastore",
+                    highlight = chatsSizeLabel?.takeIf { it.isNotBlank() && it != "—" }
+                        ?: stringResource(R.string.metric_not_scanned),
                     highlightColor = Color(0xFF30D158),
-                    subtitle = MariaI18n.socialChatTileSub(),
+                    subtitle = MariaI18n.freeForeverBadge() + " • " + MariaI18n.socialChatTileSub(),
                     onClick = {
                         caption = MariaI18n.socialChatTileTitle() + " • " + MariaI18n.socialChatTileSub()
                         activeAudioRes = R.raw.maria_whatsapp
@@ -1449,7 +1472,7 @@ fun ProMariaHeaderSection(
             ) {
                 MariaSquareTile(
                     label = MariaI18n.similarPhotosTitle(),
-                    highlight = "dHash",
+                    highlight = onDeviceLabel,
                     highlightColor = Color(0xFF0A84FF),
                     subtitle = MariaI18n.bestShotProtectedSub(),
                     onClick = {
@@ -1462,7 +1485,7 @@ fun ProMariaHeaderSection(
                 )
                 MariaSquareTile(
                     label = MariaI18n.videoCompressorTitle(),
-                    highlight = "H.265",
+                    highlight = onDeviceLabel,
                     highlightColor = Color(0xFF30D158),
                     subtitle = MariaI18n.videoCompressorSub(),
                     onClick = {
@@ -1484,7 +1507,7 @@ fun ProMariaHeaderSection(
                     highlightColor = Color(0xFFFF9F0A),
                     subtitle = MariaI18n.quickReviewSub(),
                     onClick = {
-                        caption = MariaI18n.duplicatesTitle() + " • 100% SHA-256"
+                        caption = MariaI18n.duplicatesTitle() + " • " + MariaI18n.quickReviewSub()
                         activeAudioRes = R.raw.maria_dup
                         speechNonce++
                         onRunSmartDiagnosis()
@@ -1524,7 +1547,7 @@ fun ProMariaHeaderSection(
                 )
                 MariaSquareTile(
                     label = MariaI18n.socialChatTileTitle(),
-                    highlight = "Pro",
+                    highlight = MariaI18n.freeForeverBadge(),
                     highlightColor = Color(0xFF30D158),
                     subtitle = MariaI18n.socialChatTileSub(),
                     onClick = {
@@ -1606,42 +1629,37 @@ fun MariaSquareTile(
         else -> highlightColor
     }
     Surface(
-        shape = RoundedCornerShape(15.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MidiastoreColors.CardSurface,
         modifier = modifier
-            .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(15.dp))
-            .clip(RoundedCornerShape(15.dp))
+            .heightIn(min = 96.dp)
+            .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(20.dp))
             .clickable(onClick = onClick),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = label,
-                color = MidiastoreColors.TextMuted,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                color = MidiastoreColors.TextPrimary,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
             )
-            Spacer(Modifier.height(2.dp))
             Text(
                 text = highlight,
                 color = accessibleHighlight,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(1.dp))
             Text(
                 text = subtitle,
                 color = MidiastoreColors.TextMuted,
-                fontSize = 10.5.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 2,
             )
         }
     }

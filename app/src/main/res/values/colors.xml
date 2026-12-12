@@ -1,46 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Superfícies Apple Dark OLED Puras (Classe A Mundial) -->
-    <color name="sweep_background">#F8F9FC</color>
+    <!-- Material 3 Expressive 1.5.0 Light Surfaces (Section 14.1) -->
+    <color name="sweep_background">#F8FAFC</color>
     <color name="ic_launcher_background_black">#090C12</color>
     <color name="sweep_surface">#FFFFFF</color>
-    <color name="sweep_surface_alt">#E9EDF3</color>
-    <color name="sweep_surface_highest">#DDE2E9</color>
+    <color name="sweep_surface_alt">#EFF3F8</color>
+    <color name="sweep_surface_highest">#E2E8F0</color>
 
-    <!-- Acento Apple Blue de Precisão & Containers Nobres -->
-    <color name="google_blue_primary">#0061A4</color>
-    <color name="google_blue_tonal_accent">#005A9C</color>
-    <color name="google_blue_container">#D1E4FF</color>
-    <color name="google_blue_on_container">#001D36</color>
-    <color name="sweep_primary">#0061A4</color>
-    <color name="sweep_primary_glow">#005A9C</color>
-    <color name="sweep_accent_amber">#8A4F00</color>
+    <!-- Semantic Palette Light: Blue #0B57D0, Green #146C2E, Amber #B06000, Red #B3261E -->
+    <color name="google_blue_primary">#0B57D0</color>
+    <color name="google_blue_tonal_accent">#0842A0</color>
+    <color name="google_blue_container">#D3E3FD</color>
+    <color name="google_blue_on_container">#041E49</color>
+    <color name="sweep_primary">#0B57D0</color>
+    <color name="sweep_primary_glow">#0B57D0</color>
+    <color name="sweep_accent_amber">#B06000</color>
 
-    <!-- Tipografia e Contraste Apple HIG -->
-    <color name="sweep_text">#191C20</color>
-    <color name="sweep_muted">#555B62</color>
+    <!-- High-Contrast Typography -->
+    <color name="sweep_text">#0F172A</color>
+    <color name="sweep_muted">#475569</color>
 
-    <!-- Superfícies Sóbrias do Grid de Limpeza (Sem Saturação Agressiva) -->
-    <color name="m3_tonal_whatsapp_bg">#E5F4E8</color>
-    <color name="m3_tonal_whatsapp_accent">#188038</color>
-    <color name="m3_tonal_duplicates_bg">#E5F0FC</color>
-    <color name="m3_tonal_duplicates_accent">#0061A4</color>
-    <color name="m3_tonal_large_bg">#FFF1DC</color>
-    <color name="m3_tonal_large_accent">#8A4F00</color>
-    <color name="m3_tonal_old_bg">#F3E8F7</color>
-    <color name="m3_tonal_old_accent">#7B1FA2</color>
+    <!-- Tonal Mission Containers -->
+    <color name="m3_tonal_whatsapp_bg">#E6F4EA</color>
+    <color name="m3_tonal_whatsapp_accent">#146C2E</color>
+    <color name="m3_tonal_duplicates_bg">#E8F0FE</color>
+    <color name="m3_tonal_duplicates_accent">#0B57D0</color>
+    <color name="m3_tonal_large_bg">#FEF3DC</color>
+    <color name="m3_tonal_large_accent">#B06000</color>
+    <color name="m3_tonal_old_bg">#F3E8FD</color>
+    <color name="m3_tonal_old_accent">#6750A4</color>
 
-    <!-- Estados do Sistema Apple HIG -->
-    <color name="sweep_success">#188038</color>
-    <color name="sweep_warning">#8A4F00</color>
-    <color name="sweep_danger">#BA1A1A</color>
-    <color name="sweep_danger_container">#FFDBD6</color>
+    <!-- System Semantic States -->
+    <color name="sweep_success">#146C2E</color>
+    <color name="sweep_warning">#B06000</color>
+    <color name="sweep_danger">#B3261E</color>
+    <color name="sweep_danger_container">#F9DEDC</color>
 
-    <!-- Estúdio de Mídia Apple Sóbrio -->
-    <color name="studio_accent">#64D2FF</color>
-    <color name="studio_photo_neon">#FF375F</color>
-    <color name="studio_video_cyan">#64D2FF</color>
-    <color name="studio_exif_emerald">#30D158</color>
-    <color name="studio_qr_amber">#FFD60A</color>
-    <color name="studio_pdf_indigo">#5E5CE6</color>
+    <!-- Legacy Studio Tokens Retained for Resource Parity -->
+    <color name="studio_accent">#0B57D0</color>
+    <color name="studio_photo_neon">#B3261E</color>
+    <color name="studio_video_cyan">#0B57D0</color>
+    <color name="studio_exif_emerald">#146C2E</color>
+    <color name="studio_qr_amber">#B06000</color>
+    <color name="studio_pdf_indigo">#6750A4</color>
 </resources>

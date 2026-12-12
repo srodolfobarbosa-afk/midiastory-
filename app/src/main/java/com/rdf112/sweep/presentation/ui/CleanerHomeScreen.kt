@@ -12,11 +12,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,20 +36,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.rdf112.sweep.R
 import com.rdf112.sweep.domain.doctor.PhoneHealthReport
-import com.rdf112.sweep.presentation.doctor.PhoneDoctorCard
 import com.rdf112.sweep.presentation.ui.theme.MidiastoreColors
 
+/**
+ * Midiastore v3.1 Home Screen (Sections 12.2, 14.1, 14.2):
+ * - Top Maria card (native voice + text fallback, Qwen3 hidden, discreet report response link).
+ * - 1-Screen Space Map (WhatsApp, Large Videos, Copies, Stuck in Trash) with real MB/GB metrics.
+ * - 6-Card Grid without jargon or "..." truncation:
+ *   1. Cópias idênticas
+ *   2. Fotos quase iguais (with "Família protegida" seal)
+ *   3. Vídeos grandes
+ *   4. WhatsApp & Chats (with real GB/MB and "Grátis para sempre")
+ *   5. Lixeira & Downloads
+ *   6. Radar de Apps & Bateria
+ * - Discreet toggle for "Modo Celular da Mãe" (+25% typography scale & 3 wide buttons).
+ * - Fixed trust seal: "100% no seu celular • Sem nuvem • Nada apaga sem sua confirmação".
+ */
 @Composable
 fun CleanerHomeScreen(
     state: HomeUiState,
@@ -68,9 +79,9 @@ fun CleanerHomeScreen(
     onShareAchievement: () -> Unit = {},
     onOpenLanguageSelector: () -> Unit = {},
     onOpenHeavyAppsRadar: () -> Unit = {},
+    onToggleMomPhoneMode: () -> Unit = {},
     hasAnnualFreeTrial: Boolean = false,
     modifier: Modifier = Modifier,
-    /** The host Activity already renders a Pro pill in its top bar; only standalone hosts should enable this. */
     showProBadge: Boolean = false,
     isTabActive: Boolean = true,
 ) {
@@ -90,17 +101,36 @@ fun CleanerHomeScreen(
             .verticalScroll(rememberScrollState())
             .background(MidiastoreColors.OledBlack)
             .padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // Top Utility Row: Discreet Mom Phone Mode Toggle + Language Selector (min touch 48.dp)
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onOpenLanguageSelector) {
+            TextButton(
+                onClick = onToggleMomPhoneMode,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (state.momPhoneModeEnabled) R.string.mom_phone_mode_exit_btn
+                        else R.string.mom_phone_mode_toggle_btn,
+                    ),
+                    color = if (state.momPhoneModeEnabled) MidiastoreColors.GreenSegment else MidiastoreColors.TextMuted,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            TextButton(
+                onClick = onOpenLanguageSelector,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
                 Text(
                     text = stringResource(R.string.app_language_button),
                     color = MidiastoreColors.AccentBlue,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -110,7 +140,6 @@ fun CleanerHomeScreen(
             tabKey = "clean",
             captionText = customCaption ?: defaultCaption,
             rawAudioResId = activeAudioRes,
-            modifier = Modifier.padding(horizontal = 14.dp),
             isActive = isTabActive,
             speechNonce = speechNonce,
             bottomContent = {
@@ -121,380 +150,637 @@ fun CleanerHomeScreen(
                 )
             },
         )
-        StorageNowBanner(
-            state = state,
-            onAnalyze = {
-                customCaption = null
-                activeAudioRes = R.raw.maria_clean
-                speechNonce++
-                onAnalyze()
-            },
-            onShareFreed = { bytes -> onShareResultOrInvite(bytes) },
-        )
-
-        if (state.shareAchievementAvailable) {
-            TextButton(onClick = onShareAchievement) {
-                Text(stringResource(R.string.share_achievement_button), color = MidiastoreColors.AccentBlue)
-            }
-        }
 
         if (state.needsMediaPermissionPrompt) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = MidiastoreColors.AccentBlueSoft,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(1.dp, MidiastoreColors.AccentBlue, RoundedCornerShape(12.dp))
-                    .clip(RoundedCornerShape(12.dp))
+                    .heightIn(min = 52.dp)
+                    .border(1.dp, MidiastoreColors.AccentBlue, RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .clickable(onClick = onManagePermissions),
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
                         text = stringResource(R.string.limited_access_banner),
                         color = MidiastoreColors.AccentBlue,
-                        fontSize = 12.5.sp,
+                        style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        lineHeight = 16.sp,
                         modifier = Modifier.weight(1f),
                     )
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         text = "›",
                         color = MidiastoreColors.AccentBlue,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleLarge,
                     )
                 }
             }
         }
 
-        // Quadradinhos 2x2 com valores em MB logo acima para aparecerem inteiros na tela inicial!
-        QuickMissionGrid(
-            collections = state.collections,
-            onMissionClick = { mission ->
-                when (mission) {
-                    CleanMission.DUPLICATES -> {
-                        customCaption = MariaI18n.duplicatesTitle()
-                        activeAudioRes = R.raw.maria_dup
-                    }
-                    CleanMission.SIMILAR_PHOTOS -> {
-                        customCaption = MariaI18n.similarPhotosTitle() + " • " + MariaI18n.bestShotProtectedSub()
-                        activeAudioRes = R.raw.maria_dup
-                    }
-                    CleanMission.LARGE_VIDEOS -> {
-                        customCaption = MariaI18n.largeVideosTitle() + " (> 10 MB)"
-                        activeAudioRes = R.raw.maria_videos
-                    }
-                    CleanMission.WHATSAPP -> {
-                        customCaption = MariaI18n.socialChatTileTitle() + " • " + MariaI18n.socialChatTileSub()
-                        activeAudioRes = R.raw.maria_whatsapp
-                    }
-                    CleanMission.OLD_SCREENSHOTS -> {
-                        customCaption = MariaI18n.oldScreenshotsTitle() + " • " + MariaI18n.moreThan30DaysSub()
-                        activeAudioRes = R.raw.maria_screenshots
-                    }
-                    CleanMission.BLURRY_PHOTOS -> {
-                        customCaption = MariaI18n.blurryPhotosTitle()
-                        activeAudioRes = R.raw.maria_clean
-                    }
-                }
-                speechNonce++
-                onMissionClick(mission)
-            },
-        )
+        if (state.momPhoneModeEnabled) {
+            MomPhoneModeSection(
+                state = state,
+                onCleanWhatsAppAndVideos = {
+                    customCaption = MariaI18n.socialChatTileTitle()
+                    activeAudioRes = R.raw.maria_whatsapp
+                    speechNonce++
+                    onMissionClick(CleanMission.WHATSAPP)
+                },
+                onReviewRepeatedPhotos = {
+                    customCaption = MariaI18n.similarPhotosTitle()
+                    activeAudioRes = R.raw.maria_dup
+                    speechNonce++
+                    onMissionClick(CleanMission.SIMILAR_PHOTOS)
+                },
+                onOpenHealthAndBattery = {
+                    customCaption = null
+                    activeAudioRes = R.raw.maria_clean
+                    speechNonce++
+                    onOpenPhoneDoctor()
+                },
+                onExitMomMode = onToggleMomPhoneMode,
+            )
+        } else {
+            SpaceMapOneScreenCard(
+                state = state,
+                onAnalyze = {
+                    customCaption = null
+                    activeAudioRes = R.raw.maria_clean
+                    speechNonce++
+                    onAnalyze()
+                },
+                onShareFreed = { bytes -> onShareResultOrInvite(bytes) },
+            )
 
+            if (state.shareAchievementAvailable) {
+                TextButton(
+                    onClick = onShareAchievement,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.share_achievement_button), color = MidiastoreColors.AccentBlue)
+                }
+            }
+
+            SixCardExpressiveGrid(
+                state = state,
+                onMissionClick = { mission ->
+                    when (mission) {
+                        CleanMission.DUPLICATES -> {
+                            customCaption = MariaI18n.duplicatesTitle()
+                            activeAudioRes = R.raw.maria_dup
+                            speechNonce++
+                            onMissionClick(mission)
+                        }
+                        CleanMission.SIMILAR_PHOTOS -> {
+                            customCaption = MariaI18n.similarPhotosTitle() + " • " + MariaI18n.bestShotProtectedSub()
+                            activeAudioRes = R.raw.maria_dup
+                            speechNonce++
+                            onMissionClick(mission)
+                        }
+                        CleanMission.LARGE_VIDEOS -> {
+                            customCaption = MariaI18n.largeVideosTitle()
+                            activeAudioRes = R.raw.maria_videos
+                            speechNonce++
+                            onMissionClick(mission)
+                        }
+                        CleanMission.WHATSAPP -> {
+                            customCaption = MariaI18n.socialChatTileTitle()
+                            activeAudioRes = R.raw.maria_whatsapp
+                            speechNonce++
+                            onMissionClick(mission)
+                        }
+                        CleanMission.TRASH_DOWNLOADS -> {
+                            customCaption = null
+                            activeAudioRes = R.raw.maria_files
+                            speechNonce++
+                            onMissionClick(mission)
+                        }
+                        CleanMission.APPS_BATTERY_RADAR -> {
+                            customCaption = null
+                            activeAudioRes = R.raw.maria_pro
+                            speechNonce++
+                            onOpenHeavyAppsRadar()
+                        }
+                        CleanMission.OLD_SCREENSHOTS -> {
+                            customCaption = MariaI18n.oldScreenshotsTitle()
+                            activeAudioRes = R.raw.maria_screenshots
+                            speechNonce++
+                            onMissionClick(mission)
+                        }
+                        CleanMission.BLURRY_PHOTOS -> {
+                            customCaption = MariaI18n.blurryPhotosTitle()
+                            activeAudioRes = R.raw.maria_clean
+                            speechNonce++
+                            onMissionClick(mission)
+                        }
+                    }
+                },
+            )
+
+            // Quick Swipe Review row for Screenshots (+30d) & Blurry Photos
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedButton(
+                    onClick = { onMissionClick(CleanMission.OLD_SCREENSHOTS) },
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        text = MariaI18n.oldScreenshotsTitle(),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                OutlinedButton(
+                    onClick = { onMissionClick(CleanMission.BLURRY_PHOTOS) },
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        text = MariaI18n.blurryPhotosTitle(),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
+
+        // Fixed On-Device Trust Seal (Section 12.2)
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(20.dp),
             color = MidiastoreColors.CardSurface,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp)
-                .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(18.dp))
-                .clip(RoundedCornerShape(18.dp))
-                .clickable(onClick = onOpenHeavyAppsRadar),
+                .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(20.dp)),
         ) {
-            Row(
+            Text(
+                text = stringResource(R.string.trust_seal_on_device),
+                color = MidiastoreColors.TextMuted,
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 13.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MidiastoreColors.AccentBlueSoft),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val c = MidiastoreColors.AccentBlue
-                    Canvas(modifier = Modifier.size(18.dp)) {
-                        val gap = size.width * 0.16f
-                        val cell = (size.width - gap) / 2f
-                        val r = androidx.compose.ui.geometry.CornerRadius(cell * 0.28f, cell * 0.28f)
-                        drawRoundRect(c, androidx.compose.ui.geometry.Offset(0f, 0f), androidx.compose.ui.geometry.Size(cell, cell), r)
-                        drawRoundRect(c, androidx.compose.ui.geometry.Offset(cell + gap, 0f), androidx.compose.ui.geometry.Size(cell, cell), r)
-                        drawRoundRect(c, androidx.compose.ui.geometry.Offset(0f, cell + gap), androidx.compose.ui.geometry.Size(cell, cell), r)
-                        drawRoundRect(c.copy(alpha = 0.45f), androidx.compose.ui.geometry.Offset(cell + gap, cell + gap), androidx.compose.ui.geometry.Size(cell, cell), r)
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.app_cache_radar_title),
-                        color = MidiastoreColors.TextPrimary,
-                        fontSize = 14.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = stringResource(R.string.pro_unused_apps_title),
-                        color = MidiastoreColors.TextMuted,
-                        fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Text(
-                    text = "›",
-                    color = MidiastoreColors.TextMuted,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
         }
 
-        ShareViralHomeCard(
-            freedBytes = state.lifetimeFreedBytes,
-            onShareClick = { onShareResultOrInvite(state.lifetimeFreedBytes) },
-        )
-
-        Text(
-            text = stringResource(R.string.cleaner_home_manual_review),
-            color = MidiastoreColors.TextSubtle,
-            fontSize = 11.5.sp,
-            lineHeight = 15.sp,
-            modifier = Modifier.padding(top = 2.dp, bottom = 24.dp),
-        )
+        Spacer(Modifier.height(12.dp))
     }
 }
 
 @Composable
-private fun ShareViralHomeCard(
-    freedBytes: Long,
-    onShareClick: () -> Unit,
+private fun MomPhoneModeSection(
+    state: HomeUiState,
+    onCleanWhatsAppAndVideos: () -> Unit,
+    onReviewRepeatedPhotos: () -> Unit,
+    onOpenHealthAndBattery: () -> Unit,
+    onExitMomMode: () -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MidiastoreColors.CardSurface,
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(14.dp))
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onShareClick),
+            .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(20.dp)),
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = stringResource(
-                    if (freedBytes > 0L) R.string.share_freed_result_button else R.string.share_invite_friend_button,
-                ),
-                color = MidiastoreColors.GreenSegment,
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                text = stringResource(R.string.mom_phone_mode_headline),
+                color = MidiastoreColors.TextPrimary,
+                style = MaterialTheme.typography.titleLarge,
             )
-            Spacer(Modifier.width(8.dp))
             Text(
-                text = "›",
-                color = MidiastoreColors.GreenSegment,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
+                text = if (state.freeLabel.isNotBlank()) {
+                    stringResource(R.string.cleaner_home_free_storage, state.freeLabel) + " • " + state.totalLabel
+                } else {
+                    stringResource(R.string.storage_used_headline, state.usedLabel)
+                },
+                color = MidiastoreColors.AccentBlue,
+                style = MaterialTheme.typography.titleMedium,
             )
-        }
-    }
-}
 
-@Composable
-private fun SalesPsychologyProCard(
-    onOpenPro: () -> Unit,
-    hasAnnualFreeTrial: Boolean = false,
-) {
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MidiastoreColors.HeroSurface,
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, Color(0x7A0A84FF), RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onOpenPro),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            Color(0x380A84FF),
-                            MidiastoreColors.HeroSurface,
-                        ),
-                    ),
-                )
-                .padding(horizontal = 15.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            Button(
+                onClick = onCleanWhatsAppAndVideos,
+                shape = RoundedCornerShape(20.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MidiastoreColors.GreenSegment,
+                    contentColor = Color.White,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 68.dp),
             ) {
-                Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = if (hasAnnualFreeTrial) Color(0xFF30D158) else MidiastoreColors.AccentBlue,
-                ) {
-                    Text(
-                        text = if (hasAnnualFreeTrial) {
-                            stringResource(R.string.pro_annual_trial_badge)
-                        } else {
-                            MariaI18n.proCardBadge()
-                        },
-                        color = if (hasAnnualFreeTrial) Color.Black else Color.White,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                    )
-                }
                 Text(
-                    text = MariaI18n.proBannerTitle(),
-                    color = MidiastoreColors.HeroText,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    lineHeight = 19.sp,
-                )
-                Text(
-                    text = MariaI18n.proBannerSub(),
-                    color = MidiastoreColors.HeroMuted,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
+                    text = stringResource(R.string.mom_phone_mode_btn_whatsapp),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
                 )
             }
-            Spacer(Modifier.width(10.dp))
+
+            Button(
+                onClick = onReviewRepeatedPhotos,
+                shape = RoundedCornerShape(20.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 68.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.mom_phone_mode_btn_photos),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            OutlinedButton(
+                onClick = onOpenHealthAndBattery,
+                shape = RoundedCornerShape(20.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 68.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.mom_phone_mode_btn_battery),
+                    color = MidiastoreColors.TextPrimary,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            TextButton(
+                onClick = onExitMomMode,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.mom_phone_mode_exit_btn),
+                    color = MidiastoreColors.TextMuted,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpaceMapOneScreenCard(
+    state: HomeUiState,
+    onAnalyze: () -> Unit,
+    onShareFreed: (Long) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val hasRecoverable = state.recoverableBytes > 0L
+    val metricNotScanned = stringResource(R.string.metric_not_scanned)
+
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MidiastoreColors.CardSurface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(20.dp)),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.space_map_title),
+                        color = MidiastoreColors.AccentBlue,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = if (hasRecoverable) {
+                            state.recoverableLabel
+                        } else {
+                            stringResource(R.string.storage_used_headline, state.usedLabel)
+                        },
+                        color = MidiastoreColors.TextPrimary,
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    Text(
+                        text = if (state.freeLabel.isNotBlank()) {
+                            stringResource(R.string.cleaner_home_free_storage, state.freeLabel) +
+                                " • " + state.totalLabel
+                        } else {
+                            stringResource(R.string.cleaner_home_used_of_total, state.usedLabel, state.totalLabel)
+                        },
+                        color = MidiastoreColors.TextMuted,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+
+                Spacer(Modifier.width(12.dp))
+
+                Box(
+                    modifier = Modifier.size(56.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (state.isScanning) {
+                        CircularProgressIndicator(
+                            color = MidiastoreColors.AccentBlue,
+                            strokeWidth = 4.dp,
+                            modifier = Modifier.size(46.dp),
+                        )
+                    } else {
+                        val sweepAngle = if (state.usedPercent > 0) {
+                            state.usedFraction.coerceIn(0f, 1f) * 360f
+                        } else 0f
+                        val trackColor = MidiastoreColors.CardSurfaceAlt
+                        val progressColor = when {
+                            state.usedPercent >= 90 -> colors.error
+                            state.usedPercent >= 85 -> MidiastoreColors.AmberSegment
+                            else -> MidiastoreColors.AccentBlue
+                        }
+                        Canvas(modifier = Modifier.size(52.dp)) {
+                            val strokePx = 6.dp.toPx()
+                            drawArc(
+                                color = trackColor,
+                                startAngle = 0f,
+                                sweepAngle = 360f,
+                                useCenter = false,
+                                style = Stroke(width = strokePx),
+                            )
+                            drawArc(
+                                color = progressColor,
+                                startAngle = -90f,
+                                sweepAngle = sweepAngle,
+                                useCenter = false,
+                                style = Stroke(width = strokePx, cap = StrokeCap.Round),
+                            )
+                        }
+                        Text(
+                            text = if (state.usedPercent > 0) "${state.usedPercent}%" else "—",
+                            color = MidiastoreColors.TextPrimary,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                    }
+                }
+            }
+
+            SegmentedBar(fractions = state.categoryFractions)
+
+            // 1-Screen Space Map Pills: WhatsApp | Vídeos grandes | Cópias | Preso na Lixeira
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SpaceMapMetricChip(
+                        label = stringResource(R.string.home_card_whatsapp_chats_title),
+                        value = state.whatsappMapLabel.ifBlank { metricNotScanned },
+                        accent = MidiastoreColors.GreenSegment,
+                        modifier = Modifier.weight(1f),
+                    )
+                    SpaceMapMetricChip(
+                        label = stringResource(R.string.home_card_large_videos_title),
+                        value = state.largeVideosMapLabel.ifBlank { metricNotScanned },
+                        accent = MidiastoreColors.PurpleSegment,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SpaceMapMetricChip(
+                        label = stringResource(R.string.home_card_exact_copies_title),
+                        value = state.copiesMapLabel.ifBlank { metricNotScanned },
+                        accent = MidiastoreColors.AccentBlue,
+                        modifier = Modifier.weight(1f),
+                    )
+                    SpaceMapMetricChip(
+                        label = stringResource(R.string.space_map_stuck_in_trash),
+                        value = state.trashedMapLabel.ifBlank { metricNotScanned },
+                        accent = MidiastoreColors.AmberSegment,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            if (state.lifetimeFreedBytes > 0L && state.lifetimeFreedLabel.isNotBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MidiastoreColors.GreenSoft,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onShareFreed(state.lifetimeFreedBytes) },
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.lifetime_freed_home_badge, state.lifetimeFreedLabel),
+                            color = MidiastoreColors.GreenSegment,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.share_home_pill_action),
+                            color = MidiastoreColors.GreenSegment,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                    }
+                }
+            }
+
+            Button(
+                onClick = onAnalyze,
+                enabled = !state.isScanning,
+                shape = RoundedCornerShape(20.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary,
+                    disabledContainerColor = MidiastoreColors.CardSurfaceAlt,
+                    disabledContentColor = MidiastoreColors.TextMuted,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp),
+            ) {
+                Text(
+                    text = when {
+                        state.isScanning -> stringResource(R.string.cleaner_home_scanning)
+                        !state.primaryActionLabel.isNullOrBlank() -> state.primaryActionLabel
+                        else -> stringResource(R.string.cleaner_home_analyze)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpaceMapMetricChip(
+    label: String,
+    value: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MidiastoreColors.CardSurfaceAlt,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(
-                text = "›",
-                color = MidiastoreColors.AccentBlue,
-                fontSize = 22.sp,
+                text = label,
+                color = MidiastoreColors.TextMuted,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 2,
+            )
+            Text(
+                text = value,
+                color = accent,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
             )
         }
     }
 }
 
 @Composable
-private fun QuickMissionGrid(
-    collections: List<CleanCollectionUiModel>,
+private fun SixCardExpressiveGrid(
+    state: HomeUiState,
     onMissionClick: (CleanMission) -> Unit,
 ) {
-    val quickItems = if (collections.isNotEmpty()) {
-        collections.take(6)
-    } else {
-        listOf(
-            CleanCollectionUiModel(
-                CleanMission.DUPLICATES,
-                stringResource(R.string.cleaner_home_fallback_duplicates_title),
-                stringResource(R.string.cleaner_home_fallback_duplicates_sub),
-                "SHA-256",
-                0,
-            ),
-            CleanCollectionUiModel(
-                CleanMission.SIMILAR_PHOTOS,
-                MariaI18n.similarPhotosTitle(),
-                MariaI18n.bestShotProtectedSub(),
-                "dHash",
-                0,
-            ),
-            CleanCollectionUiModel(
-                CleanMission.LARGE_VIDEOS,
-                MariaI18n.largeVideosTitle(),
-                MariaI18n.quickReviewSub(),
-                "> 10 MB",
-                0,
-            ),
-            CleanCollectionUiModel(
-                CleanMission.OLD_SCREENSHOTS,
-                MariaI18n.oldScreenshotsTitle(),
-                MariaI18n.moreThan30DaysSub(),
-                MariaI18n.plus30DaysBadge(),
-                0,
-            ),
-            CleanCollectionUiModel(
-                CleanMission.WHATSAPP,
-                MariaI18n.socialChatTileTitle(),
-                MariaI18n.socialChatTileSub(),
-                stringResource(R.string.cleaner_home_fallback_whatsapp_sub),
-                0,
-            ),
-            CleanCollectionUiModel(
-                CleanMission.BLURRY_PHOTOS,
-                MariaI18n.blurryPhotosTitle(),
-                MariaI18n.quickReviewSub(),
-                "Local",
-                0,
-            ),
-        )
+    val byMission = state.collections.associateBy { it.mission }
+    val metricNotScanned = stringResource(R.string.metric_not_scanned)
+
+    fun metricFor(mission: CleanMission, fallback: String): String {
+        val raw = byMission[mission]?.sizeLabel?.trim().orEmpty()
+        if (raw.isBlank() || raw.equals("Midiastore", ignoreCase = true) ||
+            raw.equals("SHA-256", ignoreCase = true) || raw.equals("dHash", ignoreCase = true)
+        ) {
+            return fallback
+        }
+        return raw
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        quickItems.chunked(2).forEach { rowItems ->
+    val sixCards = listOf(
+        CleanCollectionUiModel(
+            mission = CleanMission.DUPLICATES,
+            title = stringResource(R.string.home_card_exact_copies_title),
+            subtitle = stringResource(R.string.home_card_exact_copies_sub),
+            sizeLabel = metricFor(CleanMission.DUPLICATES, metricNotScanned),
+            itemCount = byMission[CleanMission.DUPLICATES]?.itemCount ?: 0,
+        ),
+        CleanCollectionUiModel(
+            mission = CleanMission.SIMILAR_PHOTOS,
+            title = stringResource(R.string.home_card_similar_photos_title),
+            subtitle = stringResource(R.string.badge_family_protected),
+            sizeLabel = metricFor(CleanMission.SIMILAR_PHOTOS, metricNotScanned),
+            itemCount = byMission[CleanMission.SIMILAR_PHOTOS]?.itemCount ?: 0,
+            badgeText = stringResource(R.string.badge_family_protected),
+            isProtectedBadge = true,
+        ),
+        CleanCollectionUiModel(
+            mission = CleanMission.LARGE_VIDEOS,
+            title = stringResource(R.string.home_card_large_videos_title),
+            subtitle = stringResource(R.string.home_card_large_videos_sub),
+            sizeLabel = metricFor(CleanMission.LARGE_VIDEOS, metricNotScanned),
+            itemCount = byMission[CleanMission.LARGE_VIDEOS]?.itemCount ?: 0,
+        ),
+        CleanCollectionUiModel(
+            mission = CleanMission.WHATSAPP,
+            title = stringResource(R.string.home_card_whatsapp_chats_title),
+            subtitle = stringResource(R.string.badge_free_forever),
+            sizeLabel = metricFor(CleanMission.WHATSAPP, metricNotScanned),
+            itemCount = byMission[CleanMission.WHATSAPP]?.itemCount ?: 0,
+            badgeText = stringResource(R.string.badge_free_forever),
+            isProtectedBadge = true,
+        ),
+        CleanCollectionUiModel(
+            mission = CleanMission.TRASH_DOWNLOADS,
+            title = stringResource(R.string.home_card_trash_downloads_title),
+            subtitle = stringResource(R.string.home_card_trash_downloads_sub),
+            sizeLabel = if (state.trashedCount > 0) {
+                state.trashedMapLabel.ifBlank { metricNotScanned }
+            } else {
+                state.downloadsMapLabel.ifBlank { metricNotScanned }
+            },
+            itemCount = state.trashedCount,
+        ),
+        CleanCollectionUiModel(
+            mission = CleanMission.APPS_BATTERY_RADAR,
+            title = stringResource(R.string.home_card_apps_battery_title),
+            subtitle = stringResource(R.string.home_card_apps_battery_sub),
+            sizeLabel = stringResource(R.string.phone_doctor_action_battery),
+            itemCount = 0,
+        ),
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        sixCards.chunked(2).forEach { rowItems ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                rowItems.forEach { item ->
-                    val accentColor = when (item.mission) {
-                        CleanMission.DUPLICATES -> Color(0xFFFF9F0A)
-                        CleanMission.SIMILAR_PHOTOS -> Color(0xFF0A84FF)
-                        CleanMission.LARGE_VIDEOS -> Color(0xFFBF5AF2)
-                        CleanMission.OLD_SCREENSHOTS -> Color(0xFF64D2FF)
-                        CleanMission.WHATSAPP -> Color(0xFF30D158)
-                        CleanMission.BLURRY_PHOTOS -> Color(0xFFFF375F)
-                    }
-                    val tileTitle = when (item.mission) {
-                        CleanMission.WHATSAPP -> MariaI18n.socialChatTileTitle()
-                        CleanMission.SIMILAR_PHOTOS -> MariaI18n.similarPhotosTitle()
-                        else -> item.title
-                    }
-                    val tileSub = when {
-                        item.itemCount > 0 -> stringResource(R.string.cleaner_home_items_count, item.itemCount)
-                        item.mission == CleanMission.WHATSAPP -> MariaI18n.socialChatTileSub()
-                        item.mission == CleanMission.SIMILAR_PHOTOS -> MariaI18n.bestShotProtectedSub()
-                        else -> item.subtitle
-                    }
-                    MariaSquareTile(
-                        label = tileTitle,
-                        highlight = if (item.mission == CleanMission.OLD_SCREENSHOTS) {
-                            MariaI18n.plus30DaysBadge()
-                        } else {
-                            item.sizeLabel
-                        },
-                        highlightColor = accentColor,
-                        subtitle = tileSub,
-                        onClick = { onMissionClick(item.mission) },
+                rowItems.forEach { card ->
+                    ExpressiveMissionCard(
+                        item = card,
+                        onClick = { onMissionClick(card.mission) },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -507,227 +793,74 @@ private fun QuickMissionGrid(
 }
 
 @Composable
-private fun QuickTile(
+private fun ExpressiveMissionCard(
     item: CleanCollectionUiModel,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val gradient = missionBrush(item.mission)
-    Row(
-        modifier = modifier
-            .height(60.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MidiastoreColors.CardSurface)
-            .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .width(42.dp)
-                .height(60.dp)
-                .background(gradient),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = missionShortTag(item.mission),
-                color = Color.White,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.ExtraBold,
-            )
-        }
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 9.dp)
-                .weight(1f),
-        ) {
-            Text(
-                text = item.title,
-                color = MidiastoreColors.TextPrimary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = if (item.itemCount > 0) "${item.sizeLabel} • ${item.itemCount}" else item.subtitle,
-                color = MidiastoreColors.TextMuted,
-                fontSize = 10.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+    val accent = when (item.mission) {
+        CleanMission.DUPLICATES -> MidiastoreColors.AmberSegment
+        CleanMission.SIMILAR_PHOTOS -> MidiastoreColors.AccentBlue
+        CleanMission.LARGE_VIDEOS -> MidiastoreColors.PurpleSegment
+        CleanMission.WHATSAPP -> MidiastoreColors.GreenSegment
+        CleanMission.TRASH_DOWNLOADS -> MidiastoreColors.AmberSegment
+        CleanMission.APPS_BATTERY_RADAR -> MidiastoreColors.AccentBlue
+        CleanMission.OLD_SCREENSHOTS, CleanMission.BLURRY_PHOTOS -> MidiastoreColors.AccentBlue
     }
-}
 
-@Composable
-private fun StorageNowBanner(
-    state: HomeUiState,
-    onAnalyze: () -> Unit,
-    onShareFreed: (Long) -> Unit = {},
-) {
-    val hasRecoverable = state.recoverableBytes > 0L
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MidiastoreColors.CardSurface,
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(16.dp)),
+        modifier = modifier
+            .heightIn(min = 116.dp)
+            .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(
-                            if (hasRecoverable) {
-                                R.string.cleaner_home_recoverable_eyebrow
-                            } else {
-                                R.string.cleaner_home_eyebrow
-                            },
-                        ),
-                        color = MidiastoreColors.TextMuted,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = if (hasRecoverable) {
-                            state.recoverableLabel
-                        } else {
-                            stringResource(R.string.storage_used_headline, state.usedLabel)
-                        },
-                        color = MidiastoreColors.TextPrimary,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    Text(
-                        text = if (state.freeLabel.isNotBlank()) {
-                            stringResource(R.string.cleaner_home_free_storage, state.freeLabel) +
-                                " • " + state.totalLabel
-                        } else {
-                            stringResource(R.string.cleaner_home_used_of_total, state.usedLabel, state.totalLabel)
-                        },
-                        color = MidiastoreColors.TextMuted,
-                        fontSize = 11.5.sp,
-                    )
-                }
-
-                Spacer(Modifier.width(10.dp))
-
-                Box(
-                    modifier = Modifier.size(52.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (state.isScanning) {
-                        CircularProgressIndicator(
-                            color = MidiastoreColors.AccentBlue,
-                            strokeWidth = 4.dp,
-                            modifier = Modifier.size(44.dp),
-                        )
-                    } else {
-                        val sweepAngle = (state.usedFraction.coerceIn(0f, 1f)) * 360f
-                        val trackColor = MidiastoreColors.CardSurfaceAlt
-                        val progressColor = MidiastoreColors.AccentBlue
-                        Canvas(modifier = Modifier.size(50.dp)) {
-                            val strokePx = 5.5.dp.toPx()
-                            drawArc(
-                                color = trackColor,
-                                startAngle = 0f,
-                                sweepAngle = 360f,
-                                useCenter = false,
-                                style = Stroke(width = strokePx),
-                            )
-                            drawArc(
-                                color = progressColor,
-                                startAngle = -90f,
-                                sweepAngle = sweepAngle.coerceAtLeast(12f),
-                                useCenter = false,
-                                style = Stroke(width = strokePx, cap = StrokeCap.Round),
-                            )
-                        }
-                        Text(
-                            text = if (state.usedPercent > 0) "${state.usedPercent}%" else "—",
-                            color = MidiastoreColors.TextPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(10.dp))
-            SegmentedBar(fractions = state.categoryFractions)
-            if (state.lifetimeFreedBytes > 0L && state.lifetimeFreedLabel.isNotBlank()) {
-                Spacer(Modifier.height(8.dp))
+            Text(
+                text = item.title,
+                color = MidiastoreColors.TextPrimary,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = item.sizeLabel,
+                color = accent,
+                style = MaterialTheme.typography.headlineSmall,
+                maxLines = 1,
+            )
+            Spacer(Modifier.height(4.dp))
+            if (!item.badgeText.isNullOrBlank() && item.isProtectedBadge) {
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = Color(0x1A30D158),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(1.dp, Color(0x4D30D158), RoundedCornerShape(8.dp))
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onShareFreed(state.lifetimeFreedBytes) },
+                    shape = RoundedCornerShape(999.dp),
+                    color = MidiastoreColors.GreenSoft,
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.lifetime_freed_home_badge, state.lifetimeFreedLabel),
-                            color = MidiastoreColors.GreenSegment,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.share_home_pill_action),
-                            color = MidiastoreColors.GreenSegment,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                    }
+                    Text(
+                        text = item.badgeText,
+                        color = MidiastoreColors.GreenSegment,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-
-            Button(
-                onClick = onAnalyze,
-                enabled = !state.isScanning,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MidiastoreColors.AccentBlue,
-                    contentColor = Color.White,
-                    disabledContainerColor = MidiastoreColors.CardSurfaceAlt,
-                    disabledContentColor = MidiastoreColors.TextMuted,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            } else {
                 Text(
-                    text = when {
-                        state.isScanning -> stringResource(R.string.cleaner_home_scanning)
-                        !state.primaryActionLabel.isNullOrBlank() -> state.primaryActionLabel
-                        else -> stringResource(R.string.cleaner_home_analyze)
+                    text = if (item.itemCount > 0) {
+                        stringResource(R.string.cleaner_home_items_count, item.itemCount)
+                    } else {
+                        item.subtitle
                     },
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
+                    color = MidiastoreColors.TextMuted,
+                    style = MaterialTheme.typography.labelMedium,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(vertical = 2.dp),
                 )
             }
         }
@@ -742,11 +875,21 @@ private fun SegmentedBar(fractions: List<Float>) {
         MidiastoreColors.GreenSegment,
         MidiastoreColors.AmberSegment,
     )
-    val safeFractions = if (fractions.isEmpty()) listOf(0.4f, 0.25f, 0.1f) else fractions
+    val safeFractions = fractions.filter { it.isFinite() && it > 0f }
+    if (safeFractions.isEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(MidiastoreColors.CardSurfaceAlt),
+        )
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(6.dp)
+            .height(8.dp)
             .clip(RoundedCornerShape(999.dp))
             .background(MidiastoreColors.CardSurfaceAlt),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -756,88 +899,11 @@ private fun SegmentedBar(fractions: List<Float>) {
             Box(
                 modifier = Modifier
                     .weight(clamped)
-                    .height(6.dp)
+                    .height(8.dp)
                     .background(palette[idx % palette.size]),
             )
         }
         val remaining = (1f - safeFractions.take(4).sum()).coerceAtLeast(0.05f)
         Spacer(Modifier.weight(remaining))
     }
-}
-
-@Composable
-private fun MixCarouselCard(
-    collection: CleanCollectionUiModel,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .width(146.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(146.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(missionBrush(collection.mission))
-                .border(1.dp, MidiastoreColors.CardStroke, RoundedCornerShape(12.dp))
-                .padding(12.dp),
-            contentAlignment = Alignment.BottomStart,
-        ) {
-            Column {
-                Text(
-                    text = collection.sizeLabel,
-                    color = Color.White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-                Text(
-                    text = if (collection.itemCount > 0) {
-                        stringResource(R.string.cleaner_home_items_count, collection.itemCount)
-                    } else {
-                        collection.subtitle
-                    },
-                    color = Color(0xCCFFFFFF),
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = collection.title,
-            color = MidiastoreColors.TextPrimary,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = collection.subtitle,
-            color = MidiastoreColors.TextMuted,
-            fontSize = 11.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-private fun missionBrush(mission: CleanMission): Brush = when (mission) {
-    CleanMission.DUPLICATES -> Brush.linearGradient(listOf(Color(0xFF0A84FF), Color(0xFF003B7A)))
-    CleanMission.SIMILAR_PHOTOS -> Brush.linearGradient(listOf(Color(0xFF0284C7), Color(0xFF082F49)))
-    CleanMission.LARGE_VIDEOS -> Brush.linearGradient(listOf(Color(0xFF9333EA), Color(0xFF3B0764)))
-    CleanMission.WHATSAPP -> Brush.linearGradient(listOf(Color(0xFF10B981), Color(0xFF064E3B)))
-    CleanMission.OLD_SCREENSHOTS -> Brush.linearGradient(listOf(Color(0xFFF59E0B), Color(0xFF78350F)))
-    CleanMission.BLURRY_PHOTOS -> Brush.linearGradient(listOf(Color(0xFFEC4899), Color(0xFF831843)))
-}
-
-private fun missionShortTag(mission: CleanMission): String = when (mission) {
-    CleanMission.DUPLICATES -> "2X"
-    CleanMission.SIMILAR_PHOTOS -> "SIM"
-    CleanMission.LARGE_VIDEOS -> "MP4"
-    CleanMission.WHATSAPP -> "WA"
-    CleanMission.OLD_SCREENSHOTS -> "30D"
-    CleanMission.BLURRY_PHOTOS -> "BLUR"
 }

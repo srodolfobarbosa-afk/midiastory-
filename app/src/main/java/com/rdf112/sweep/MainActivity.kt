@@ -118,7 +118,10 @@ import com.rdf112.sweep.presentation.scan.ScanUiStatus
 import com.rdf112.sweep.presentation.ui.CleanCollectionUiModel
 import com.rdf112.sweep.presentation.ui.CleanMission
 import com.rdf112.sweep.presentation.ui.CleanerHomeScreen
+import com.rdf112.sweep.presentation.ui.FirstLaunchWelcomeScreen
 import com.rdf112.sweep.presentation.ui.HeavyAppsRadarScreen
+import com.rdf112.sweep.presentation.ui.SwipeReviewCandidate
+import com.rdf112.sweep.presentation.ui.SwipeReviewScreen
 import com.rdf112.sweep.presentation.ui.UnusedAppUiItem
 import com.rdf112.sweep.presentation.ui.FilesMariaHeaderSection
 import com.rdf112.sweep.presentation.ui.HomeUiState
@@ -158,6 +161,8 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         /** A permission callback faster than this means Android auto-denied without showing any dialog. */
         const val SYSTEM_PERMISSION_DIALOG_SKIPPED_MS = 500L
+        /** Keep the append-only Files view and its dynamically created rows within a predictable bound. */
+        const val MAX_INCREMENTAL_FILE_ROWS = 2_000
     }
     private enum class AppTab { HOME, FILES, OAAS, PRO }
     private data class UnusedAppInfo(
@@ -189,7 +194,15 @@ class MainActivity : AppCompatActivity() {
         if (hasUsageStatsAccess()) {
             loadUnusedAppSuggestions()
         } else {
-            Toast.makeText(this, R.string.pro_unused_apps_permission_denied, Toast.LENGTH_LONG).show()
+            val (sheet, sheetRoot) = createAppleBottomSheet(
+                title = getString(R.string.home_card_apps_battery_title),
+                subtitle = getString(R.string.pro_unused_apps_permission_denied),
+            )
+            val closeBtn = button(getString(android.R.string.ok)) { sheet.dismiss() }.apply {
+                minHeight = dp(48)
+            }
+            sheetRoot.addView(closeBtn, top(12))
+            sheet.show()
         }
     }
 
@@ -200,10 +213,7 @@ class MainActivity : AppCompatActivity() {
         // set USER_FIXED. Detect it and send the user to App settings instead of leaving a dead button.
         val elapsedMs = SystemClock.elapsedRealtime() - permissionRequestStartedAtMs
         val accessUnchanged = hasFullVisualAccess() == permissionRequestHadFullAccess &&
-            hasAnyMediaPermission() == permissionRequestHadAnyAccess
-        val hasPartialVisualGrant = Build.VERSION.SDK_INT >= 34 &&
-            isGranted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) &&
-            !hasFullVisualAccess()
+            hasAnyVisualPermission() == permissionRequestHadAnyAccess
         if (
             accessUnchanged && !hasFullVisualAccess() &&
             elapsedMs in 0..SYSTEM_PERMISSION_DIALOG_SKIPPED_MS
@@ -221,7 +231,8 @@ class MainActivity : AppCompatActivity() {
         pendingSimilarScanAfterPermission = false
         pendingVideoCompressAfterPermission = false
         homeComposeState.value = homeComposeState.value.copy(needsMediaPermissionPrompt = !hasFullVisualAccess())
-        if (hasAnyMediaPermission()) {
+        if (hasAnyVisualPermission()) {
+            firstLaunchWelcomeOpen.value = false
             // The user saw the system sheet and decided; never nag again with our own sheet in this session.
             if (!hasFullVisualAccess()) {
                 limitedAccessAcknowledged = true
@@ -369,7 +380,7 @@ class MainActivity : AppCompatActivity() {
                 heroOrbButton.text = getString(R.string.home_cleanup_primary)
                 homeComposeState.value = homeComposeState.value.copy(
                     recoverableBytes = 0L,
-                    recoverableLabel = "0 MB",
+                    recoverableLabel = "",
                     primaryActionLabel = null,
                     collections = buildDefaultHomeCollections(),
                 )
@@ -464,7 +475,22 @@ class MainActivity : AppCompatActivity() {
     // Containers das Abas Dedicadas (Fim do app embolado: cada recurso em sua página)
     private lateinit var homeSection: LinearLayout
     private lateinit var homeComposeView: ComposeView
+    private data class SwipeReviewSession(
+        val title: String,
+        val subtitle: String,
+        val candidates: List<SwipeReviewCandidate>,
+    )
+
+    private data class SystemTrashSnapshot(
+        val uris: List<String>,
+        val totalBytes: Long,
+        val queryComplete: Boolean,
+    )
+
     private val homeComposeState = mutableStateOf(HomeUiState())
+    private val firstLaunchWelcomeOpen = mutableStateOf(false)
+    private val momPhoneModeState = mutableStateOf(false)
+    private val swipeReviewSessionState = mutableStateOf<SwipeReviewSession?>(null)
     private val memoryScreenOpen = mutableStateOf(false)
     private val phoneDoctorScreenOpen = mutableStateOf(false)
     private val mariaChatOpen = mutableStateOf(false)
@@ -581,6 +607,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var exportSelectionButton: MaterialButton
     private lateinit var clearSelectionButton: MaterialButton
     private lateinit var filesReviewCard: MaterialCardView
+    private lateinit var filesSafeTrashCardView: MaterialCardView
+    private lateinit var filesSafeTrashSummaryText: TextView
+    private lateinit var emptySafeTrashButton: MaterialButton
+    private var incrementalStreamKey: String? = null
+    private val incrementalAccumulatedRecords = LinkedHashMap<String, MediaRecord>()
+    private val incrementalProcessedPageKeys = HashSet<String>()
+    private var incrementalRowsScanned = 0
     private lateinit var planMonthlyButton: MaterialButton
     private lateinit var planAnnualButton: MaterialButton
     private lateinit var planLifetimeButton: MaterialButton
@@ -595,6 +628,8 @@ class MainActivity : AppCompatActivity() {
     private var pendingKindAfterPermission: MediaKind? = null
     private var renderedVolumes: List<String> = emptyList()
     private var renderedPageKey: String? = null
+    private var renderedRecordsStreamKey: String? = null
+    private val renderedRecordUris = HashSet<String>()
     private var storageBreakdownJob: Job? = null
     private var blurScanJob: Job? = null
     private var similarScanJob: Job? = null
@@ -628,7 +663,10 @@ class MainActivity : AppCompatActivity() {
         memorySearchViewModel = ViewModelProvider(this)[MemorySearchViewModel::class.java]
         phoneDoctorViewModel = ViewModelProvider(this)[PhoneDoctorViewModel::class.java]
         mariaChatViewModel = ViewModelProvider(this)[MariaChatViewModel::class.java]
-        limitedAccessAcknowledged = getSharedPreferences("midiastore_prefs", MODE_PRIVATE).getBoolean("limited_access_ack", false) && !hasFullVisualAccess()
+        val prefsOnBoot = getSharedPreferences("midiastore_prefs", MODE_PRIVATE)
+        limitedAccessAcknowledged = prefsOnBoot.getBoolean("limited_access_ack", false) && !hasFullVisualAccess()
+        momPhoneModeState.value = prefsOnBoot.getBoolean("mom_phone_mode_v31", false)
+        homeComposeState.value = homeComposeState.value.copy(momPhoneModeEnabled = momPhoneModeState.value)
         mariaCommandRecognizer = OnDeviceCommandRecognizer(applicationContext)
         setContentView(createModern2027Layout())
         lifecycleScope.launch {
@@ -1001,8 +1039,40 @@ class MainActivity : AppCompatActivity() {
                 val isProNow = billingAccessState == ProAccessSummaryState.PRO_GRANTED ||
                     isTesterVipProEnabled() ||
                     (isDevelopmentBuild && debugProPreviewEnabled)
-                MidiastoreTheme {
-                    if (mariaChatOpen.value) {
+                val activeSwipeSession = swipeReviewSessionState.value
+                MidiastoreTheme(momPhoneMode = momPhoneModeState.value) {
+                    if (firstLaunchWelcomeOpen.value) {
+                        FirstLaunchWelcomeScreen(
+                            onRequestSpaceMap = {
+                                completeFirstLaunchWelcome()
+                                requestMediaPermissions(allowSettingsFallback = true)
+                            },
+                            onSkipToHome = {
+                                completeFirstLaunchWelcome()
+                            },
+                        )
+                    } else if (activeSwipeSession != null) {
+                        SwipeReviewScreen(
+                            title = activeSwipeSession.title,
+                            subtitle = activeSwipeSession.subtitle,
+                            candidates = activeSwipeSession.candidates,
+                            onBack = { swipeReviewSessionState.value = null },
+                            onPreviewRecord = ::openMediaPreview,
+                            onConfirmMoveToTrash = { chosen ->
+                                swipeReviewSessionState.value = null
+                                if (trashCoordinator.supportsSystemTrash()) {
+                                    viewModel.prepareExternalReviewSelection(chosen)
+                                    requestMoveSelectedToTrash(chosen)
+                                } else {
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        R.string.trash_unsupported_on_device,
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            },
+                        )
+                    } else if (mariaChatOpen.value) {
                         MariaChatScreen(
                             viewModel = mariaChatViewModel,
                             isProActive = isProNow,
@@ -1105,6 +1175,7 @@ class MainActivity : AppCompatActivity() {
                             },
                             onOpenLanguageSelector = ::showAppLanguagePicker,
                             onOpenHeavyAppsRadar = ::requestUnusedAppSuggestions,
+                            onToggleMomPhoneMode = ::toggleMomPhoneMode,
                             hasAnnualFreeTrial = hasAnnualTrialNow,
                             isTabActive = activeTabComposeState.value == AppTab.HOME,
                         )
@@ -1135,6 +1206,25 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        mainScrollView.setOnScrollChangeListener { v, _, scrollY, _, oldScrollY ->
+            if (activeTab == AppTab.FILES && scrollY > oldScrollY && ::viewModel.isInitialized) {
+                val sv = v as ScrollView
+                val child = sv.getChildAt(0)
+                if (child != null) {
+                    val remainingPx = child.bottom - (sv.height + scrollY)
+                    val st = viewModel.state.value
+                    if (
+                        remainingPx <= dp(260) &&
+                        st.canLoadNext &&
+                        !st.isLoading &&
+                        incrementalRowsScanned < MAX_INCREMENTAL_FILE_ROWS
+                    ) {
+                        viewModel.loadNextPage()
+                    }
+                }
+            }
+        }
+
         // 3. BARRA DE NAVEGAÇÃO FIXA & MINIMALISTA (3 Abas Limpas Apple HIG: Limpar, Arquivos, Pro)
         val navDivider = View(this).apply {
             setBackgroundColor(color(R.color.sweep_surface_alt))
@@ -1149,6 +1239,8 @@ class MainActivity : AppCompatActivity() {
         }
         navHomeBtn = navTabButton(getString(R.string.nav_home)) {
             when {
+                swipeReviewSessionState.value != null -> swipeReviewSessionState.value = null
+                heavyAppsRadarOpen.value -> heavyAppsRadarOpen.value = false
                 mariaChatOpen.value -> mariaChatOpen.value = false
                 memoryScreenOpen.value -> closeMemoryScreen()
                 phoneDoctorScreenOpen.value -> closePhoneDoctorScreen()
@@ -1644,24 +1736,48 @@ class MainActivity : AppCompatActivity() {
         }
         addView(filesPermissionButton, bottom(10))
 
-        // 3. Lista de Arquivos (Logo no topo para revisão rápida)
+        // 2.5. Card de Lixeira Segura (30 dias) com contagem, GB reais, Restaurar itens e Esvaziar lixeira (Seção 12.2)
+        val safeTrashCard = card()
+        safeTrashCard.addView(label(getString(R.string.files_safe_trash_card_title), 15f, R.color.sweep_text, true))
+        filesSafeTrashSummaryText = label(
+            getString(R.string.files_safe_trash_card_summary, 0, getString(R.string.metric_not_scanned)),
+            12.5f,
+            R.color.sweep_muted,
+            false,
+        )
+        safeTrashCard.addView(filesSafeTrashSummaryText, top(4))
+
+        val safeTrashButtonsRow = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        restoreTrashButton = button(getString(R.string.restore_trash_button, 0)) { requestRestoreFromTrash() }.apply {
+            minHeight = dp(48)
+        }
+        emptySafeTrashButton = button(getString(R.string.files_empty_trash_button)) { requestEmptySafeTrash() }.apply {
+            minHeight = dp(48)
+        }
+        safeTrashButtonsRow.addView(restoreTrashButton, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
+        safeTrashButtonsRow.addView(emptySafeTrashButton, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(6) })
+        safeTrashCard.addView(safeTrashButtonsRow, top(10))
+        filesSafeTrashCardView = wrap(safeTrashCard)
+        addView(filesSafeTrashCardView, bottom(12))
+
+        // 3. Lista Incremental de Arquivos por DATE_MODIFIED (Sem "Registros 0-0" e sem paginação manual)
         val resultsCard = card()
-        pageLabel = label(getString(R.string.not_scanned), 15f, R.color.sweep_text, true)
+        pageLabel = label(getString(R.string.files_incremental_header, 0), 15f, R.color.sweep_text, true)
         resultsCard.addView(pageLabel)
         resultSummary = label(getString(R.string.page_results_hint), 12f, R.color.sweep_muted, false)
         resultsCard.addView(resultSummary, top(4))
         selectAllPageButton = button(getString(R.string.select_all_page_button, 0)) {
             val eligible = lastFilteredPageRecords.filter { it.isSelectable && !it.isProtected }
             if (eligible.isNotEmpty()) {
-                viewModel.prepareExternalReviewSelection(eligible, viewModel.state.value.smartFilter)
                 openInteractiveCleanupReviewDialog(
                     records = eligible,
                     isFallbackList = false,
                     mission = null,
                     coverageComplete = true,
                 )
-            } else {
-                Toast.makeText(this@MainActivity, R.string.cleanup_dialog_empty_title, Toast.LENGTH_SHORT).show()
             }
         }.apply {
             visibility = View.GONE
@@ -1676,25 +1792,16 @@ class MainActivity : AppCompatActivity() {
         val navigation = LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
         }
-        previousButton = button(getString(R.string.previous_page)) { viewModel.loadPreviousPage() }.apply {
-            minHeight = dp(48)
-            maxLines = 2
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-        }
-        nextButton = button(getString(R.string.next_page)) { viewModel.loadNextPage() }.apply {
-            minHeight = dp(48)
-            maxLines = 2
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-            setTextColor(Color.WHITE)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.google_blue_primary))
-        }
-        navigation.addView(previousButton, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(6) })
-        navigation.addView(nextButton, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(6) })
-        resultsCard.addView(navigation, top(12))
+        previousButton = button(getString(R.string.previous_page)) { viewModel.loadPreviousPage() }
+        nextButton = button(getString(R.string.next_page)) { viewModel.loadNextPage() }
+        navigation.addView(previousButton)
+        navigation.addView(nextButton)
+        resultsCard.addView(navigation)
         addView(wrap(resultsCard), bottom(14))
 
-        // 4. Painel de Ação Segura (Lixeira & Exclusão)
+        // 4. Barra Contextual de Exclusão — visível SOMENTE quando selectedCount > 0 (Regra 3 / Seção 12.2)
         val reviewCard = card()
         selectionSummary = label(getString(R.string.nothing_selected), 15f, R.color.sweep_text, true)
         reviewCard.addView(selectionSummary)
@@ -1708,24 +1815,24 @@ class MainActivity : AppCompatActivity() {
         selectedContainer = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
         reviewCard.addView(selectedContainer, top(6))
 
+        moveToTrashButton = button(getString(R.string.move_to_trash_button)) { requestMoveSelectedToTrash() }.apply {
+            setTextColor(Color.WHITE)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.google_blue_primary))
+        }
+        reviewCard.addView(moveToTrashButton, top(10))
+
         permanentDeleteButton = button(getString(R.string.permanent_delete_button)) { requestPermanentDeleteSelected() }.apply {
             setTextColor(Color.WHITE)
             backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.sweep_danger))
         }
-        reviewCard.addView(permanentDeleteButton, top(10))
-
-        moveToTrashButton = button(getString(R.string.move_to_trash_button)) { requestMoveSelectedToTrash() }
-        reviewCard.addView(moveToTrashButton, top(8))
-
-        restoreTrashButton = button(getString(R.string.restore_trash_button, 0)) { requestRestoreFromTrash() }
-        reviewCard.addView(restoreTrashButton, top(8))
+        reviewCard.addView(permanentDeleteButton, top(8))
 
         exportSelectionButton = button(getString(R.string.export_review_summary)) { exportOrUnlockProSummary() }
         reviewCard.addView(exportSelectionButton, top(8))
 
         clearSelectionButton = button(getString(R.string.clear_review)) { viewModel.clearSelection() }
         reviewCard.addView(clearSelectionButton, top(8))
-        filesReviewCard = wrap(reviewCard)
+        filesReviewCard = wrap(reviewCard).apply { visibility = View.GONE }
         addView(filesReviewCard, bottom(14))
     }
 
@@ -1896,98 +2003,109 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPostCleanupReliefOffer(confirmedBytes: Long, confirmedCount: Int) {
         if (confirmedBytes <= 0L || confirmedCount <= 0) return
-        if (hasEffectiveProAccess() || postCleanupReliefShownThisSession) return
+        if (postCleanupReliefShownThisSession) return
         if (isFinishing || isDestroyed) return
         postCleanupReliefShownThisSession = true
+
+        val lifetimeBytesNow = outcomeTelemetry.loadSnapshot().totalConfirmedFreedBytes
+        inAppReviewCoordinator.requestReviewIfAppropriate(confirmedBytes, lifetimeBytesNow)
+
         val freedFmt = android.text.format.Formatter.formatFileSize(this, confirmedBytes)
         val (sheet, root) = createAppleBottomSheet(
             title = getString(R.string.post_cleanup_relief_title),
             subtitle = getString(R.string.post_cleanup_relief_body, freedFmt, confirmedCount),
         )
-        val badge = TextView(this).apply {
-            text = getString(
-                if (latestAnnualHasFreeTrial) R.string.pro_annual_trial_badge else R.string.pro_annual_savings_badge,
-            )
-            textSize = 10.5f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            setPadding(dp(12), dp(5), dp(12), dp(5))
-            background = GradientDrawable().apply {
-                setColor(Color.parseColor("#163322"))
-                cornerRadius = dp(999).toFloat()
-                setStroke(dp(1), Color.parseColor("#30D158"))
-            }
-        }
-        root.addView(badge, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(12) })
 
-        val shareResultBtn = button(getString(R.string.share_freed_result_button)) {
+        val whatsappReferralBtn = button(getString(R.string.post_victory_whatsapp_referral_btn)) {
             sheet.dismiss()
-            shareApp(confirmedBytes)
-        }.apply {
-            minHeight = dp(52)
-            textSize = 13f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.parseColor("#30D158"))
-            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#122B1D"))
-            strokeWidth = dp(1)
-            strokeColor = android.content.res.ColorStateList.valueOf(Color.parseColor("#30D158"))
-        }
-        root.addView(shareResultBtn, top(10))
-
-        val simpleShareBtn = button(getString(R.string.share_achievement_button)) {
-            sheet.dismiss()
-            shareAchievement()
-        }.apply {
-            minHeight = dp(44)
-            textSize = 12f
-            setTextColor(Color.parseColor("#30D158"))
-            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
-        }
-        root.addView(simpleShareBtn, top(4))
-
-        val annualBtn = button(latestAnnualOfferText ?: getString(R.string.post_cleanup_relief_cta)) {
-            sheet.dismiss()
-            requestPlanPurchase(BillingStatePolicy.PRODUCT_ANNUAL)
+            shareViaWhatsAppOrFallback(confirmedBytes)
         }.apply {
             minHeight = dp(54)
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.google_blue_primary))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.sweep_success))
         }
-        root.addView(annualBtn, top(8))
+        root.addView(whatsappReferralBtn, top(12))
 
-        val lifetimeBtn = button(latestLifetimeOfferText ?: getString(R.string.plan_lifetime_default)) {
+        val simpleShareBtn = button(getString(R.string.share_achievement_button)) {
             sheet.dismiss()
-            requestPlanPurchase(BillingStatePolicy.PRODUCT_LIFETIME)
+            shareAchievement()
         }.apply {
-            minHeight = dp(50)
-            textSize = 13f
-            setTextColor(color(R.color.sweep_text))
-            backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.sweep_surface_alt))
+            minHeight = dp(48)
+            textSize = 12.5f
+            setTextColor(color(R.color.sweep_success))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
         }
-        root.addView(lifetimeBtn, top(8))
+        root.addView(simpleShareBtn, top(4))
 
-        val termsText = if (latestAnnualHasFreeTrial && !latestAnnualFormattedPrice.isNullOrBlank()) {
-            getString(R.string.pro_annual_trial_terms_disclosure, latestAnnualFormattedPrice)
-        } else {
-            getString(R.string.pro_billing_terms_disclosure)
+        if (!hasEffectiveProAccess()) {
+            val annualBtn = button(latestAnnualOfferText ?: getString(R.string.post_cleanup_relief_cta)) {
+                sheet.dismiss()
+                requestPlanPurchase(BillingStatePolicy.PRODUCT_ANNUAL)
+            }.apply {
+                minHeight = dp(54)
+                textSize = 14f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.google_blue_primary))
+            }
+            root.addView(annualBtn, top(8))
+
+            val lifetimeBtn = button(latestLifetimeOfferText ?: getString(R.string.plan_lifetime_default)) {
+                sheet.dismiss()
+                requestPlanPurchase(BillingStatePolicy.PRODUCT_LIFETIME)
+            }.apply {
+                minHeight = dp(50)
+                textSize = 13f
+                setTextColor(color(R.color.sweep_text))
+                backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.sweep_surface_alt))
+            }
+            root.addView(lifetimeBtn, top(8))
+
+            val termsText = if (latestAnnualHasFreeTrial && !latestAnnualFormattedPrice.isNullOrBlank()) {
+                getString(R.string.pro_annual_trial_terms_disclosure, latestAnnualFormattedPrice)
+            } else {
+                getString(R.string.pro_billing_terms_disclosure)
+            }
+            root.addView(
+                label(termsText, 10.5f, R.color.sweep_muted, false),
+                top(10),
+            )
         }
-        root.addView(
-            label(termsText, 10.5f, R.color.sweep_muted, false),
-            top(10),
-        )
 
         val laterBtn = button(getString(R.string.post_cleanup_relief_later)) {
             sheet.dismiss()
             maybePromptWeeklyDigestOptIn()
         }.apply {
-            minHeight = dp(46)
+            minHeight = dp(48)
             setTextColor(color(R.color.sweep_muted))
             backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
         }
         root.addView(laterBtn, top(4))
         sheet.show()
+    }
+
+    private fun shareViaWhatsAppOrFallback(freedBytes: Long) {
+        val playUrl = "https://midiastory-df6a0.web.app/go/play?src=post_victory_whatsapp"
+        val message = if (freedBytes > 0L) {
+            val freedFmt = Formatter.formatFileSize(this, freedBytes)
+            getString(R.string.share_achievement_text, "$freedFmt • $playUrl")
+        } else {
+            getString(R.string.share_achievement_text, playUrl)
+        }
+        val waIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            setPackage("com.whatsapp")
+            putExtra(Intent.EXTRA_TEXT, message)
+        }
+        val launchedWa = runCatching {
+            startActivity(waIntent)
+            true
+        }.getOrDefault(false)
+        if (!launchedWa) {
+            shareApp(freedBytes)
+        }
     }
 
     private fun buildProPaywallSection(): LinearLayout = LinearLayout(this).apply {
@@ -2214,6 +2332,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchTab(tab: AppTab) {
+        if (tab != AppTab.HOME && swipeReviewSessionState.value != null) swipeReviewSessionState.value = null
+        if (tab != AppTab.HOME && heavyAppsRadarOpen.value) heavyAppsRadarOpen.value = false
         if (tab != AppTab.HOME && mariaChatOpen.value) mariaChatOpen.value = false
         if (tab != AppTab.HOME && memoryScreenOpen.value) closeMemoryScreen()
         if (tab != AppTab.HOME && phoneDoctorScreenOpen.value) closePhoneDoctorScreen()
@@ -2318,6 +2438,12 @@ class MainActivity : AppCompatActivity() {
                 openInteractiveDialogOnMissionFinish = true
                 runOutcomeMission(DesiredOutcomeMission.FREE_MAX_SPACE_NOW)
             }
+            CleanMission.TRASH_DOWNLOADS -> {
+                switchTab(AppTab.FILES)
+            }
+            CleanMission.APPS_BATTERY_RADAR -> {
+                requestUnusedAppSuggestions()
+            }
             CleanMission.OLD_SCREENSHOTS -> {
                 openInteractiveDialogOnMissionFinish = true
                 runOutcomeMission(DesiredOutcomeMission.CLEAN_OLD_SCREENSHOTS_30D)
@@ -2329,44 +2455,48 @@ class MainActivity : AppCompatActivity() {
     private fun buildDefaultHomeCollections(): List<CleanCollectionUiModel> = listOf(
         CleanCollectionUiModel(
             mission = CleanMission.DUPLICATES,
-            title = getString(R.string.cleaner_home_fallback_duplicates_title),
-            subtitle = getString(R.string.cleaner_home_fallback_duplicates_sub),
-            sizeLabel = "100%",
+            title = getString(R.string.home_card_exact_copies_title),
+            subtitle = getString(R.string.home_card_exact_copies_sub),
+            sizeLabel = homeComposeState.value.copiesMapLabel,
             itemCount = 0,
         ),
         CleanCollectionUiModel(
             mission = CleanMission.SIMILAR_PHOTOS,
-            title = getString(R.string.cleaner_home_fallback_similar_title),
-            subtitle = getString(R.string.cleaner_home_fallback_similar_sub),
-            sizeLabel = getString(R.string.local_label),
+            title = getString(R.string.home_card_similar_photos_title),
+            subtitle = getString(R.string.badge_family_protected),
+            sizeLabel = getString(R.string.metric_not_scanned),
             itemCount = 0,
+            badgeText = getString(R.string.badge_family_protected),
+            isProtectedBadge = true,
         ),
         CleanCollectionUiModel(
             mission = CleanMission.LARGE_VIDEOS,
-            title = getString(R.string.cleaner_home_fallback_large_videos_title),
-            subtitle = getString(R.string.cleaner_home_fallback_large_videos_sub),
-            sizeLabel = "> 10 MB",
-            itemCount = 0,
-        ),
-        CleanCollectionUiModel(
-            mission = CleanMission.OLD_SCREENSHOTS,
-            title = getString(R.string.cleaner_home_fallback_screenshots_title),
-            subtitle = getString(R.string.cleaner_home_fallback_screenshots_sub),
-            sizeLabel = getString(R.string.days_threshold_30),
+            title = getString(R.string.home_card_large_videos_title),
+            subtitle = getString(R.string.home_card_large_videos_sub),
+            sizeLabel = homeComposeState.value.largeVideosMapLabel,
             itemCount = 0,
         ),
         CleanCollectionUiModel(
             mission = CleanMission.WHATSAPP,
-            title = getString(R.string.cleaner_home_fallback_whatsapp_title),
-            subtitle = getString(R.string.cleaner_home_fallback_whatsapp_sub),
-            sizeLabel = "Midiastore",
+            title = MariaI18n.socialChatTileTitle(),
+            subtitle = getString(R.string.badge_free_forever),
+            sizeLabel = homeComposeState.value.whatsappMapLabel,
             itemCount = 0,
+            badgeText = getString(R.string.badge_free_forever),
+            isProtectedBadge = true,
         ),
         CleanCollectionUiModel(
-            mission = CleanMission.BLURRY_PHOTOS,
-            title = getString(R.string.cleaner_home_fallback_blur_title),
-            subtitle = getString(R.string.cleaner_home_fallback_blur_sub),
-            sizeLabel = getString(R.string.local_label),
+            mission = CleanMission.TRASH_DOWNLOADS,
+            title = getString(R.string.home_card_trash_downloads_title),
+            subtitle = getString(R.string.home_card_trash_downloads_sub),
+            sizeLabel = homeComposeState.value.trashedMapLabel,
+            itemCount = homeComposeState.value.trashedCount,
+        ),
+        CleanCollectionUiModel(
+            mission = CleanMission.APPS_BATTERY_RADAR,
+            title = getString(R.string.home_card_apps_battery_title),
+            subtitle = getString(R.string.home_card_apps_battery_sub),
+            sizeLabel = getString(R.string.phone_doctor_action_battery),
             itemCount = 0,
         ),
     )
@@ -2766,11 +2896,30 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkAndShowFirstRunOnboarding() {
-        // Abertura imediata padrão Apple/CleanMyPhone: sem modal cinza bloqueador travando a Home.
         val prefs = getSharedPreferences("midiastore_prefs", MODE_PRIVATE)
         if (!prefs.getBoolean("onboarding_shown_v1", false)) {
             prefs.edit().putBoolean("onboarding_shown_v1", true).apply()
         }
+        val welcomeDone = prefs.getBoolean("welcome_v31_completed", false)
+        firstLaunchWelcomeOpen.value = !welcomeDone && !hasAnyVisualPermission()
+    }
+
+    private fun completeFirstLaunchWelcome() {
+        getSharedPreferences("midiastore_prefs", MODE_PRIVATE)
+            .edit()
+            .putBoolean("welcome_v31_completed", true)
+            .apply()
+        firstLaunchWelcomeOpen.value = false
+    }
+
+    private fun toggleMomPhoneMode() {
+        val next = !momPhoneModeState.value
+        momPhoneModeState.value = next
+        homeComposeState.value = homeComposeState.value.copy(momPhoneModeEnabled = next)
+        getSharedPreferences("midiastore_prefs", MODE_PRIVATE)
+            .edit()
+            .putBoolean("mom_phone_mode_v31", next)
+            .apply()
     }
 
     private fun startOneTapCleanup() {
@@ -2997,11 +3146,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val currentlySelectedUris = viewModel.state.value.selection.records.map { it.uri }.toSet()
-        val hasOverlapWithSelection = cappedRecords.any { it.uri in currentlySelectedUris }
-        val initialChecked = BooleanArray(cappedRecords.size) { index ->
-            if (hasOverlapWithSelection) cappedRecords[index].uri in currentlySelectedUris else false
-        }
+        // Rule 3 (Section 11): Every review opens with strictly 0 pre-selected items.
+        val initialChecked = BooleanArray(cappedRecords.size) { false }
 
         val headerSubtitle = customSubtitle ?: getString(
             if (effectiveIsFallback) R.string.cleanup_dialog_subtitle_fallback
@@ -3034,6 +3180,7 @@ class MainActivity : AppCompatActivity() {
 
         lateinit var toggleAllBtn: MaterialButton
         var deleteActionBtn: MaterialButton? = null
+        var secondaryActionBtn: MaterialButton? = null
         val itemBoxes = ArrayList<CheckBox>(cappedRecords.size)
 
         val supportsTrash = trashCoordinator.supportsSystemTrash()
@@ -3054,6 +3201,10 @@ class MainActivity : AppCompatActivity() {
                 else R.string.cleanup_dialog_select_all,
                 cappedRecords.size,
             )
+            // Rule 3: Never display destructive buttons with 0 items selected.
+            val visibleWhenSelected = if (count > 0) View.VISIBLE else View.GONE
+            deleteActionBtn?.visibility = visibleWhenSelected
+            secondaryActionBtn?.visibility = visibleWhenSelected
             deleteActionBtn?.text = if (count > 0 && totalBytes > 0L) {
                 if (mission != null && supportsTrash) {
                     getString(R.string.cleanup_dialog_mission_action, sizeFmt)
@@ -3149,18 +3300,6 @@ class MainActivity : AppCompatActivity() {
             )
             row.setOnClickListener { box.isChecked = !box.isChecked }
             row.addView(meta, LinearLayout.LayoutParams(0, -2, 1f))
-            val quickDeleteBtn = button("×") {
-                dialog.dismiss()
-                requestPermanentDeleteSelected(listOf(record))
-            }.apply {
-                minWidth = dp(44)
-                minHeight = dp(44)
-                textSize = 18f
-                setTextColor(color(R.color.sweep_danger))
-                backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#22FF453A"))
-                setPadding(dp(4), dp(4), dp(4), dp(4))
-            }
-            row.addView(quickDeleteBtn, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(4) })
             listContainer.addView(row, bottom(6))
         }
 
@@ -3205,10 +3344,7 @@ class MainActivity : AppCompatActivity() {
             },
         ) {
             val chosen = selectedFromDialog()
-            if (chosen.isEmpty()) {
-                Toast.makeText(this@MainActivity, R.string.cleanup_dialog_select_none_toast, Toast.LENGTH_SHORT).show()
-                return@button
-            }
+            if (chosen.isEmpty()) return@button
             dialog.dismiss()
             viewModel.prepareExternalReviewSelection(chosen)
             if (mission != null && supportsTrash) {
@@ -3220,9 +3356,12 @@ class MainActivity : AppCompatActivity() {
             }
         }.apply {
             minHeight = dp(48)
+            visibility = View.GONE
             setTextColor(color(R.color.sweep_text))
             backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.sweep_surface_alt))
         }
+        secondaryActionBtn = secondaryBtn
+        refreshSummary()
         root.addView(secondaryBtn, top(8))
 
         val cancelSheetBtn = button(getString(android.R.string.cancel)) {
@@ -3399,6 +3538,7 @@ class MainActivity : AppCompatActivity() {
             val waSummary = label("", 13f, R.color.sweep_primary_glow, true)
             waRoot.addView(waSummary, top(8))
             var waDeleteBtn: MaterialButton? = null
+            var waTrashBtnRef: MaterialButton? = null
 
             fun refreshWaSummary() {
                 val selectedRecords = orderedCategories.indices
@@ -3412,6 +3552,9 @@ class MainActivity : AppCompatActivity() {
                     mediaRecordsByCategory.values.sumOf { it.size },
                     sizeFmt,
                 )
+                val actionVis = if (selectedRecords.isNotEmpty()) View.VISIBLE else View.GONE
+                waDeleteBtn?.visibility = actionVis
+                waTrashBtnRef?.visibility = actionVis
                 waDeleteBtn?.text = if (selectedRecords.isNotEmpty() && totalBytes > 0L) {
                     "${getString(R.string.permanent_delete_button)} ($sizeFmt)"
                 } else {
@@ -3500,9 +3643,12 @@ class MainActivity : AppCompatActivity() {
                 }
             }.apply {
                 minHeight = dp(48)
+                visibility = View.GONE
                 setTextColor(color(R.color.sweep_text))
                 backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.sweep_surface_alt))
             }
+            waTrashBtnRef = waTrashBtn
+            refreshWaSummary()
             waRoot.addView(waTrashBtn, top(8))
 
             val waCancelBtn = button(getString(android.R.string.cancel)) {
@@ -3599,12 +3745,17 @@ class MainActivity : AppCompatActivity() {
             itemCount = blurRecords.size,
             sizeLabel = Formatter.formatFileSize(this@MainActivity, blurBytes),
         )
-        openInteractiveCleanupReviewDialog(
-            records = blurRecords,
-            isFallbackList = false,
-            mission = null,
-            coverageComplete = coverageComplete,
-            customSubtitle = getString(R.string.blur_sheet_subtitle),
+        val swipeCandidates = blurRecords.take(200).map { rec ->
+            SwipeReviewCandidate(
+                record = rec,
+                isFamilyProtected = rec.isProtected || trashCoordinator.isProtectedForCleanup(rec.uri),
+            )
+        }
+        switchTab(AppTab.HOME)
+        swipeReviewSessionState.value = SwipeReviewSession(
+            title = getString(R.string.blur_scan_title),
+            subtitle = getString(R.string.blur_sheet_subtitle),
+            candidates = swipeCandidates,
         )
     }
 
@@ -3687,10 +3838,43 @@ class MainActivity : AppCompatActivity() {
                 itemCount = candidateCount,
                 sizeLabel = Formatter.formatFileSize(this@MainActivity, result.totalRecoverableBytes),
             )
-            openSimilarPhotosGroupReviewSheet(
-                groups = result.groups,
-                coverageComplete = !result.capReached,
-            )
+            val swipeCandidates = buildList {
+                result.groups.take(60).forEachIndexed { idx, group ->
+                    val groupTag = "#${idx + 1}"
+                    // Best shot included with Family Protected confirmation shield, followed by extra takes
+                    add(
+                        SwipeReviewCandidate(
+                            record = group.bestKeep.record,
+                            isFamilyProtected = true,
+                            groupHint = groupTag,
+                        ),
+                    )
+                    group.candidatesToReview.forEach { extra ->
+                        add(
+                            SwipeReviewCandidate(
+                                record = extra.record,
+                                isFamilyProtected = extra.record.isProtected ||
+                                    trashCoordinator.isProtectedForCleanup(extra.record.uri),
+                                groupHint = groupTag,
+                            ),
+                        )
+                    }
+                }
+            }.take(200)
+
+            if (swipeCandidates.isNotEmpty()) {
+                switchTab(AppTab.HOME)
+                swipeReviewSessionState.value = SwipeReviewSession(
+                    title = getString(R.string.home_card_similar_photos_title),
+                    subtitle = getString(R.string.badge_family_protected),
+                    candidates = swipeCandidates,
+                )
+            } else {
+                openSimilarPhotosGroupReviewSheet(
+                    groups = result.groups,
+                    coverageComplete = !result.capReached,
+                )
+            }
         }
     }
 
@@ -4182,7 +4366,12 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 is VideoCompressionOutcome.Failed -> {
-                    Toast.makeText(this@MainActivity, R.string.video_compress_failed, Toast.LENGTH_LONG).show()
+                    val msgId = if (outcome.reasonCode == "insufficient_free_space") {
+                        R.string.video_compress_low_space_error
+                    } else {
+                        R.string.video_compress_failed
+                    }
+                    Toast.makeText(this@MainActivity, msgId, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -4696,42 +4885,61 @@ class MainActivity : AppCompatActivity() {
         val page = state.currentPage
         if (page == null) {
             lastFilteredPageRecords = emptyList()
+            incrementalStreamKey = null
+            incrementalAccumulatedRecords.clear()
+            incrementalProcessedPageKeys.clear()
+            incrementalRowsScanned = 0
             if (::selectAllPageButton.isInitialized) {
                 selectAllPageButton.visibility = View.GONE
             }
-            pageLabel.text = getString(R.string.not_scanned)
+            pageLabel.text = getString(R.string.files_incremental_header, 0)
             resultSummary.text = getString(R.string.page_results_hint)
             if (renderedPageKey != null) {
                 thumbnailJobs.forEach { it.cancel() }
                 thumbnailJobs.clear()
                 recordsContainer.removeAllViews()
                 checkBoxesByUri.clear()
+                renderedRecordUris.clear()
+                renderedRecordsStreamKey = null
                 renderedPageKey = null
             }
             return
         }
 
-        val filteredRecords = SmartMediaGroupingPolicy.applyFilter(
-            records = page.records,
-            mode = state.smartFilter,
-            nowEpochSeconds = System.currentTimeMillis() / 1000L,
-        )
-        lastFilteredPageRecords = filteredRecords
-        if (::selectAllPageButton.isInitialized) {
-            val selectablePageRecords = filteredRecords.filter { it.isSelectable && !it.isProtected }
-            selectAllPageButton.visibility = if (selectablePageRecords.isNotEmpty()) View.VISIBLE else View.GONE
-            if (selectablePageRecords.isNotEmpty()) {
-                selectAllPageButton.text = getString(R.string.select_all_page_button, selectablePageRecords.size)
+        val streamKey = "${page.request.sessionId}:${page.request.kind}:${page.request.volumeName}:${state.smartFilter}"
+        if (incrementalStreamKey != streamKey) {
+            incrementalStreamKey = streamKey
+            incrementalAccumulatedRecords.clear()
+            incrementalProcessedPageKeys.clear()
+            incrementalRowsScanned = 0
+        }
+        val processedPageKey = "$streamKey:${page.request.offset}"
+        if (incrementalProcessedPageKeys.add(processedPageKey)) {
+            incrementalRowsScanned = (incrementalRowsScanned + page.rowsRead)
+                .coerceAtMost(MAX_INCREMENTAL_FILE_ROWS)
+            val pageFiltered = SmartMediaGroupingPolicy.applyFilter(
+                records = page.records,
+                mode = state.smartFilter,
+                nowEpochSeconds = System.currentTimeMillis() / 1000L,
+            )
+            for (rec in pageFiltered) {
+                if (rec.uri in incrementalAccumulatedRecords ||
+                    incrementalAccumulatedRecords.size < MAX_INCREMENTAL_FILE_ROWS
+                ) {
+                    incrementalAccumulatedRecords[rec.uri] = rec
+                }
             }
         }
+        val filteredRecords = incrementalAccumulatedRecords.values
+            .sortedByDescending { it.dateModifiedEpochSeconds ?: 0L }
 
-        val start = if (page.rowsRead == 0) 0 else page.request.offset + 1
-        val end = page.request.offset + page.rowsRead
-        val total = page.providerTotalCount?.let { getString(R.string.of_total, it) }.orEmpty()
-        pageLabel.text = getString(R.string.page_range, start, end, total)
+        lastFilteredPageRecords = filteredRecords
+        if (::selectAllPageButton.isInitialized) {
+            selectAllPageButton.visibility = View.GONE
+        }
+
+        pageLabel.text = getString(R.string.files_incremental_header, filteredRecords.size)
         resultSummary.text = when {
-            page.outcome == com.rdf112.sweep.domain.model.MediaPageOutcome.PAGING_UNSUPPORTED ->
-                getString(R.string.pagination_unsupported)
             page.outcome == com.rdf112.sweep.domain.model.MediaPageOutcome.FAILED ->
                 getString(R.string.page_failed)
             page.outcome == com.rdf112.sweep.domain.model.MediaPageOutcome.SESSION_STALE ->
@@ -4744,20 +4952,39 @@ class MainActivity : AppCompatActivity() {
                 getString(R.string.page_with_warnings, page.issues.size)
             page.records.isEmpty() && page.rowsRead == 0 -> getString(R.string.empty_page_not_device)
             page.records.isEmpty() -> getString(R.string.page_no_visible_rows)
-            page.issues.isNotEmpty() -> getString(R.string.page_items_count, filteredRecords.size)
             else -> getString(R.string.page_items_count, filteredRecords.size)
         }
+        if (
+            incrementalRowsScanned >= MAX_INCREMENTAL_FILE_ROWS &&
+            state.canLoadNext &&
+            state.status in setOf(ScanUiStatus.READY, ScanUiStatus.PARTIAL)
+        ) {
+            resultSummary.text = getString(R.string.files_incremental_limit_reached, MAX_INCREMENTAL_FILE_ROWS)
+        }
 
-        val currentKey = "${page.request.sessionId}:${page.request.kind}:${page.request.volumeName}:${page.request.offset}:${state.smartFilter}"
-        if (renderedPageKey != currentKey) {
+        if (renderedRecordsStreamKey != streamKey) {
             thumbnailJobs.forEach { it.cancel() }
             thumbnailJobs.clear()
             recordsContainer.removeAllViews()
             checkBoxesByUri.clear()
-            renderedPageKey = currentKey
-            filteredRecords.forEachIndexed { index, record ->
+            renderedRecordUris.clear()
+            renderedRecordsStreamKey = streamKey
+        }
+        val currentKey = "$streamKey:${page.request.offset}:${filteredRecords.size}"
+        renderedPageKey = currentKey
+        filteredRecords.forEachIndexed { index, record ->
+            if (renderedRecordUris.add(record.uri)) {
                 recordsContainer.addView(createRecordRow(record, index))
             }
+        }
+        // Automatically pull next DATE_MODIFIED batch if current filtered slice is short
+        if (
+            filteredRecords.size < 18 &&
+            state.canLoadNext &&
+            !state.isLoading &&
+            incrementalRowsScanned < MAX_INCREMENTAL_FILE_ROWS
+        ) {
+            viewModel.loadNextPage()
         }
     }
 
@@ -4937,8 +5164,12 @@ class MainActivity : AppCompatActivity() {
         if (::homeDirectCleanRow.isInitialized) {
             homeDirectCleanRow.visibility = if (hasSelection) View.VISIBLE else View.GONE
         }
+        if (::filesReviewCard.isInitialized) {
+            filesReviewCard.visibility = if (hasSelection) View.VISIBLE else View.GONE
+        }
         moveToTrashButton.isEnabled = hasSelection && trashCoordinator.supportsSystemTrash()
         permanentDeleteButton.isEnabled = hasSelection && trashCoordinator.supportsPermanentDelete()
+        permanentDeleteButton.visibility = if (hasSelection) View.VISIBLE else View.GONE
         permanentDeleteButton.text = if (hasSelection && totalBytes != null && totalBytes > 0L) {
             "${getString(R.string.permanent_delete_button)} (${android.text.format.Formatter.formatFileSize(this, totalBytes)})"
         } else {
@@ -5047,6 +5278,10 @@ class MainActivity : AppCompatActivity() {
             outcomeTelemetry.recordMissionRequested(progress.mission, plan.autoSelectedRecords.size)
             lastRecordedMissionProgress = progress
             refreshFlywheelSummary()
+            // Rule 3: Never leave background mission items pre-checked in Files or review dialogs.
+            if (viewModel.state.value.selection.records.isNotEmpty()) {
+                viewModel.clearSelection()
+            }
         }
 
         val formattedBytes = android.text.format.Formatter.formatFileSize(this, plan.estimatedDeliverableBytes)
@@ -5116,6 +5351,15 @@ class MainActivity : AppCompatActivity() {
                 sizeLabel = interactiveFormattedBytes,
             )
         }
+        when (progress.mission) {
+            DesiredOutcomeMission.ELIMINATE_DUPLICATE_COPIES -> {
+                homeComposeState.value = homeComposeState.value.copy(copiesMapLabel = interactiveFormattedBytes)
+            }
+            DesiredOutcomeMission.FREE_MAX_SPACE_NOW -> {
+                homeComposeState.value = homeComposeState.value.copy(largeVideosMapLabel = interactiveFormattedBytes)
+            }
+            else -> Unit
+        }
         missionReviewButton.text = getString(R.string.oaas_cleanup_continue, interactiveFormattedBytes)
         missionReviewButton.visibility = if (interactiveRecords.isNotEmpty()) View.VISIBLE else View.GONE
         if (isFreeHomeCleanup) {
@@ -5162,12 +5406,27 @@ class MainActivity : AppCompatActivity() {
         if (!progress.isRunning && openInteractiveDialogOnMissionFinish && progress !== lastInteractivePromptProgress) {
             openInteractiveDialogOnMissionFinish = false
             lastInteractivePromptProgress = progress
-            openInteractiveCleanupReviewDialog(
-                records = interactiveRecords,
-                isFallbackList = useFallback,
-                mission = progress.mission,
-                coverageComplete = progress.coverageComplete,
-            )
+            if (progress.mission == DesiredOutcomeMission.CLEAN_OLD_SCREENSHOTS_30D && interactiveRecords.isNotEmpty()) {
+                val swipeCandidates = interactiveRecords.take(200).map { rec ->
+                    SwipeReviewCandidate(
+                        record = rec,
+                        isFamilyProtected = rec.isProtected || trashCoordinator.isProtectedForCleanup(rec.uri),
+                    )
+                }
+                switchTab(AppTab.HOME)
+                swipeReviewSessionState.value = SwipeReviewSession(
+                    title = MariaI18n.oldScreenshotsTitle(),
+                    subtitle = MariaI18n.moreThan30DaysSub(),
+                    candidates = swipeCandidates,
+                )
+            } else {
+                openInteractiveCleanupReviewDialog(
+                    records = interactiveRecords,
+                    isFallbackList = useFallback,
+                    mission = progress.mission,
+                    coverageComplete = progress.coverageComplete,
+                )
+            }
         }
     }
 
@@ -5179,12 +5438,15 @@ class MainActivity : AppCompatActivity() {
         val current = homeComposeState.value.collections.ifEmpty { buildDefaultHomeCollections() }
         val updated = current.map { col ->
             if (col.mission == mission) {
-                col.copy(itemCount = itemCount, sizeLabel = if (itemCount > 0) sizeLabel else col.sizeLabel)
+                col.copy(itemCount = itemCount, sizeLabel = sizeLabel)
             } else {
                 col
             }
         }
-        homeComposeState.value = homeComposeState.value.copy(collections = updated)
+        homeComposeState.value = homeComposeState.value.copy(
+            collections = updated,
+            copiesMapLabel = if (mission == CleanMission.DUPLICATES) sizeLabel else homeComposeState.value.copiesMapLabel,
+        )
     }
 
     private fun runOutcomeMission(mission: DesiredOutcomeMission) {
@@ -5244,8 +5506,98 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateRestoreButtonState() {
         val ledger = trashCoordinator.loadPersistedTrashLedger()
-        restoreTrashButton.text = getString(R.string.restore_trash_button, ledger.size)
-        restoreTrashButton.isEnabled = !ledger.isEmpty && trashCoordinator.supportsSystemTrash()
+        val trashedCount = maxOf(ledger.size, homeComposeState.value.trashedCount)
+        restoreTrashButton.text = getString(R.string.restore_trash_button, trashedCount)
+        restoreTrashButton.isEnabled = trashedCount > 0 && trashCoordinator.supportsSystemTrash()
+        if (::emptySafeTrashButton.isInitialized) {
+            emptySafeTrashButton.isEnabled = trashedCount > 0 && trashCoordinator.supportsPermanentDelete()
+            emptySafeTrashButton.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                if (trashedCount > 0) color(R.color.sweep_danger) else color(R.color.sweep_surface_alt),
+            )
+            emptySafeTrashButton.setTextColor(
+                if (trashedCount > 0) Color.WHITE else color(R.color.sweep_muted),
+            )
+        }
+        if (::filesSafeTrashSummaryText.isInitialized) {
+            filesSafeTrashSummaryText.text = getString(
+                R.string.files_safe_trash_card_summary,
+                trashedCount,
+                homeComposeState.value.trashedMapLabel,
+            )
+        }
+    }
+
+    private fun requestEmptySafeTrash() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        lifecycleScope.launch {
+            val trashedUris = withContext(Dispatchers.IO) { querySystemTrashedMediaSnapshot().uris }
+            val combinedUris = (trashedUris + trashCoordinator.loadPersistedTrashLedger().trackedUris)
+                .distinct()
+                .take(300)
+            if (combinedUris.isEmpty()) return@launch
+            val eligibleUris = trashCoordinator.revalidateCurrentlyTrashedUris(combinedUris, maxUris = 300)
+            if (eligibleUris.isEmpty()) {
+                statusText.text = getString(R.string.revalidation_none_eligible, combinedUris.size)
+                return@launch
+            }
+            val sender = trashCoordinator.createPermanentDeleteIntentSender(eligibleUris)
+            if (sender != null) {
+                pendingOperationUris = eligibleUris
+                pendingOperationBytesByUri = emptyMap()
+                deleteIntentLauncher.launch(IntentSenderRequest.Builder(sender).build())
+            }
+        }
+    }
+
+    private fun querySystemTrashedMediaSnapshot(): SystemTrashSnapshot {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !hasAnyVisualPermission()) {
+            return SystemTrashSnapshot(emptyList(), 0L, queryComplete = false)
+        }
+        val uris = ArrayList<String>()
+        var totalBytes = 0L
+        var queryComplete = true
+        val collections = listOf(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+        )
+        val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.SIZE)
+        for (col in collections) {
+            val cursor = runCatching {
+                val args = Bundle().apply {
+                    putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_ONLY)
+                }
+                contentResolver.query(col, projection, args, null)
+            }.getOrElse {
+                queryComplete = false
+                null
+            }
+            if (cursor == null) {
+                queryComplete = false
+                continue
+            }
+            runCatching {
+                cursor.use { c ->
+                    val idIdx = c.getColumnIndex(MediaStore.MediaColumns._ID)
+                    val szIdx = c.getColumnIndex(MediaStore.MediaColumns.SIZE)
+                    while (c.moveToNext()) {
+                        if (uris.size >= 500) {
+                            queryComplete = false
+                            break
+                        }
+                        if (idIdx >= 0 && !c.isNull(idIdx)) {
+                            val id = c.getLong(idIdx)
+                            uris += Uri.withAppendedPath(col, id.toString()).toString()
+                        }
+                        if (szIdx >= 0 && !c.isNull(szIdx)) {
+                            totalBytes += c.getLong(szIdx).coerceAtLeast(0L)
+                        }
+                    }
+                }
+            }.onFailure {
+                queryComplete = false
+            }
+        }
+        return SystemTrashSnapshot(uris, totalBytes, queryComplete)
     }
 
     private fun requestMoveSelectedToTrash(targetRecords: Collection<MediaRecord>? = null) {
@@ -5380,7 +5732,7 @@ class MainActivity : AppCompatActivity() {
             heroOrbButton.text = getString(R.string.home_cleanup_primary)
             homeComposeState.value = homeComposeState.value.copy(
                 recoverableBytes = 0L,
-                recoverableLabel = "0 MB",
+                recoverableLabel = "",
                 primaryActionLabel = null,
                 collections = buildDefaultHomeCollections(),
             )
@@ -5424,13 +5776,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestRestoreFromTrash() {
         val ledger = trashCoordinator.loadPersistedTrashLedger()
-        if (ledger.isEmpty || !trashCoordinator.supportsSystemTrash()) return
-        val batch = ledger.trackedUris.take(500)
-        val sender = trashCoordinator.createTrashIntentSender(batch, moveToTrash = false)
-        if (sender != null) {
-            restoreIntentLauncher.launch(IntentSenderRequest.Builder(sender).build())
-        } else {
-            statusText.text = getString(R.string.page_failed)
+        if (!trashCoordinator.supportsSystemTrash()) return
+        lifecycleScope.launch {
+            val systemTrashUris = withContext(Dispatchers.IO) { querySystemTrashedMediaSnapshot().uris }
+            val candidates = (systemTrashUris + ledger.trackedUris).distinct().take(500)
+            if (candidates.isEmpty()) return@launch
+            val batch = trashCoordinator.revalidateCurrentlyTrashedUris(candidates, maxUris = 500)
+            if (batch.isEmpty()) {
+                statusText.text = getString(R.string.revalidation_none_eligible, candidates.size)
+                return@launch
+            }
+            val sender = trashCoordinator.createTrashIntentSender(batch, moveToTrash = false)
+            if (sender != null) {
+                restoreIntentLauncher.launch(IntentSenderRequest.Builder(sender).build())
+            } else {
+                statusText.text = getString(R.string.page_failed)
+            }
         }
     }
 
@@ -5551,28 +5912,106 @@ class MainActivity : AppCompatActivity() {
                                 StorageBarSegment(oFrac, neutralUsedColor),
                             )
                             if (::storageBreakdownLegend.isInitialized) {
-                                val pFmt = if (breakdown.photosAccessible) Formatter.formatShortFileSize(this@MainActivity, breakdown.photosBytes) else "—"
-                                val vFmt = if (breakdown.videosAccessible) Formatter.formatShortFileSize(this@MainActivity, breakdown.videosBytes) else "—"
-                                val aFmt = if (breakdown.audioAccessible) Formatter.formatShortFileSize(this@MainActivity, breakdown.audioBytes) else "—"
+                                val notScanned = getString(R.string.metric_not_scanned)
+                                val pFmt = if (breakdown.photosAccessible) Formatter.formatShortFileSize(this@MainActivity, breakdown.photosBytes) else notScanned
+                                val vFmt = if (breakdown.videosAccessible) Formatter.formatShortFileSize(this@MainActivity, breakdown.videosBytes) else notScanned
+                                val aFmt = if (breakdown.audioAccessible) Formatter.formatShortFileSize(this@MainActivity, breakdown.audioBytes) else notScanned
                                 livePhotosSizeState.value = pFmt
                                 liveVideosSizeState.value = vFmt
                                 storageBreakdownLegend.text = getString(R.string.storage_legend_summary, pFmt, vFmt, aFmt)
                                 storageBreakdownLegend.visibility = View.VISIBLE
                             }
-                            // Calcula em segundo plano o tamanho real das mídias de WhatsApp & Chats para exibir nos Quadradinhos
-                            val waItems = runCatching {
+                            // Calcula em segundo plano métricas reais do Mapa do Espaço (WhatsApp, Vídeos > 10 MB, Lixeira 30d e Downloads)
+                            val waItemsResult = runCatching {
                                 whatsAppCleaner.scanViaMediaStore(this@MainActivity)
-                            }.getOrDefault(emptyList())
-                            if (waItems.isNotEmpty()) {
-                                val waBytes = waItems.sumOf { it.sizeBytes.coerceAtLeast(0L) }
-                                val waFmt = Formatter.formatShortFileSize(this@MainActivity, waBytes)
-                                liveChatsSizeState.value = waFmt
-                                updateHomeMissionCollection(
-                                    mission = CleanMission.WHATSAPP,
-                                    itemCount = waItems.size,
-                                    sizeLabel = waFmt,
-                                )
                             }
+                            val waItems = waItemsResult.getOrDefault(emptyList())
+                            val notScanned = getString(R.string.metric_not_scanned)
+                            val waFmt = waItemsResult.getOrNull()
+                                ?.sumOf { it.sizeBytes.coerceAtLeast(0L) }
+                                ?.let { Formatter.formatShortFileSize(this@MainActivity, it) }
+                                ?: notScanned
+                            liveChatsSizeState.value = waFmt
+
+                            val largeVidBytes = withContext(Dispatchers.IO) {
+                                runCatching {
+                                    contentResolver.query(
+                                        MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                                        arrayOf(MediaStore.MediaColumns.SIZE),
+                                        "${MediaStore.MediaColumns.SIZE} >= ?",
+                                        arrayOf((10L * 1024L * 1024L).toString()),
+                                        null,
+                                    )?.use { c ->
+                                        val sizeColumn = c.getColumnIndex(MediaStore.MediaColumns.SIZE)
+                                        check(sizeColumn >= 0)
+                                        var sum = 0L
+                                        while (c.moveToNext()) sum += c.getLong(sizeColumn).coerceAtLeast(0L)
+                                        sum
+                                    } ?: error("Large video query returned no cursor")
+                                }.getOrNull()
+                            }
+                            val largeVidFmt = largeVidBytes
+                                ?.let { Formatter.formatShortFileSize(this@MainActivity, it) }
+                                ?: notScanned
+
+                            val trashSnapshot = withContext(Dispatchers.IO) {
+                                querySystemTrashedMediaSnapshot()
+                            }
+                            val trashedUris = trashSnapshot.uris
+                            val trashedFmt = if (trashSnapshot.queryComplete) {
+                                Formatter.formatShortFileSize(this@MainActivity, trashSnapshot.totalBytes)
+                            } else {
+                                notScanned
+                            }
+
+                            val downloadsBytes = withContext(Dispatchers.IO) {
+                                runCatching {
+                                    contentResolver.query(
+                                        MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                                        arrayOf(MediaStore.MediaColumns.SIZE),
+                                        null,
+                                        null,
+                                        null,
+                                    )?.use { c ->
+                                        val sizeColumn = c.getColumnIndex(MediaStore.MediaColumns.SIZE)
+                                        check(sizeColumn >= 0)
+                                        var sum = 0L
+                                        var rows = 0
+                                        var reachedSafetyLimit = false
+                                        while (c.moveToNext()) {
+                                            if (rows >= 2_000) {
+                                                reachedSafetyLimit = true
+                                                break
+                                            }
+                                            sum += c.getLong(sizeColumn).coerceAtLeast(0L)
+                                            rows++
+                                        }
+                                        if (reachedSafetyLimit) null else sum
+                                    } ?: error("Downloads query returned no cursor")
+                                }.getOrNull()
+                            }
+                            val downloadsFmt = downloadsBytes
+                                ?.let { Formatter.formatShortFileSize(this@MainActivity, it) }
+                                ?: notScanned
+
+                            homeComposeState.value = homeComposeState.value.copy(
+                                whatsappMapLabel = waFmt,
+                                largeVideosMapLabel = largeVidFmt,
+                                trashedMapLabel = trashedFmt,
+                                trashedCount = trashedUris.size,
+                                downloadsMapLabel = downloadsFmt,
+                            )
+                            updateHomeMissionCollection(
+                                mission = CleanMission.WHATSAPP,
+                                itemCount = waItems.size,
+                                sizeLabel = waFmt,
+                            )
+                            updateHomeMissionCollection(
+                                mission = CleanMission.TRASH_DOWNLOADS,
+                                itemCount = trashedUris.size,
+                                sizeLabel = if (trashedUris.isNotEmpty()) trashedFmt else downloadsFmt,
+                            )
+                            updateRestoreButtonState()
                         }
                     } else if (::storageBreakdownLegend.isInitialized) {
                         storageBreakdownLegend.visibility = View.GONE
@@ -5580,7 +6019,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }.onFailure {
-            homeComposeState.value = HomeUiState()
+            homeComposeState.value = HomeUiState(momPhoneModeEnabled = momPhoneModeState.value)
             if (::storageText.isInitialized) storageText.text = getString(R.string.storage_unavailable)
             if (::storageUsedHeadline.isInitialized) {
                 storageUsedHeadline.text = getString(R.string.storage_unavailable)
@@ -5599,11 +6038,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun wrap(content: LinearLayout): MaterialCardView = MaterialCardView(this).apply {
-        radius = dp(22).toFloat()
+        radius = dp(20).toFloat()
         cardElevation = 0f
         setCardBackgroundColor(color(R.color.sweep_surface))
         strokeWidth = dp(1)
-        strokeColor = color(R.color.sweep_surface_alt)
+        strokeColor = color(R.color.sweep_surface_highest)
         addView(content, ViewGroup.LayoutParams(-1, -2))
     }
 

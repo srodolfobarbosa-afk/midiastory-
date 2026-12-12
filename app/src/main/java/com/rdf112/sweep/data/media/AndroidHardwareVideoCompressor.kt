@@ -21,6 +21,7 @@ import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.opengl.Matrix
 import android.os.Environment
+import android.os.StatFs
 import android.provider.MediaStore
 import android.view.Surface
 import com.rdf112.sweep.domain.analysis.VideoCompressionPlan
@@ -122,6 +123,40 @@ object AndroidHardwareVideoCompressor {
             preferHevc = chosenMime == MIME_HEVC,
         ) ?: return@withContext VideoCompressionOutcome.IneligibleOrAlreadyCompact("already_compact")
 
+        // Section 16.2 Anti-ENOSPC Guard: require freeSpace >= estimatedOutputBytes * 1.5 before writing
+        val requiredFreeBytes = (plan.estimatedOutputBytes * 3L) / 2L
+        val availableCacheBytes = runCatching { StatFs(appContext.cacheDir.absolutePath).availableBytes }
+            .getOrDefault(Long.MAX_VALUE)
+        val availableSharedBytes = runCatching { StatFs(Environment.getExternalStorageDirectory().absolutePath).availableBytes }
+            .getOrDefault(Long.MAX_VALUE)
+        if (minOf(availableCacheBytes, availableSharedBytes) < requiredFreeBytes) {
+            return@withContext VideoCompressionOutcome.Failed("insufficient_free_space")
+        }
+
+        // Read original DATE_TAKEN and DATE_MODIFIED to preserve gallery chronology (Section 16.2)
+        var originalDateTakenMillis: Long? = null
+        var originalDateModifiedSec: Long? = source.dateModifiedEpochSeconds
+        runCatching {
+            resolver.query(
+                sourceUri,
+                arrayOf(MediaStore.MediaColumns.DATE_TAKEN, MediaStore.MediaColumns.DATE_MODIFIED),
+                null,
+                null,
+                null,
+            )?.use { c ->
+                if (c.moveToFirst()) {
+                    val takenIdx = c.getColumnIndex(MediaStore.MediaColumns.DATE_TAKEN)
+                    val modIdx = c.getColumnIndex(MediaStore.MediaColumns.DATE_MODIFIED)
+                    if (takenIdx >= 0 && !c.isNull(takenIdx)) {
+                        originalDateTakenMillis = c.getLong(takenIdx).takeIf { it > 0L }
+                    }
+                    if (modIdx >= 0 && !c.isNull(modIdx)) {
+                        originalDateModifiedSec = c.getLong(modIdx).takeIf { it > 0L } ?: originalDateModifiedSec
+                    }
+                }
+            }
+        }
+
         val tempOutFile = File(appContext.cacheDir, "midiastore_hevc_${System.nanoTime()}.mp4")
         try {
             val transcodeOk = try {
@@ -186,6 +221,7 @@ object AndroidHardwareVideoCompressor {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, outDisplayName)
                 put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
                 put(MediaStore.MediaColumns.RELATIVE_PATH, targetRelPath)
+                originalDateTakenMillis?.let { put(MediaStore.MediaColumns.DATE_TAKEN, it) }
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val publishedUri = resolver.insert(collection, insertValues)
@@ -208,6 +244,8 @@ object AndroidHardwareVideoCompressor {
 
                 val finalizeValues = ContentValues().apply {
                     put(MediaStore.MediaColumns.IS_PENDING, 0)
+                    originalDateTakenMillis?.let { put(MediaStore.MediaColumns.DATE_TAKEN, it) }
+                    originalDateModifiedSec?.let { put(MediaStore.MediaColumns.DATE_MODIFIED, it) }
                 }
                 resolver.update(publishedUri, finalizeValues, null, null)
                 publishCommitted = true

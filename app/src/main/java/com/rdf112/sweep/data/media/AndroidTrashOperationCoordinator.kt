@@ -234,6 +234,48 @@ class AndroidTrashOperationCoordinator(
         }.getOrNull()
     }
 
+    /**
+     * Re-queries each URI immediately before a restore or permanent-delete consent request.
+     * Only rows that still exist, are not pending, and remain in MediaStore Trash are returned.
+     */
+    suspend fun revalidateCurrentlyTrashedUris(
+        candidates: Collection<String>,
+        maxUris: Int = 500,
+    ): List<String> = withContext(Dispatchers.IO) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || maxUris <= 0) return@withContext emptyList()
+        val boundedCandidates = candidates.asSequence()
+            .filter { it.startsWith("content://") }
+            .distinct()
+            .take(maxUris)
+            .toList()
+        val projection = arrayOf(
+            BaseColumns._ID,
+            MediaStore.MediaColumns.IS_PENDING,
+            MediaStore.MediaColumns.IS_TRASHED,
+        )
+        val queryArgs = Bundle().apply {
+            putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE)
+        }
+        buildList {
+            for (rawUri in boundedCandidates) {
+                val uri = runCatching { Uri.parse(rawUri) }.getOrNull() ?: continue
+                if (uri.scheme != "content") continue
+                val remainsTrashed = runCatching {
+                    resolver.query(uri, projection, queryArgs, null)?.use { cursor ->
+                        if (!cursor.moveToFirst()) return@use false
+                        val idColumn = cursor.getColumnIndex(BaseColumns._ID)
+                        val pendingColumn = cursor.getColumnIndex(MediaStore.MediaColumns.IS_PENDING)
+                        val trashedColumn = cursor.getColumnIndex(MediaStore.MediaColumns.IS_TRASHED)
+                        idColumn >= 0 && pendingColumn >= 0 && trashedColumn >= 0 &&
+                            !cursor.isNull(idColumn) && cursor.getLong(idColumn) > 0L &&
+                            cursor.getInt(pendingColumn) == 0 && cursor.getInt(trashedColumn) == 1
+                    } == true
+                }.getOrDefault(false)
+                if (remainsTrashed) add(rawUri)
+            }
+        }
+    }
+
     fun createPermanentDeleteIntentSender(uriBatch: List<String>): IntentSender? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || uriBatch.isEmpty()) return null
         if (hasProtectedOrCritical(uriBatch)) return null
