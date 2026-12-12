@@ -92,6 +92,12 @@ android {
             versionNameSuffix = "-debug"
             manifestPlaceholders["appLabel"] = "Midiastore Teste"
         }
+        create("qa") {
+            // Keep the physical-device QA install side-by-side with any owner's existing .debug app.
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".qa"
+            matchingFallbacks += listOf("debug")
+        }
         release {
             manifestPlaceholders["appLabel"] = "@string/app_name"
             // Ativa o otimizador R8 oficial do Google para redução de APK e geração de símbolos
