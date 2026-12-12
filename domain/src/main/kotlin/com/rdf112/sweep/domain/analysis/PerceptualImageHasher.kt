@@ -31,7 +31,9 @@ data class SimilarPhotoGroup(
     val maxHammingDistanceInGroup: Int,
 ) {
     val recoverableBytes: Long
-        get() = candidatesToReview.fold(0L) { acc, item -> Math.addExact(acc, item.record.sizeBytes) }
+        get() = candidatesToReview.asSequence()
+            .filter { it.record.isSelectable && !it.record.isProtected }
+            .fold(0L) { acc, item -> Math.addExact(acc, item.record.sizeBytes) }
 
     val totalPhotos: Int
         get() = 1 + candidatesToReview.size

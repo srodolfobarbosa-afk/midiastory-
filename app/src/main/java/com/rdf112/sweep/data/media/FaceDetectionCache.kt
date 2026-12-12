@@ -6,14 +6,13 @@ import androidx.room.Database
 import androidx.room.Entity
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
-import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Entity(tableName = "face_detection_cache")
+@Entity(tableName = "face_detection_cache", primaryKeys = ["mediaId", "dateModified"])
 data class FaceCacheRow(
-    @PrimaryKey val mediaId: String,
+    val mediaId: String,
     val dateModified: Long,
     val containsFace: Boolean,
 )
