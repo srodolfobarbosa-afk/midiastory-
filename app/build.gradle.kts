@@ -7,7 +7,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.kotlin.kapt")
+    id("com.google.devtools.ksp")
 }
 
 val uploadPropertiesFile = rootProject.file("keystore.properties")
@@ -159,7 +159,7 @@ dependencies {
     implementation("androidx.sqlite:sqlite-bundled:2.6.2")
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
-    kapt("androidx.room:room-compiler:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
     implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
     implementation("androidx.glance:glance-appwidget:1.1.1")
