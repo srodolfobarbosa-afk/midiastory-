@@ -12,7 +12,7 @@ if (!libraries.length) {
 const page = 16 * 1024;
 let failures = 0;
 for (const library of libraries) {
-  const extracted = spawnSync('unzip', ['-p', bundle, library], { encoding: 'buffer', maxBuffer: 128 * 1024 * 1024 });
+  const extracted = spawnSync('unzip', ['-p', bundle, library], { maxBuffer: 128 * 1024 * 1024 });
   if (extracted.status !== 0) throw new Error(`Could not read ${library}`);
   const data = extracted.stdout;
   if (data.length < 64 || data[0] !== 0x7f || data.toString('ascii', 1, 4) !== 'ELF' || data[5] !== 1) {

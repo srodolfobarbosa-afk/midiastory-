@@ -9,6 +9,8 @@ import android.os.Process
 import android.os.storage.StorageManager
 import com.rdf112.sweep.domain.analysis.AppCacheRadarPlanner
 import com.rdf112.sweep.domain.analysis.AppStorageFootprint
+import com.rdf112.sweep.domain.analysis.DownloadReviewGroup
+import com.rdf112.sweep.domain.analysis.DownloadReviewPlanner
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -3760,7 +3762,7 @@ class MainActivity : AppCompatActivity() {
     private fun openDownloadReviewGroups() {
         lifecycleScope.launch {
             val groups = withContext(Dispatchers.IO) {
-                val oldCutoff = System.currentTimeMillis() / 1_000L - 90L * 24L * 60L * 60L
+                val nowSeconds = System.currentTimeMillis() / 1_000L
                 var oldApkCount = 0
                 var oldApkBytes = 0L
                 var zipCount = 0
@@ -3780,10 +3782,11 @@ class MainActivity : AppCompatActivity() {
                             val name = cursor.getString(nameColumn).orEmpty()
                             val size = cursor.getLong(sizeColumn).coerceAtLeast(0L)
                             val modified = if (modifiedColumn >= 0) cursor.getLong(modifiedColumn) else 0L
-                            if (name.endsWith(".apk", true) && modified in 1..oldCutoff) {
+                            val groups = DownloadReviewPlanner.classify(name, size, modified, nowSeconds)
+                            if (DownloadReviewGroup.OLD_INSTALLER_APK in groups) {
                                 oldApkCount++; oldApkBytes += size
                             }
-                            if (name.endsWith(".zip", true) && size > 20L * 1024L * 1024L) {
+                            if (DownloadReviewGroup.LARGE_ZIP in groups) {
                                 zipCount++; zipBytes += size
                             }
                         }
