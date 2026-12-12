@@ -24,6 +24,11 @@ import android.os.Environment
 import android.os.StatFs
 import android.provider.MediaStore
 import android.view.Surface
+import androidx.media3.common.MediaItem
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.Transformer
 import com.rdf112.sweep.domain.analysis.VideoCompressionPlan
 import com.rdf112.sweep.domain.analysis.VideoCompressionPlanner
 import com.rdf112.sweep.domain.model.MediaRecord
@@ -32,6 +37,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import java.io.File
 import java.io.FileInputStream
 import java.nio.ByteBuffer
@@ -160,30 +168,14 @@ object AndroidHardwareVideoCompressor {
         val tempOutFile = File(appContext.cacheDir, "midiastore_hevc_${System.nanoTime()}.mp4")
         try {
             val transcodeOk = try {
-                transcodeOnHardwareSurface(
-                    context = appContext,
-                    sourceUri = sourceUri,
-                    outputFile = tempOutFile,
-                    plan = plan,
-                    outputMime = chosenMime,
-                    totalDurationUs = (durationMs * 1_000L).coerceAtLeast(1_000L),
-                    onProgressPercent = onProgressPercent,
-                )
+                transcodeWithMedia3(appContext, sourceUri, tempOutFile, chosenMime, onProgressPercent)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 // Automatic fallback to hardware H.264/AVC if OEM HEVC encoder rejected profile/resolution
                 if (chosenMime == MIME_HEVC) {
                     runCatching { tempOutFile.delete() }
-                    transcodeOnHardwareSurface(
-                        context = appContext,
-                        sourceUri = sourceUri,
-                        outputFile = tempOutFile,
-                        plan = plan,
-                        outputMime = MIME_AVC,
-                        totalDurationUs = (durationMs * 1_000L).coerceAtLeast(1_000L),
-                        onProgressPercent = onProgressPercent,
-                    )
+                    transcodeWithMedia3(appContext, sourceUri, tempOutFile, MIME_AVC, onProgressPercent)
                 } else {
                     false
                 }
@@ -266,6 +258,38 @@ object AndroidHardwareVideoCompressor {
             )
         } finally {
             runCatching { tempOutFile.delete() }
+        }
+    }
+
+    /** Media3 writes only to a private temporary path; publishing to MediaStore happens after verification. */
+    private suspend fun transcodeWithMedia3(
+        context: Context,
+        sourceUri: Uri,
+        outputFile: File,
+        videoMime: String,
+        onProgressPercent: ((Int) -> Unit)?,
+    ): Boolean = suspendCancellableCoroutine { continuation ->
+        val transformer = Transformer.Builder(context)
+            .setVideoMimeType(videoMime)
+            .addListener(object : Transformer.Listener {
+                override fun onCompleted(composition: Composition, exportResult: ExportResult) {
+                    if (continuation.isActive) continuation.resume(true)
+                }
+
+                override fun onError(
+                    composition: Composition,
+                    exportResult: ExportResult,
+                    exportException: androidx.media3.transformer.ExportException,
+                ) {
+                    if (continuation.isActive) continuation.resumeWithException(exportException)
+                }
+            })
+            .build()
+        continuation.invokeOnCancellation { runCatching { transformer.cancel() } }
+        try {
+            transformer.start(EditedMediaItem.Builder(MediaItem.fromUri(sourceUri)).build(), outputFile.absolutePath)
+        } catch (error: Throwable) {
+            if (continuation.isActive) continuation.resumeWithException(error)
         }
     }
 

@@ -227,7 +227,11 @@ object AndroidBlurPhotoScanner {
         val sorted = candidates.sortedWith(
             compareBy<BlurryPhotoCandidate> { it.laplacianVariance }
                 .thenByDescending { it.record.sizeBytes },
-        )
+        ).map { candidate ->
+            val hasFace = LazyFaceShield.hasProtectedFace(context, candidate.record)
+            if (hasFace) candidate.copy(record = candidate.record.copy(isProtected = true, isSelectable = false))
+            else candidate
+        }
         BlurScanResult(
             photosAnalyzed = analyzed,
             candidates = sorted,

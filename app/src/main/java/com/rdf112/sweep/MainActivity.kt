@@ -96,6 +96,7 @@ import com.rdf112.sweep.data.oaas.AndroidOutcomeTelemetryStore
 import com.rdf112.sweep.domain.analysis.SimilarPhotoGroup
 import com.rdf112.sweep.domain.analysis.VideoCompressionPlanner
 import com.rdf112.sweep.util.InAppReviewCoordinator
+import com.rdf112.sweep.util.FlexibleAppUpdateCoordinator
 import com.rdf112.sweep.util.ShareAchievementCardRenderer
 import com.rdf112.sweep.work.ProactivePerformanceScheduler
 import com.rdf112.sweep.work.WeeklyDigestScheduler
@@ -159,6 +160,7 @@ import java.util.Locale
  * Limpador de armazenamento 100% on-device em 3 abas puras (Limpar, Arquivos, Pro) com Scoped Storage oficial.
  */
 class MainActivity : AppCompatActivity() {
+    private lateinit var appUpdateCoordinator: FlexibleAppUpdateCoordinator
     private companion object {
         /** A permission callback faster than this means Android auto-denied without showing any dialog. */
         const val SYSTEM_PERMISSION_DIALOG_SKIPPED_MS = 500L
@@ -653,6 +655,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        appUpdateCoordinator = FlexibleAppUpdateCoordinator(this)
+        appUpdateCoordinator.checkAndOffer()
         applySystemBarAppearance()
         billingGateway = AndroidPlayBillingGateway(applicationContext)
         trashCoordinator = AndroidTrashOperationCoordinator(applicationContext)
@@ -897,6 +901,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (::appUpdateCoordinator.isInitialized) appUpdateCoordinator.completeIfDownloaded()
         WeeklyDigestScheduler.recordAppOpenedAndSchedule(this)
         ProactivePerformanceScheduler.onAppOrWidgetActive(this)
         checkPendingCacheRadarReturn()
@@ -2327,7 +2332,9 @@ class MainActivity : AppCompatActivity() {
             textSize = 12f
         }
         manageSubscriptionButton = button(getString(R.string.manage_subscriptions_button)) {
-            openPlayStoreSubscriptions()
+            billingGateway.launchSubscriptionManagementActionFlow(this@MainActivity) { opened ->
+                if (!opened) openPlayStoreSubscriptions()
+            }
         }.apply {
             backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
             setTextColor(color(R.color.sweep_muted))

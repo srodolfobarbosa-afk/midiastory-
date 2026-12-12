@@ -260,10 +260,19 @@ object AndroidSimilarPhotoScanner {
             pendingWrites.clear()
         }
 
-        val groups = PerceptualImageHasher.detectSimilarGroups(
+        val initialGroups = PerceptualImageHasher.detectSimilarGroups(
             items = fingerprints,
             maxHammingDistance = maxHammingDistance,
         )
+        // Stage two runs face detection only for images already grouped as similar candidates.
+        val groups = initialGroups.map { group ->
+            val candidates = group.candidatesToReview.map { candidate ->
+                val face = LazyFaceShield.hasProtectedFace(context, candidate.record)
+                if (face) candidate.copy(record = candidate.record.copy(isProtected = true, isSelectable = false))
+                else candidate
+            }
+            group.copy(candidatesToReview = candidates)
+        }
         val totalRecoverable = groups.fold(0L) { acc, g -> Math.addExact(acc, g.recoverableBytes) }
 
         SimilarPhotosScanResult(

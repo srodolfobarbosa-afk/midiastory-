@@ -7,6 +7,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.kapt")
 }
 
 val uploadPropertiesFile = rootProject.file("keystore.properties")
@@ -146,9 +147,18 @@ dependencies {
     implementation("com.google.android.material:material:1.14.0")
     implementation("com.android.billingclient:billing:8.3.0")
     implementation("com.google.android.play:review-ktx:2.0.2")
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    implementation("androidx.media3:media3-transformer:1.11.1")
+    implementation("androidx.media3:media3-effect:1.11.1")
+    // Play Services delivered model only. Do not replace with com.google.mlkit:face-detection.
+    implementation("com.google.android.gms:play-services-mlkit-face-detection:17.1.0")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
     implementation("androidx.sqlite:sqlite-bundled:2.6.2")
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    kapt("androidx.room:room-compiler:2.6.1")
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
     implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
     implementation("androidx.glance:glance-appwidget:1.1.1")

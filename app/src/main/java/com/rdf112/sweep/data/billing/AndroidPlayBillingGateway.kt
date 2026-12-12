@@ -15,6 +15,7 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryProductDetailsResult
 import com.android.billingclient.api.QueryPurchasesParams
+import com.android.billingclient.api.SubscriptionManagementActionFlowParams
 import com.rdf112.sweep.domain.billing.BillingStatePolicy
 import com.rdf112.sweep.domain.billing.EvaluatedPurchaseRecord
 import com.rdf112.sweep.domain.billing.ProAccessSummaryState
@@ -69,6 +70,7 @@ class AndroidPlayBillingGateway(context: Context) {
     val catalog: StateFlow<Map<String, PlayCatalogProductUi>> = _catalog.asStateFlow()
 
     private val fetchedDetails = mutableMapOf<String, ProductDetails>()
+    @Volatile private var activeSubscriptionForManagement: Purchase? = null
 
     private val purchasesUpdatedListener = PurchasesUpdatedListener { billingResult, _ ->
         when (billingResult.responseCode) {
@@ -251,8 +253,36 @@ class AndroidPlayBillingGateway(context: Context) {
                     if (subsOk) addAll(subsPurchases)
                     if (inAppOk) addAll(inAppPurchases)
                 }
+                activeSubscriptionForManagement = subsPurchases.firstOrNull { purchase ->
+                    purchase.purchaseState == Purchase.PurchaseState.PURCHASED &&
+                        purchase.products.any { it in BillingStatePolicy.RECOVERED_PLAY_PRODUCT_IDS }
+                }
                 applyPurchases(subsOk = subsOk, inAppOk = inAppOk, purchases = combined)
             }
+        }
+    }
+
+    /** Opens Play's in-app subscription management action when supported by this purchase. */
+    fun launchSubscriptionManagementActionFlow(activity: Activity, onFinished: (Boolean) -> Unit) {
+        val purchase = activeSubscriptionForManagement
+        if (!billingClient.isReady || purchase == null) {
+            startAndReconcile()
+            onFinished(false)
+            return
+        }
+        val actions = runCatching { purchase.availableSubscriptionManagementActions }.getOrDefault(emptySet())
+        val action = actions.firstOrNull() ?: run {
+            onFinished(false)
+            return
+        }
+        val params = SubscriptionManagementActionFlowParams.newBuilder()
+            .setSubscriptionManagementAction(action)
+            .setPurchaseToken(purchase.purchaseToken)
+            .setProductId(purchase.products.first())
+            .build()
+        billingClient.launchSubscriptionManagementActionFlow(activity, params) { response ->
+            refreshExistingPurchases()
+            onFinished(response.billingResult.responseCode == BillingResponseCode.OK)
         }
     }
 
