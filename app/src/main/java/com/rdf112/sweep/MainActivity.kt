@@ -24,6 +24,7 @@ import android.os.CancellationSignal
 import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.text.SpannableString
