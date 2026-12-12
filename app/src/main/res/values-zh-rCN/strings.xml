@@ -508,6 +508,8 @@
     <string name="files_incremental_header">按最新时间排列共 %1$d 个文件</string>
     <string name="files_incremental_limit_reached">正在显示最近的最多 %1$d 个文件。可使用筛选查找更早的文件。</string>
     <string name="files_safe_trash_card_title">安全回收站（30 天）</string>
+    <string name="files_selection_bar_summary">已选：%1$d · %2$s</string>
+    <string name="files_clear_selection_button">清除</string>
     <string name="files_safe_trash_card_summary">%1$d 项 • 占用 %2$s</string>
     <string name="files_empty_trash_button">清空回收站</string>
     <string name="post_victory_whatsapp_referral_btn">分享到 WhatsApp</string>

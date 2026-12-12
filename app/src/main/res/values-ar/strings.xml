@@ -510,6 +510,8 @@
     <string name="files_incremental_header">%1$d ملف مرتب حسب الأحدث</string>
     <string name="files_incremental_limit_reached">يتم عرض أحدث %1$d ملف بحد أقصى. استخدم عوامل التصفية للعثور على الملفات الأقدم.</string>
     <string name="files_safe_trash_card_title">سلة المهملات الآمنة (30 يوماً)</string>
+    <string name="files_selection_bar_summary">المحدد: %1$d · %2$s</string>
+    <string name="files_clear_selection_button">مسح</string>
     <string name="files_safe_trash_card_summary">%1$d عنصر • %2$s في السلة</string>
     <string name="files_empty_trash_button">إفراغ السلة</string>
     <string name="post_victory_whatsapp_referral_btn">مشاركة عبر واتساب</string>

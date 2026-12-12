@@ -510,6 +510,8 @@ Anda dapat memindai File Besar atau melihat semua file di tab File.</string>
     <string name="files_incremental_header">%1$d file diurutkan dari terbaru</string>
     <string name="files_incremental_limit_reached">Menampilkan hingga %1$d file terbaru. Gunakan filter untuk mencari file lama.</string>
     <string name="files_safe_trash_card_title">Sampah Aman (30 hari)</string>
+    <string name="files_selection_bar_summary">Pilihan: %1$d · %2$s</string>
+    <string name="files_clear_selection_button">Hapus</string>
     <string name="files_safe_trash_card_summary">%1$d item • %2$s di tempat sampah</string>
     <string name="files_empty_trash_button">Kosongkan sampah</string>
     <string name="post_victory_whatsapp_referral_btn">Bagikan ke WhatsApp</string>

@@ -508,6 +508,8 @@ Total : %3$s</string>
     <string name="files_incremental_header">%1$d fichiers triés par date récente</string>
     <string name="files_incremental_limit_reached">Jusqu’à %1$d fichiers récents sont affichés. Utilisez les filtres pour les plus anciens.</string>
     <string name="files_safe_trash_card_title">Corbeille Sécurisée (30 jours)</string>
+    <string name="files_selection_bar_summary">Sélection : %1$d · %2$s</string>
+    <string name="files_clear_selection_button">Effacer</string>
     <string name="files_safe_trash_card_summary">%1$d éléments • %2$s retenus dans la corbeille</string>
     <string name="files_empty_trash_button">Vider la corbeille</string>
     <string name="post_victory_whatsapp_referral_btn">Partager sur WhatsApp</string>

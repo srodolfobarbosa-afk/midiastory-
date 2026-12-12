@@ -510,6 +510,8 @@
     <string name="files_incremental_header">최신순 파일 %1$d개</string>
     <string name="files_incremental_limit_reached">최근 파일을 최대 %1$d개 표시합니다. 오래된 항목은 필터로 찾아보세요.</string>
     <string name="files_safe_trash_card_title">안전 휴지통 (30일)</string>
+    <string name="files_selection_bar_summary">선택: %1$d · %2$s</string>
+    <string name="files_clear_selection_button">선택 해제</string>
     <string name="files_safe_trash_card_summary">%1$d개 항목 • %2$s 보관 중</string>
     <string name="files_empty_trash_button">휴지통 비우기</string>
     <string name="post_victory_whatsapp_referral_btn">WhatsApp으로 공유</string>

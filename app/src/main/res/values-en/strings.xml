@@ -508,6 +508,8 @@ Total: %3$s</string>
     <string name="files_incremental_header">%1$d files sorted by most recent</string>
     <string name="files_incremental_limit_reached">Showing up to %1$d recent files. Use filters to find older items.</string>
     <string name="files_safe_trash_card_title">Safe Trash (30 days)</string>
+    <string name="files_selection_bar_summary">Selected: %1$d · %2$s</string>
+    <string name="files_clear_selection_button">Clear</string>
     <string name="files_safe_trash_card_summary">%1$d items • %2$s recoverable or ready to empty</string>
     <string name="files_empty_trash_button">Empty trash</string>
     <string name="post_victory_whatsapp_referral_btn">Share on WhatsApp</string>

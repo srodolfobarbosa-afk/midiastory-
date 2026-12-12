@@ -608,6 +608,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var exportSelectionButton: MaterialButton
     private lateinit var clearSelectionButton: MaterialButton
     private lateinit var filesReviewCard: MaterialCardView
+    private lateinit var filesContextBar: MaterialCardView
+    private lateinit var filesContextSummary: TextView
     private lateinit var filesSafeTrashCardView: MaterialCardView
     private lateinit var filesSafeTrashSummaryText: TextView
     private lateinit var emptySafeTrashButton: MaterialButton
@@ -1226,6 +1228,56 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Sticky contextual actions: keep destructive controls beside the selection and hide them at zero.
+        val filesContextRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_LOCALE
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+        }
+        filesContextSummary = label("", 11.5f, R.color.sweep_text, true).apply {
+            maxLines = 2
+            gravity = Gravity.CENTER_VERTICAL
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
+        filesContextRow.addView(filesContextSummary, LinearLayout.LayoutParams(0, -2, 1f).apply {
+            marginEnd = dp(4)
+        })
+        clearSelectionButton.apply {
+            minHeight = dp(48)
+            minWidth = 0
+            insetTop = 0
+            insetBottom = 0
+            insetLeft = 0
+            insetRight = 0
+            cornerRadius = dp(14)
+            textSize = 10.5f
+            maxLines = 2
+            setPadding(dp(5), dp(6), dp(5), dp(6))
+        }
+        filesContextRow.addView(clearSelectionButton, LinearLayout.LayoutParams(dp(82), dp(52)).apply {
+            marginEnd = dp(4)
+        })
+        permanentDeleteButton.apply {
+            minHeight = dp(48)
+            minWidth = 0
+            insetTop = 0
+            insetBottom = 0
+            insetLeft = 0
+            insetRight = 0
+            cornerRadius = dp(14)
+            textSize = 10.5f
+            maxLines = 2
+            setPadding(dp(5), dp(6), dp(5), dp(6))
+        }
+        filesContextRow.addView(permanentDeleteButton, LinearLayout.LayoutParams(dp(104), dp(52)))
+        filesContextBar = wrap(filesContextRow).apply { visibility = View.GONE }
+        root.addView(filesContextBar, LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = dp(12)
+            marginEnd = dp(12)
+            bottomMargin = dp(6)
+        })
+
         // 3. BARRA DE NAVEGAÇÃO FIXA & MINIMALISTA (3 Abas Limpas Apple HIG: Limpar, Arquivos, Pro)
         val navDivider = View(this).apply {
             setBackgroundColor(color(R.color.sweep_surface_alt))
@@ -1826,13 +1878,11 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.WHITE)
             backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.sweep_danger))
         }
-        reviewCard.addView(permanentDeleteButton, top(8))
 
         exportSelectionButton = button(getString(R.string.export_review_summary)) { exportOrUnlockProSummary() }
         reviewCard.addView(exportSelectionButton, top(8))
 
-        clearSelectionButton = button(getString(R.string.clear_review)) { viewModel.clearSelection() }
-        reviewCard.addView(clearSelectionButton, top(8))
+        clearSelectionButton = button(getString(R.string.files_clear_selection_button)) { viewModel.clearSelection() }
         filesReviewCard = wrap(reviewCard).apply { visibility = View.GONE }
         addView(filesReviewCard, bottom(14))
     }
@@ -2340,6 +2390,12 @@ class MainActivity : AppCompatActivity() {
         if (tab != AppTab.HOME && phoneDoctorScreenOpen.value) closePhoneDoctorScreen()
         activeTab = tab
         activeTabComposeState.value = tab
+        if (::filesContextBar.isInitialized && ::viewModel.isInitialized) {
+            val state = viewModel.state.value
+            filesContextBar.visibility = if (
+                tab == AppTab.FILES && state.selection.records.isNotEmpty() && !state.isLoading
+            ) View.VISIBLE else View.GONE
+        }
         if (::topBarProButton.isInitialized) {
             topBarProButton.visibility = if (tab == AppTab.PRO) View.GONE else View.VISIBLE
         }
@@ -5162,6 +5218,18 @@ class MainActivity : AppCompatActivity() {
             )
         }
         val hasSelection = selected.isNotEmpty() && !state.isLoading
+        val selectedBytesFmt = totalBytes?.let { android.text.format.Formatter.formatFileSize(this, it) }
+            ?: getString(R.string.size_unavailable)
+        if (::filesContextSummary.isInitialized) {
+            filesContextSummary.text = getString(
+                R.string.files_selection_bar_summary,
+                selected.size,
+                selectedBytesFmt,
+            )
+        }
+        if (::filesContextBar.isInitialized) {
+            filesContextBar.visibility = if (hasSelection && activeTab == AppTab.FILES) View.VISIBLE else View.GONE
+        }
         if (::homeDirectCleanRow.isInitialized) {
             homeDirectCleanRow.visibility = if (hasSelection) View.VISIBLE else View.GONE
         }

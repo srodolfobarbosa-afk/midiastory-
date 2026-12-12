@@ -510,6 +510,8 @@
     <string name="files_incremental_header">নতুন থেকে পুরনো %1$dটি ফাইল</string>
     <string name="files_incremental_limit_reached">সাম্প্রতিক সর্বোচ্চ %1$dটি ফাইল দেখানো হচ্ছে। পুরোনো ফাইল খুঁজতে ফিল্টার ব্যবহার করুন।</string>
     <string name="files_safe_trash_card_title">নিরাপদ ট্র্যাশ (৩০ দিন)</string>
+    <string name="files_selection_bar_summary">নির্বাচন: %1$d · %2$s</string>
+    <string name="files_clear_selection_button">মুছুন</string>
     <string name="files_safe_trash_card_summary">%1$dটি আইটেম • %2$s ট্র্যাশে রয়েছে</string>
     <string name="files_empty_trash_button">ট্র্যাশ খালি করুন</string>
     <string name="post_victory_whatsapp_referral_btn">WhatsApp-এ শেয়ার করুন</string>

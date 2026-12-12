@@ -510,6 +510,8 @@
     <string name="files_incremental_header">Файлов по дате: %1$d</string>
     <string name="files_incremental_limit_reached">Показаны последние %1$d файлов. Используйте фильтры, чтобы найти более старые.</string>
     <string name="files_safe_trash_card_title">Безопасная Корзина (30 дней)</string>
+    <string name="files_selection_bar_summary">Выбрано: %1$d · %2$s</string>
+    <string name="files_clear_selection_button">Снять</string>
     <string name="files_safe_trash_card_summary">%1$d шт. • %2$s занято в корзине</string>
     <string name="files_empty_trash_button">Очистить корзину</string>
     <string name="post_victory_whatsapp_referral_btn">Поделиться в WhatsApp</string>

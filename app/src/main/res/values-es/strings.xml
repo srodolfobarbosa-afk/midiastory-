@@ -510,6 +510,8 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="files_incremental_header">%1$d archivos por fecha reciente</string>
     <string name="files_incremental_limit_reached">Se muestran hasta %1$d archivos recientes. Usa filtros para buscar archivos más antiguos.</string>
     <string name="files_safe_trash_card_title">Papelera Segura (30 días)</string>
+    <string name="files_selection_bar_summary">Selección: %1$d · %2$s</string>
+    <string name="files_clear_selection_button">Limpiar</string>
     <string name="files_safe_trash_card_summary">%1$d elementos • %2$s ocupados en papelera</string>
     <string name="files_empty_trash_button">Vaciar papelera</string>
     <string name="post_victory_whatsapp_referral_btn">Recomendar en WhatsApp</string>

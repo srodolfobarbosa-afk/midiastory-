@@ -508,6 +508,8 @@
     <string name="files_incremental_header">%1$d फ़ाइलें (नवीनतम पहले)</string>
     <string name="files_incremental_limit_reached">हाल की अधिकतम %1$d फ़ाइलें दिखाई जा रही हैं। पुरानी फ़ाइलों के लिए फ़िल्टर चुनें।</string>
     <string name="files_safe_trash_card_title">सुरक्षित ट्रैश (30 दिन)</string>
+    <string name="files_selection_bar_summary">चयन: %1$d · %2$s</string>
+    <string name="files_clear_selection_button">हटाएँ</string>
     <string name="files_safe_trash_card_summary">%1$d आइटम • %2$s ट्रैश में</string>
     <string name="files_empty_trash_button">ट्रैश खाली करें</string>
     <string name="post_victory_whatsapp_referral_btn">WhatsApp पर शेयर करें</string>

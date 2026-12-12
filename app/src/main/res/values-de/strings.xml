@@ -510,6 +510,8 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="files_incremental_header">%1$d Dateien nach Datum sortiert</string>
     <string name="files_incremental_limit_reached">Bis zu %1$d aktuelle Dateien werden gezeigt. Nutze Filter für ältere Dateien.</string>
     <string name="files_safe_trash_card_title">Sicherer Papierkorb (30 Tage)</string>
+    <string name="files_selection_bar_summary">Auswahl: %1$d · %2$s</string>
+    <string name="files_clear_selection_button">Leeren</string>
     <string name="files_safe_trash_card_summary">%1$d Elemente • %2$s im Papierkorb</string>
     <string name="files_empty_trash_button">Papierkorb leeren</string>
     <string name="post_victory_whatsapp_referral_btn">Auf WhatsApp teilen</string>

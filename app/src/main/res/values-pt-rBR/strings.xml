@@ -508,6 +508,8 @@ Total: %3$s</string>
     <string name="files_incremental_header">%1$d arquivos pelos mais recentes</string>
     <string name="files_incremental_limit_reached">Exibindo até %1$d arquivos recentes. Use filtros para buscar itens mais antigos.</string>
     <string name="files_safe_trash_card_title">Lixeira Segura (30 dias)</string>
+    <string name="files_selection_bar_summary">Seleção: %1$d · %2$s</string>
+    <string name="files_clear_selection_button">Desmarcar</string>
     <string name="files_safe_trash_card_summary">%1$d itens • %2$s presos na lixeira</string>
     <string name="files_empty_trash_button">Esvaziar lixeira</string>
     <string name="post_victory_whatsapp_referral_btn">Indicar no WhatsApp</string>
