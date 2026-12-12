@@ -27,9 +27,11 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.rdf112.sweep.MainActivity
 import com.rdf112.sweep.R
+import com.rdf112.sweep.work.ProactivePerformanceScheduler
 
 class MidiastoreGlanceWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        ProactivePerformanceScheduler.onAppOrWidgetActive(context)
         val stat = StatFs(Environment.getExternalStorageDirectory().path)
         val freeBytes = stat.availableBlocksLong * stat.blockSizeLong
         val freePercent = (freeBytes * 100 / stat.totalBytes.coerceAtLeast(1L)).toInt()

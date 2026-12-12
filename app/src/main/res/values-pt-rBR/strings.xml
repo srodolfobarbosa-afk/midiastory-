@@ -451,4 +451,13 @@ Total: %3$s</string>
     <string name="app_cache_radar_freed_body">Você acabou de liberar %1$s no app %2$s.</string>
     <string name="app_cache_radar_share_btn">Compartilhar conquista</string>
     <string name="app_cache_radar_unused_btn">Apps sem uso há 90 dias (%1$d)</string>
+    <string name="proactive_shield_channel_name">Escudo de Espaço e Temperatura</string>
+    <string name="proactive_shield_channel_desc">Alertas preventivos quando o espaço livre cai abaixo de 15% ou o aparelho aquece a partir de 42°C.</string>
+    <string name="proactive_storage_preventive_title">Espaço ficando curto (%1$d%% livres)</string>
+    <string name="proactive_storage_preventive_body">Revise com segurança até %1$s em vídeos grandes e mídias repetidas antes de o celular travar.</string>
+    <string name="proactive_storage_urgent_title">Urgente: menos de 10% de espaço livre</string>
+    <string name="proactive_storage_urgent_body">Apenas %1$d%% livres. Toque para revisar %2$s de arquivos pesados — nada é apagado sem sua confirmação.</string>
+    <string name="proactive_thermal_alert_title">Proteção térmica (%1$s)</string>
+    <string name="proactive_thermal_alert_body_apps">O celular aqueceu acima de 42°C. Apps ativos recentes: %1$s. Toque para revisar o consumo.</string>
+    <string name="proactive_thermal_alert_body_generic">O celular aqueceu acima de 42°C. Evite uso pesado carregando e toque para revisar os apps ativos.</string>
 </resources>

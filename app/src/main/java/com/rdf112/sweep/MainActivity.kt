@@ -96,6 +96,7 @@ import com.rdf112.sweep.domain.analysis.SimilarPhotoGroup
 import com.rdf112.sweep.domain.analysis.VideoCompressionPlanner
 import com.rdf112.sweep.util.InAppReviewCoordinator
 import com.rdf112.sweep.util.ShareAchievementCardRenderer
+import com.rdf112.sweep.work.ProactivePerformanceScheduler
 import com.rdf112.sweep.work.WeeklyDigestScheduler
 import com.rdf112.sweep.domain.billing.BillingStatePolicy
 import com.rdf112.sweep.domain.billing.ProAccessSummaryState
@@ -170,6 +171,7 @@ class MainActivity : AppCompatActivity() {
     ) { granted ->
         if (granted) {
             WeeklyDigestScheduler.recordAppOpenedAndSchedule(this)
+            ProactivePerformanceScheduler.onAppOrWidgetActive(this)
         }
     }
 
@@ -855,6 +857,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         WeeklyDigestScheduler.recordAppOpenedAndSchedule(this)
+        ProactivePerformanceScheduler.onAppOrWidgetActive(this)
         checkPendingCacheRadarReturn()
         val nowFullVisual = hasFullVisualAccess()
         val gainedVisualAccess = !lastHadFullVisualAccess && nowFullVisual
@@ -3270,9 +3273,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleWidgetIntent(incoming: Intent?) {
-        if (incoming?.getBooleanExtra("open_maria_ai", false) == true) {
-            switchTab(AppTab.HOME)
-            mariaChatOpen.value = true
+        when {
+            incoming?.getBooleanExtra("open_maria_ai", false) == true -> {
+                switchTab(AppTab.HOME)
+                mariaChatOpen.value = true
+            }
+            incoming?.getBooleanExtra("open_phone_doctor", false) == true -> {
+                switchTab(AppTab.HOME)
+                phoneDoctorScreenOpen.value = true
+            }
+            incoming?.getStringExtra("open_tab") == "clean" -> {
+                switchTab(AppTab.HOME)
+            }
         }
     }
 

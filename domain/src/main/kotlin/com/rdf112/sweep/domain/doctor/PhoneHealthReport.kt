@@ -64,7 +64,7 @@ object PhoneHealthAnalyzer {
             if (metrics.batteryHealth !in setOf(BatteryHealth.UNKNOWN, BatteryHealth.GOOD)) {
                 add(PhoneDoctorDiagnostic(DoctorDiagnosticCode.BATTERY_HEALTH, 95, DoctorRepairTarget.BATTERY_SETTINGS))
             }
-            metrics.batteryTemperatureCelsius?.takeIf { it >= 45f }?.let {
+            metrics.batteryTemperatureCelsius?.takeIf { it >= BatteryHealthAnalyzer.THERMAL_ALERT_THRESHOLD_CELSIUS }?.let {
                 add(PhoneDoctorDiagnostic(DoctorDiagnosticCode.BATTERY_HOT, 90, DoctorRepairTarget.BATTERY_SETTINGS))
             }
             metrics.batteryPercent?.takeIf { it <= 15 }?.let {
@@ -98,7 +98,7 @@ object PhoneHealthAnalyzer {
             metrics.batteryPercent != null && metrics.batteryPercent <= 20 -> 7
             else -> 0
         }
-        if ((metrics.batteryTemperatureCelsius ?: 0f) >= 45f || metrics.batteryHealth !in setOf(BatteryHealth.UNKNOWN, BatteryHealth.GOOD)) penalty += 15
+        if ((metrics.batteryTemperatureCelsius ?: 0f) >= BatteryHealthAnalyzer.THERMAL_ALERT_THRESHOLD_CELSIUS || metrics.batteryHealth !in setOf(BatteryHealth.UNKNOWN, BatteryHealth.GOOD)) penalty += 15
         penalty += (metrics.largeFileCount.coerceAtMost(10) * 2)
         penalty += (metrics.confirmedDuplicateGroupCount.coerceAtMost(8) * 2)
         penalty += (metrics.unprotectedIndexedDocumentCount.coerceAtMost(10))

@@ -453,4 +453,13 @@ Puedes buscar archivos grandes o explorar todos los archivos en la pestaña Arch
     <string name="app_cache_radar_freed_body">Acabas de liberar %1$s en %2$s.</string>
     <string name="app_cache_radar_share_btn">Compartir logro</string>
     <string name="app_cache_radar_unused_btn">Apps sin uso por 90 días (%1$d)</string>
+    <string name="proactive_shield_channel_name">Escudo de Espacio y Temperatura</string>
+    <string name="proactive_shield_channel_desc">Alertas preventivas cuando el espacio libre baja del 15% o la temperatura alcanza 42°C.</string>
+    <string name="proactive_storage_preventive_title">Espacio casi lleno (%1$d%% libre)</string>
+    <string name="proactive_storage_preventive_body">Revisa con seguridad hasta %1$s en videos grandes y archivos repetidos antes de que el móvil se trabe.</string>
+    <string name="proactive_storage_urgent_title">Urgente: menos del 10% de espacio libre</string>
+    <string name="proactive_storage_urgent_body">Solo %1$d%% libre. Toca para revisar %2$s de archivos pesados — nada se borra sin tu confirmación.</string>
+    <string name="proactive_thermal_alert_title">Protección térmica (%1$s)</string>
+    <string name="proactive_thermal_alert_body_apps">El teléfono superó los 42°C. Apps activas recientes: %1$s. Toca para revisar el consumo.</string>
+    <string name="proactive_thermal_alert_body_generic">El teléfono superó los 42°C. Evita el uso intenso mientras carga y toca para revisar las apps activas.</string>
 </resources>

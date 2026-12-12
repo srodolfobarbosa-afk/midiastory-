@@ -451,4 +451,13 @@ Total : %3$s</string>
     <string name="app_cache_radar_freed_body">Vous venez de libérer %1$s sur %2$s.</string>
     <string name="app_cache_radar_share_btn">Partager le résultat</string>
     <string name="app_cache_radar_unused_btn">Applis inutilisées 90 j+ (%1$d)</string>
+    <string name="proactive_shield_channel_name">Bouclier Stockage &amp; Température</string>
+    <string name="proactive_shield_channel_desc">Alertes préventives sous 15% d’espace libre ou dès 42°C de température.</string>
+    <string name="proactive_storage_preventive_title">Espace bientôt saturé (%1$d%% libres)</string>
+    <string name="proactive_storage_preventive_body">Vérifiez en sécurité jusqu’à %1$s de grandes vidéos et doublons avant que le téléphone ne ralentisse.</string>
+    <string name="proactive_storage_urgent_title">Urgent : moins de 10% d’espace libre</string>
+    <string name="proactive_storage_urgent_body">Seulement %1$d%% libres. Touchez pour vérifier %2$s de fichiers lourds — rien n’est supprimé sans confirmation.</string>
+    <string name="proactive_thermal_alert_title">Protection thermique (%1$s)</string>
+    <string name="proactive_thermal_alert_body_apps">Appareil au-dessus de 42°C. Applis actives récentes : %1$s. Touchez pour vérifier la batterie.</string>
+    <string name="proactive_thermal_alert_body_generic">Appareil au-dessus de 42°C. Évitez l’usage intensif en charge et touchez pour voir les applis actives.</string>
 </resources>
