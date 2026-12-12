@@ -516,4 +516,7 @@
     <string name="files_empty_trash_button">إفراغ السلة</string>
     <string name="post_victory_whatsapp_referral_btn">مشاركة عبر واتساب</string>
     <string name="video_compress_low_space_error">لا توجد مساحة حرة كافية لتصغير هذا الفيديو بأمان.</string>
+    <string name="download_apk_old_label">حزم تثبيت قديمة (.apk، أكثر من 90 يومًا)</string>
+    <string name="download_zip_large_label">ملفات ZIP كبيرة (أكثر من 20 MB)</string>
+    <string name="whatsapp_saf_choose_folder">اختيار مجلد WhatsApp</string>
 </resources>

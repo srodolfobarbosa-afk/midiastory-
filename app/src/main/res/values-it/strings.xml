@@ -514,4 +514,7 @@ Totale: %3$s</string>
     <string name="files_empty_trash_button">Svuota cestino</string>
     <string name="post_victory_whatsapp_referral_btn">Consiglia su WhatsApp</string>
     <string name="video_compress_low_space_error">Spazio libero insufficiente per ridurre questo video in sicurezza.</string>
+    <string name="download_apk_old_label">Vecchi installer (.apk, oltre 90 giorni)</string>
+    <string name="download_zip_large_label"&gt;Archivi ZIP grandi (&gt;20 MB)</string&gt;
+    <string name="whatsapp_saf_choose_folder">Scegli cartella WhatsApp</string>
 </resources>

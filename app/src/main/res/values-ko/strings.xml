@@ -516,4 +516,7 @@
     <string name="files_empty_trash_button">휴지통 비우기</string>
     <string name="post_victory_whatsapp_referral_btn">WhatsApp으로 공유</string>
     <string name="video_compress_low_space_error">이 동영상을 안전하게 줄이기에 여유 공간이 부족합니다.</string>
+    <string name="download_apk_old_label">오래된 설치 파일(.apk, 90일 초과)</string>
+    <string name="download_zip_large_label">대용량 ZIP 압축 파일(20MB 초과)</string>
+    <string name="whatsapp_saf_choose_folder">WhatsApp 폴더 선택</string>
 </resources>

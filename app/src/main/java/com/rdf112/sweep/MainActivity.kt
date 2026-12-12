@@ -423,6 +423,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val whatsappSafTreeLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { treeUri ->
+        if (treeUri != null) {
+            runCatching {
+                contentResolver.takePersistableUriPermission(
+                    treeUri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }
+            lifecycleScope.launch {
+                val found = runCatching { withContext(Dispatchers.IO) { whatsAppCleaner.scanViaSaf(treeUri) } }
+                    .getOrDefault(emptyList())
+                val preview = found.take(12).joinToString("\n") { it.displayName }
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle(getString(R.string.whatsapp_saf_choose_folder))
+                    .setMessage(if (found.isEmpty()) getString(R.string.whatsapp_cleaner_empty) else preview)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+        }
+    }
+
     private lateinit var viewModel: MediaScanViewModel
     private lateinit var memorySearchViewModel: MemorySearchViewModel
     private lateinit var phoneDoctorViewModel: PhoneDoctorViewModel
@@ -2503,7 +2526,7 @@ class MainActivity : AppCompatActivity() {
                 runOutcomeMission(DesiredOutcomeMission.FREE_MAX_SPACE_NOW)
             }
             CleanMission.TRASH_DOWNLOADS -> {
-                switchTab(AppTab.FILES)
+                openDownloadReviewGroups()
             }
             CleanMission.APPS_BATTERY_RADAR -> {
                 requestUnusedAppSuggestions()
@@ -3601,6 +3624,13 @@ class MainActivity : AppCompatActivity() {
             )
             val waSummary = label("", 13f, R.color.sweep_primary_glow, true)
             waRoot.addView(waSummary, top(8))
+            waRoot.addView(button(getString(R.string.whatsapp_saf_choose_folder)) {
+                whatsappSafTreeLauncher.launch(null)
+            }.apply {
+                minHeight = dp(46)
+                setTextColor(color(R.color.google_blue_primary))
+                backgroundTintList = android.content.res.ColorStateList.valueOf(Color.TRANSPARENT)
+            }, top(6))
             var waDeleteBtn: MaterialButton? = null
             var waTrashBtnRef: MaterialButton? = null
 
@@ -3724,6 +3754,52 @@ class MainActivity : AppCompatActivity() {
             }
             waRoot.addView(waCancelBtn, top(4))
             waSheet.show()
+        }
+    }
+
+    private fun openDownloadReviewGroups() {
+        lifecycleScope.launch {
+            val groups = withContext(Dispatchers.IO) {
+                val oldCutoff = System.currentTimeMillis() / 1_000L - 90L * 24L * 60L * 60L
+                var oldApkCount = 0
+                var oldApkBytes = 0L
+                var zipCount = 0
+                var zipBytes = 0L
+                val projection = arrayOf(
+                    MediaStore.MediaColumns.DISPLAY_NAME,
+                    MediaStore.MediaColumns.SIZE,
+                    MediaStore.MediaColumns.DATE_MODIFIED,
+                )
+                runCatching {
+                    contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, projection, null, null, null)?.use { cursor ->
+                        val nameColumn = cursor.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME)
+                        val sizeColumn = cursor.getColumnIndex(MediaStore.MediaColumns.SIZE)
+                        val modifiedColumn = cursor.getColumnIndex(MediaStore.MediaColumns.DATE_MODIFIED)
+                        while (cursor.moveToNext()) {
+                            if (nameColumn < 0 || sizeColumn < 0) continue
+                            val name = cursor.getString(nameColumn).orEmpty()
+                            val size = cursor.getLong(sizeColumn).coerceAtLeast(0L)
+                            val modified = if (modifiedColumn >= 0) cursor.getLong(modifiedColumn) else 0L
+                            if (name.endsWith(".apk", true) && modified in 1..oldCutoff) {
+                                oldApkCount++; oldApkBytes += size
+                            }
+                            if (name.endsWith(".zip", true) && size > 20L * 1024L * 1024L) {
+                                zipCount++; zipBytes += size
+                            }
+                        }
+                    }
+                }
+                listOf(oldApkCount, oldApkBytes, zipCount, zipBytes)
+            }
+            val lines = listOf(
+                "${getString(R.string.download_apk_old_label)}: ${groups[0]} · ${Formatter.formatFileSize(this@MainActivity, groups[1])}",
+                "${getString(R.string.download_zip_large_label)}: ${groups[2]} · ${Formatter.formatFileSize(this@MainActivity, groups[3])}",
+            )
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle(getString(R.string.home_card_trash_downloads_title))
+                .setMessage(lines.joinToString("\n\n"))
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
         }
     }
 
@@ -4384,6 +4460,29 @@ class MainActivity : AppCompatActivity() {
                         title = getString(R.string.video_compress_done_title),
                         subtitle = getString(R.string.video_compress_done_body, origFmt, compFmt, savedFmt),
                     )
+                    val previewRow = LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER
+                        setPadding(0, dp(10), 0, dp(6))
+                    }
+                    val beforePreview = ImageView(this@MainActivity).apply {
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        contentDescription = displayName
+                    }
+                    loadThumbnail(beforePreview, video)
+                    previewRow.addView(beforePreview, LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginEnd = dp(6) })
+                    val compressedRecord = video.copy(
+                        uri = outcome.publishedUri.toString(),
+                        displayName = outcome.publishedFileName,
+                        sizeBytes = outcome.compressedBytes,
+                    )
+                    val afterPreview = ImageView(this@MainActivity).apply {
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        contentDescription = outcome.publishedFileName
+                    }
+                    loadThumbnail(afterPreview, compressedRecord)
+                    previewRow.addView(afterPreview, LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginStart = dp(6) })
+                    doneRoot.addView(previewRow, top(6))
                     val supportsTrash = trashCoordinator.supportsSystemTrash()
                     val moveOrigBtn = button(
                         if (supportsTrash) getString(R.string.move_to_trash_button)

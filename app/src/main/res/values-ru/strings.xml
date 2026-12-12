@@ -516,4 +516,7 @@
     <string name="files_empty_trash_button">Очистить корзину</string>
     <string name="post_victory_whatsapp_referral_btn">Поделиться в WhatsApp</string>
     <string name="video_compress_low_space_error">Недостаточно свободного места для безопасного сжатия видео.</string>
+    <string name="download_apk_old_label">Старые установщики (.apk, старше 90 дней)</string>
+    <string name="download_zip_large_label">Большие ZIP-архивы (более 20 МБ)</string>
+    <string name="whatsapp_saf_choose_folder">Выбрать папку WhatsApp</string>
 </resources>

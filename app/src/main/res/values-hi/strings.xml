@@ -514,4 +514,7 @@
     <string name="files_empty_trash_button">ट्रैश खाली करें</string>
     <string name="post_victory_whatsapp_referral_btn">WhatsApp पर शेयर करें</string>
     <string name="video_compress_low_space_error">इस वीडियो को सुरक्षित रूप से छोटा करने के लिए पर्याप्त खाली जगह नहीं है।</string>
+    <string name="download_apk_old_label">पुराने इंस्टॉलर (.apk, 90+ दिन)</string>
+    <string name="download_zip_large_label"&gt;बड़ी ZIP फ़ाइलें (&gt;20 MB)</string&gt;
+    <string name="whatsapp_saf_choose_folder">WhatsApp फ़ोल्डर चुनें</string>
 </resources>

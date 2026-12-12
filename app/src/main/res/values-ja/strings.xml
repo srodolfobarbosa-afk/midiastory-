@@ -514,4 +514,7 @@
     <string name="files_empty_trash_button">ゴミ箱を空にする</string>
     <string name="post_victory_whatsapp_referral_btn">WhatsAppで教える</string>
     <string name="video_compress_low_space_error">安全に動画を軽量化するための空き容量が不足しています。</string>
+    <string name="download_apk_old_label">古いインストーラー（.apk、90日以上）</string>
+    <string name="download_zip_large_label">大きなZIPアーカイブ（20 MB超）</string>
+    <string name="whatsapp_saf_choose_folder">WhatsAppフォルダを選択</string>
 </resources>

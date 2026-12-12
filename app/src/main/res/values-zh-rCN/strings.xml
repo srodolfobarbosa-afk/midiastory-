@@ -514,4 +514,7 @@
     <string name="files_empty_trash_button">清空回收站</string>
     <string name="post_victory_whatsapp_referral_btn">分享到 WhatsApp</string>
     <string name="video_compress_low_space_error">剩余空间不足，无法安全压缩此视频，请先释放少量空间。</string>
+    <string name="download_apk_old_label">旧安装包（.apk，超过90天）</string>
+    <string name="download_zip_large_label">大型ZIP压缩包（超过20 MB）</string>
+    <string name="whatsapp_saf_choose_folder">选择WhatsApp文件夹</string>
 </resources>

@@ -78,6 +78,7 @@ jobs:
             chmod 600 "$key_file"
             SWEEP_STORE_FILE="$key_file" ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
             rm -f "$key_file"
+            node scripts/verify-aab-16kb.mjs app/build/outputs/bundle/release/app-release.aab
             sha256sum app/build/outputs/apk/release/app-release.apk > app/build/outputs/apk/release/app-release.apk.sha256
             aab_bytes=$(stat -c%s app/build/outputs/bundle/release/app-release.aab)
             aab_mb=$(awk "BEGIN {printf \"%.2f\", $aab_bytes / 1048576}")

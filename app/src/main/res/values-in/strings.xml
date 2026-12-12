@@ -516,4 +516,7 @@ Anda dapat memindai File Besar atau melihat semua file di tab File.</string>
     <string name="files_empty_trash_button">Kosongkan sampah</string>
     <string name="post_victory_whatsapp_referral_btn">Bagikan ke WhatsApp</string>
     <string name="video_compress_low_space_error">Ruang kosong tidak cukup untuk mengecilkan video ini dengan aman.</string>
+    <string name="download_apk_old_label">Installer lama (.apk, lebih dari 90 hari)</string>
+    <string name="download_zip_large_label"&gt;Arsip ZIP besar (&gt;20 MB)</string&gt;
+    <string name="whatsapp_saf_choose_folder">Pilih folder WhatsApp</string>
 </resources>
