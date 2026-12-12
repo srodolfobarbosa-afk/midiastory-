@@ -9,6 +9,19 @@ import org.junit.Test
 
 class VideoCompressionPlannerTest {
     @Test
+    fun antiEnospcRequiresAtLeastOneAndAHalfTimesEstimatedOutput() {
+        assertEquals(150L, VideoCompressionPlanner.minimumFreeBytesForOutput(100L))
+        assertEquals(152L, VideoCompressionPlanner.minimumFreeBytesForOutput(101L))
+    }
+
+    @Test
+    fun antiEnospcRejectsInvalidOrOverflowingEstimates() {
+        assertNull(VideoCompressionPlanner.minimumFreeBytesForOutput(0L))
+        assertNull(VideoCompressionPlanner.minimumFreeBytesForOutput(-1L))
+        assertNull(VideoCompressionPlanner.minimumFreeBytesForOutput(Long.MAX_VALUE))
+    }
+
+    @Test
     fun buildPlanDownscales4kToMacroblockAligned720pAndCutsBitrate() {
         val plan = VideoCompressionPlanner.buildPlan(
             sourceSizeBytes = 240L * 1024L * 1024L,

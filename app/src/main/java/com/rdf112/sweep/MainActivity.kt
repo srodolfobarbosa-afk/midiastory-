@@ -3792,7 +3792,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                 }
-                listOf(oldApkCount, oldApkBytes, zipCount, zipBytes)
+                longArrayOf(oldApkCount.toLong(), oldApkBytes, zipCount.toLong(), zipBytes)
             }
             val lines = listOf(
                 "${getString(R.string.download_apk_old_label)}: ${groups[0]} · ${Formatter.formatFileSize(this@MainActivity, groups[1])}",

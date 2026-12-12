@@ -255,7 +255,9 @@ class AndroidPlayBillingGateway(context: Context) {
                 }
                 activeSubscriptionForManagement = subsPurchases.firstOrNull { purchase ->
                     purchase.purchaseState == Purchase.PurchaseState.PURCHASED &&
-                        purchase.products.any { it in BillingStatePolicy.RECOVERED_PLAY_PRODUCT_IDS }
+                        purchase.getProductsList().any {
+                            it.getProductId() in BillingStatePolicy.RECOVERED_PLAY_PRODUCT_IDS
+                        }
                 }
                 applyPurchases(subsOk = subsOk, inAppOk = inAppOk, purchases = combined)
             }
@@ -270,15 +272,20 @@ class AndroidPlayBillingGateway(context: Context) {
             onFinished(false)
             return
         }
-        val actions = runCatching { purchase.availableSubscriptionManagementActions }.getOrDefault(emptySet())
+        val actions = runCatching { purchase.getAvailableSubscriptionManagementActions() }
+            .getOrDefault(emptySet())
         val action = actions.firstOrNull() ?: run {
+            onFinished(false)
+            return
+        }
+        val productId = purchase.getProductsList().firstOrNull()?.getProductId() ?: run {
             onFinished(false)
             return
         }
         val params = SubscriptionManagementActionFlowParams.newBuilder()
             .setSubscriptionManagementAction(action)
             .setPurchaseToken(purchase.purchaseToken)
-            .setProductId(purchase.products.first())
+            .setProductId(productId)
             .build()
         billingClient.launchSubscriptionManagementActionFlow(activity, params) { response ->
             refreshExistingPurchases()
@@ -299,7 +306,9 @@ class AndroidPlayBillingGateway(context: Context) {
         verificationScope.launch {
             val evaluatedRecords = mutableListOf<EvaluatedPurchaseRecord>()
             for (purchase in purchases) {
-                val products = purchase.products.ifEmpty { listOf<String?>(null) }
+                val products = purchase.getProductsList()
+                    .map { it.getProductId() }
+                    .ifEmpty { listOf<String?>(null) }
                 for (productId in products) {
                     val token = purchase.purchaseToken
                     val isPurchasedState = purchase.purchaseState == Purchase.PurchaseState.PURCHASED

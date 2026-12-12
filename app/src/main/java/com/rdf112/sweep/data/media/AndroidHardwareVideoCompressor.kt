@@ -21,14 +21,21 @@ import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.opengl.Matrix
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.os.StatFs
 import android.provider.MediaStore
 import android.view.Surface
 import androidx.media3.common.MediaItem
+import androidx.media3.effect.Presentation
 import androidx.media3.transformer.Composition
+import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
+import androidx.media3.transformer.VideoEncoderSettings
 import com.rdf112.sweep.domain.analysis.VideoCompressionPlan
 import com.rdf112.sweep.domain.analysis.VideoCompressionPlanner
 import com.rdf112.sweep.domain.model.MediaRecord
@@ -132,11 +139,12 @@ object AndroidHardwareVideoCompressor {
         ) ?: return@withContext VideoCompressionOutcome.IneligibleOrAlreadyCompact("already_compact")
 
         // Section 16.2 Anti-ENOSPC Guard: require freeSpace >= estimatedOutputBytes * 1.5 before writing
-        val requiredFreeBytes = (plan.estimatedOutputBytes * 3L) / 2L
+        val requiredFreeBytes = VideoCompressionPlanner.minimumFreeBytesForOutput(plan.estimatedOutputBytes)
+            ?: return@withContext VideoCompressionOutcome.Failed("invalid_size_estimate")
         val availableCacheBytes = runCatching { StatFs(appContext.cacheDir.absolutePath).availableBytes }
-            .getOrDefault(Long.MAX_VALUE)
+            .getOrDefault(0L)
         val availableSharedBytes = runCatching { StatFs(Environment.getExternalStorageDirectory().absolutePath).availableBytes }
-            .getOrDefault(Long.MAX_VALUE)
+            .getOrDefault(0L)
         if (minOf(availableCacheBytes, availableSharedBytes) < requiredFreeBytes) {
             return@withContext VideoCompressionOutcome.Failed("insufficient_free_space")
         }
@@ -168,14 +176,18 @@ object AndroidHardwareVideoCompressor {
         val tempOutFile = File(appContext.cacheDir, "midiastore_hevc_${System.nanoTime()}.mp4")
         try {
             val transcodeOk = try {
-                transcodeWithMedia3(appContext, sourceUri, tempOutFile, chosenMime, onProgressPercent)
+                withContext(Dispatchers.Main.immediate) {
+                    transcodeWithMedia3(appContext, sourceUri, tempOutFile, chosenMime, plan, onProgressPercent)
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 // Automatic fallback to hardware H.264/AVC if OEM HEVC encoder rejected profile/resolution
                 if (chosenMime == MIME_HEVC) {
                     runCatching { tempOutFile.delete() }
-                    transcodeWithMedia3(appContext, sourceUri, tempOutFile, MIME_AVC, onProgressPercent)
+                    withContext(Dispatchers.Main.immediate) {
+                        transcodeWithMedia3(appContext, sourceUri, tempOutFile, MIME_AVC, plan, onProgressPercent)
+                    }
                 } else {
                     false
                 }
@@ -239,7 +251,10 @@ object AndroidHardwareVideoCompressor {
                     originalDateTakenMillis?.let { put(MediaStore.MediaColumns.DATE_TAKEN, it) }
                     originalDateModifiedSec?.let { put(MediaStore.MediaColumns.DATE_MODIFIED, it) }
                 }
-                resolver.update(publishedUri, finalizeValues, null, null)
+                val finalizedRows = resolver.update(publishedUri, finalizeValues, null, null)
+                if (finalizedRows <= 0) {
+                    return@withContext VideoCompressionOutcome.Failed("mediastore_finalize_failed")
+                }
                 publishCommitted = true
             } finally {
                 if (!publishCommitted) {
@@ -267,28 +282,75 @@ object AndroidHardwareVideoCompressor {
         sourceUri: Uri,
         outputFile: File,
         videoMime: String,
+        plan: VideoCompressionPlan,
         onProgressPercent: ((Int) -> Unit)?,
     ): Boolean = suspendCancellableCoroutine { continuation ->
-        val transformer = Transformer.Builder(context)
-            .setVideoMimeType(videoMime)
-            .addListener(object : Transformer.Listener {
-                override fun onCompleted(composition: Composition, exportResult: ExportResult) {
-                    if (continuation.isActive) continuation.resume(true)
+        val mainHandler = Handler(Looper.getMainLooper())
+        val progressHolder = ProgressHolder()
+        lateinit var transformer: Transformer
+        val progressPoll = object : Runnable {
+            override fun run() {
+                if (!continuation.isActive) return
+                val state = transformer.getProgress(progressHolder)
+                if (state == Transformer.PROGRESS_STATE_AVAILABLE) {
+                    runCatching { onProgressPercent?.invoke(progressHolder.progress) }
                 }
-
-                override fun onError(
-                    composition: Composition,
-                    exportResult: ExportResult,
-                    exportException: androidx.media3.transformer.ExportException,
-                ) {
-                    if (continuation.isActive) continuation.resumeWithException(exportException)
+                if (state != Transformer.PROGRESS_STATE_NOT_STARTED) {
+                    mainHandler.postDelayed(this, 500L)
                 }
-            })
-            .build()
-        continuation.invokeOnCancellation { runCatching { transformer.cancel() } }
+            }
+        }
         try {
-            transformer.start(EditedMediaItem.Builder(MediaItem.fromUri(sourceUri)).build(), outputFile.absolutePath)
-        } catch (error: Throwable) {
+            val encoderFactory = DefaultEncoderFactory.Builder(context)
+                .setRequestedVideoEncoderSettings(
+                    VideoEncoderSettings.Builder()
+                        .setBitrate(plan.targetBitrateBps)
+                        .build(),
+                )
+                .build()
+            transformer = Transformer.Builder(context)
+                .setVideoMimeType(videoMime)
+                .setEncoderFactory(encoderFactory)
+                // Media3 rotates portrait pixels for broad encoder support and keeps rotation metadata.
+                .setPortraitEncodingEnabled(false)
+                .addListener(object : Transformer.Listener {
+                    override fun onCompleted(composition: Composition, exportResult: ExportResult) {
+                        mainHandler.removeCallbacks(progressPoll)
+                        if (continuation.isActive) {
+                            runCatching { onProgressPercent?.invoke(100) }
+                            continuation.resume(true)
+                        }
+                    }
+
+                    override fun onError(
+                        composition: Composition,
+                        exportResult: ExportResult,
+                        exportException: androidx.media3.transformer.ExportException,
+                    ) {
+                        mainHandler.removeCallbacks(progressPoll)
+                        if (continuation.isActive) continuation.resumeWithException(exportException)
+                    }
+                })
+                .build()
+            continuation.invokeOnCancellation {
+                mainHandler.post {
+                    mainHandler.removeCallbacks(progressPoll)
+                    runCatching { transformer.cancel() }
+                }
+            }
+            onProgressPercent?.invoke(0)
+            val shortSidePx = minOf(plan.targetWidth, plan.targetHeight)
+            val effects = Effects(
+                /* audioProcessors = */ emptyList(),
+                /* videoEffects = */ listOf(Presentation.createForShortSide(shortSidePx)),
+            )
+            val editedItem = EditedMediaItem.Builder(MediaItem.fromUri(sourceUri))
+                .setFrameRate(plan.targetFrameRate)
+                .setEffects(effects)
+                .build()
+            transformer.start(editedItem, outputFile.absolutePath)
+            mainHandler.postDelayed(progressPoll, 500L)
+        } catch (error: Exception) {
             if (continuation.isActive) continuation.resumeWithException(error)
         }
     }

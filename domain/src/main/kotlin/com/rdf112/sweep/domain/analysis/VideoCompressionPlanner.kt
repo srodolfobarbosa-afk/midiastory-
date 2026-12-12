@@ -31,6 +31,14 @@ object VideoCompressionPlanner {
     const val MIN_SAVINGS_RATIO: Double = 0.15 // Must save at least 15% to be worth keeping
     const val MIN_VALID_OUTPUT_BYTES: Long = 64L * 1024L
 
+    /** Returns ceil(estimated output * 1.5), or null when the estimate is invalid/overflows. */
+    fun minimumFreeBytesForOutput(estimatedOutputBytes: Long): Long? {
+        if (estimatedOutputBytes <= 0L) return null
+        val roundedHalf = estimatedOutputBytes / 2L + estimatedOutputBytes % 2L
+        if (estimatedOutputBytes > Long.MAX_VALUE - roundedHalf) return null
+        return estimatedOutputBytes + roundedHalf
+    }
+
     fun buildPlan(
         sourceSizeBytes: Long,
         sourceWidth: Int,
