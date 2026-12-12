@@ -515,6 +515,6 @@ Total: %3$s</string>
     <string name="post_victory_whatsapp_referral_btn">Indicar no WhatsApp</string>
     <string name="video_compress_low_space_error">Espaço livre insuficiente para reduzir este vídeo com segurança. Libere um pouco de espaço primeiro.</string>
     <string name="download_apk_old_label">Instaladores antigos (.apk, 90+ dias)</string>
-    <string name="download_zip_large_label"&gt;Arquivos ZIP grandes (&gt;20 MB)</string&gt;
+    <string name="download_zip_large_label">Arquivos ZIP grandes (&gt;20 MB)</string>
     <string name="whatsapp_saf_choose_folder">Escolher pasta do WhatsApp</string>
 </resources>

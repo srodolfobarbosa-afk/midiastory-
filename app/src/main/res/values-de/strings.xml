@@ -517,6 +517,6 @@ Du kannst nach großen Dateien suchen oder alle Dateien im Dateien-Tab durchsuch
     <string name="post_victory_whatsapp_referral_btn">Auf WhatsApp teilen</string>
     <string name="video_compress_low_space_error">Nicht genug freier Speicher, um dieses Video sicher zu verkleinern.</string>
     <string name="download_apk_old_label">Alte Installer (.apk, über 90 Tage)</string>
-    <string name="download_zip_large_label"&gt;Große ZIP-Archive (&gt;20 MB)</string&gt;
+    <string name="download_zip_large_label">Große ZIP-Archive (&gt;20 MB)</string>
     <string name="whatsapp_saf_choose_folder">WhatsApp-Ordner auswählen</string>
 </resources>

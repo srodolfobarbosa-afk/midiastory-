@@ -515,6 +515,6 @@ Total: %3$s</string>
     <string name="post_victory_whatsapp_referral_btn">Share on WhatsApp</string>
     <string name="video_compress_low_space_error">Not enough free space to shrink this video safely. Free a little space first.</string>
     <string name="download_apk_old_label">Old installers (.apk, 90+ days)</string>
-    <string name="download_zip_large_label"&gt;Large ZIP archives (&gt;20 MB)</string&gt;
+    <string name="download_zip_large_label">Large ZIP archives (&gt;20 MB)</string>
     <string name="whatsapp_saf_choose_folder">Choose WhatsApp folder</string>
 </resources>

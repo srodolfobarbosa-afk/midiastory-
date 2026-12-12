@@ -517,6 +517,6 @@
     <string name="post_victory_whatsapp_referral_btn">WhatsApp-এ শেয়ার করুন</string>
     <string name="video_compress_low_space_error">নিরাপদে ভিডিওটি ছোট করার জন্য পর্যাপ্ত ফাঁকা জায়গা নেই।</string>
     <string name="download_apk_old_label">পুরোনো ইনস্টলার (.apk, ৯০ দিনের বেশি)</string>
-    <string name="download_zip_large_label"&gt;বড় ZIP আর্কাইভ (&gt;২০ MB)</string&gt;
+    <string name="download_zip_large_label">বড় ZIP আর্কাইভ (&gt;২০ MB)</string>
     <string name="whatsapp_saf_choose_folder">WhatsApp ফোল্ডার বেছে নিন</string>
 </resources>
