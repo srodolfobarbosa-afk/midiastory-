@@ -440,9 +440,9 @@ Total : %3$s</string>
     <string name="widget_clean">Nettoyer</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">Sur l’appareil</string>
-    <string name="app_cache_radar_title">Radar d’Applis Lourdes &amp; Cache</string>
+    <string name="app_cache_radar_title">Apps lourdes (%1$d)</string>
     <string name="app_cache_radar_summary">%1$s de cache sûr trouvés dans %2$d applis lourdes. Touchez une appli pour nettoyer sans risque.</string>
-    <string name="app_cache_radar_row_meta">Cache sûr : %1$s · Données : %2$s</string>
+    <string name="app_cache_radar_row_meta">Cache sûr : %1$s</string>
     <string name="app_cache_radar_shield_title">Bouclier Anti-Erreur · %1$s</string>
     <string name="app_cache_radar_shield_message">Recommandé : Stockage et cache → Vider le cache (%1$s sûrs, garde vos comptes et fichiers).</string>
     <string name="app_cache_radar_shield_sensitive">Attention : NE touchez PAS Effacer le stockage sur %1$s — cela efface connexions, chats ou onglets.</string>
@@ -451,7 +451,7 @@ Total : %3$s</string>
     <string name="app_cache_radar_freed_title">Espace libéré !</string>
     <string name="app_cache_radar_freed_body">Vous venez de libérer %1$s sur %2$s.</string>
     <string name="app_cache_radar_share_btn">Partager le résultat</string>
-    <string name="app_cache_radar_unused_btn">Applis inutilisées 90 j+ (%1$d)</string>
+    <string name="app_cache_radar_unused_btn">Apps inutilisées depuis 90 jours (%1$d)</string>
     <string name="proactive_shield_channel_name">Bouclier Stockage &amp; Température</string>
     <string name="proactive_shield_channel_desc">Alertes préventives sous 15% d’espace libre ou dès 42°C de température.</string>
     <string name="proactive_storage_preventive_title">Espace bientôt saturé (%1$d%% libres)</string>

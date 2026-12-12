@@ -440,9 +440,9 @@
     <string name="widget_clean">साफ़ करें</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">डिवाइस पर</string>
-    <string name="app_cache_radar_title">भारी ऐप्स और कैश रडार</string>
+    <string name="app_cache_radar_title">बड़े ऐप (%1$d)</string>
     <string name="app_cache_radar_summary">%2$d भारी ऐप्स में %1$s सुरक्षित कैश मिला। सुरक्षित साफ़ करने के लिए ऐप पर टैप करें।</string>
-    <string name="app_cache_radar_row_meta">सुरक्षित कैश: %1$s · डेटा: %2$s</string>
+    <string name="app_cache_radar_row_meta">सुरक्षित कैश: %1$s</string>
     <string name="app_cache_radar_shield_title">सुरक्षा शील्ड · %1$s</string>
     <string name="app_cache_radar_shield_message">सुझाव: स्टोरेज → कैश साफ़ करें (%1$s सुरक्षित, लॉगिन और फ़ाइलें सुरक्षित रहेंगी)।</string>
     <string name="app_cache_radar_shield_sensitive">चेतावनी: %1$s में स्टोरेज साफ़ करें न दबाएँ — इससे लॉगिन, चैट या टैब मिट सकते हैं।</string>
@@ -451,7 +451,7 @@
     <string name="app_cache_radar_freed_title">जगह खाली हुई!</string>
     <string name="app_cache_radar_freed_body">आपने %2$s से %1$s खाली कर दिए।</string>
     <string name="app_cache_radar_share_btn">परिणाम शेयर करें</string>
-    <string name="app_cache_radar_unused_btn">90 दिनों से अप्रयुक्त ऐप्स (%1$d)</string>
+    <string name="app_cache_radar_unused_btn">90 दिनों से इस्तेमाल न किए गए ऐप (%1$d)</string>
     <string name="proactive_shield_channel_name">स्टोरेज और तापमान सुरक्षा</string>
     <string name="proactive_shield_channel_desc">खाली जगह 15% से कम होने या तापमान 42°C पहुँचने पर समय रहते अलर्ट।</string>
     <string name="proactive_storage_preventive_title">स्टोरेज भरने वाला है (%1$d%% खाली)</string>

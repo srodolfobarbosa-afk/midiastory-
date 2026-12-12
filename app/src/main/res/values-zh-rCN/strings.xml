@@ -440,9 +440,9 @@
     <string name="widget_clean">清理</string>
     <string name="widget_maria">Maria AI</string>
     <string name="on_device_label">在设备上</string>
-    <string name="app_cache_radar_title">臃肿应用与缓存雷达</string>
+    <string name="app_cache_radar_title">大型应用 (%1$d)</string>
     <string name="app_cache_radar_summary">在 %2$d 个大体积应用中发现 %1$s 安全缓存，点击即可安全清理。</string>
-    <string name="app_cache_radar_row_meta">安全缓存：%1$s · 数据：%2$s</string>
+    <string name="app_cache_radar_row_meta">安全缓存：%1$s</string>
     <string name="app_cache_radar_shield_title">防误删护盾 · %1$s</string>
     <string name="app_cache_radar_shield_message">推荐：存储和缓存 → 清除缓存（%1$s 安全释放，不退出登录也不删文件）。</string>
     <string name="app_cache_radar_shield_sensitive">注意：请勿点击 %1$s 的“清除存储空间”，否则会清除登录状态或聊天记录。</string>

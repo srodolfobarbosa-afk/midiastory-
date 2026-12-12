@@ -440,9 +440,9 @@
     <string name="widget_clean">クリーン</string>
     <string name="widget_maria">Maria AI</string>
     <string name="on_device_label">端末内</string>
-    <string name="app_cache_radar_title">大容量アプリ＆キャッシュレーダー</string>
+    <string name="app_cache_radar_title">大容量アプリ (%1$d)</string>
     <string name="app_cache_radar_summary">%2$d個の重いアプリに%1$sの安全なキャッシュがあります。タップして安全に整理できます。</string>
-    <string name="app_cache_radar_row_meta">安全なキャッシュ: %1$s · データ: %2$s</string>
+    <string name="app_cache_radar_row_meta">安全なキャッシュ: %1$s</string>
     <string name="app_cache_radar_shield_title">誤削除ガード · %1$s</string>
     <string name="app_cache_radar_shield_message">推奨: ストレージとキャッシュ → キャッシュを削除（%1$s・ログインやデータは保持）。</string>
     <string name="app_cache_radar_shield_sensitive">注意: %1$sでは「ストレージを削除」を押さないでください。ログインや履歴が消えます。</string>
@@ -451,7 +451,7 @@
     <string name="app_cache_radar_freed_title">容量を解放しました！</string>
     <string name="app_cache_radar_freed_body">%2$sから%1$sを解放しました。</string>
     <string name="app_cache_radar_share_btn">結果をシェア</string>
-    <string name="app_cache_radar_unused_btn">90日以上未使用のアプリ (%1$d)</string>
+    <string name="app_cache_radar_unused_btn">90日以上使われていないアプリ (%1$d)</string>
     <string name="proactive_shield_channel_name">容量・温度プロテクション</string>
     <string name="proactive_shield_channel_desc">空き容量が15%未満になった時や本体温度が42°Cに達した時の予防通知です。</string>
     <string name="proactive_storage_preventive_title">空き容量が少なくなっています（残り%1$d%%）</string>

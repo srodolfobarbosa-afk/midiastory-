@@ -442,9 +442,9 @@
     <string name="widget_clean">تنظيف</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">على الجهاز</string>
-    <string name="app_cache_radar_title">رادار التطبيقات الثقيلة والكاش</string>
+    <string name="app_cache_radar_title">تطبيقات كبيرة (%1$d)</string>
     <string name="app_cache_radar_summary">تم العثور على %1$s من الكاش الآمن في %2$d تطبيقًا ثقيلًا. اضغط للتنظيف بأمان.</string>
-    <string name="app_cache_radar_row_meta">كاش آمن: %1$s · بيانات: %2$s</string>
+    <string name="app_cache_radar_row_meta">كاش آمن: %1$s</string>
     <string name="app_cache_radar_shield_title">درع الحماية · %1$s</string>
     <string name="app_cache_radar_shield_message">موصى به: التخزين والكاش ← مسح ذاكرة التخزين المؤقت (%1$s آمن ويحفظ حساباتك وملفاتك).</string>
     <string name="app_cache_radar_shield_sensitive">تنبيه: لا تضغط مسح مساحة التخزين في %1$s حتى لا تفقد تسجيل الدخول أو المحادثات.</string>
@@ -453,7 +453,7 @@
     <string name="app_cache_radar_freed_title">تم تحرير المساحة!</string>
     <string name="app_cache_radar_freed_body">حررت للتو %1$s من تطبيق %2$s.</string>
     <string name="app_cache_radar_share_btn">مشاركة النتيجة</string>
-    <string name="app_cache_radar_unused_btn">تطبيقات غير مستخدمة منذ 90 يومًا (%1$d)</string>
+    <string name="app_cache_radar_unused_btn">تطبيقات لم تُستخدم منذ 90 يومًا (%1$d)</string>
     <string name="proactive_shield_channel_name">درع المساحة والحرارة</string>
     <string name="proactive_shield_channel_desc">تنبيهات وقائية عند انخفاض المساحة الحرة دون 15% أو وصول حرارة الجهاز إلى 42°C.</string>
     <string name="proactive_storage_preventive_title">المساحة تقترب من الامتلاء (%1$d%% متبقية)</string>

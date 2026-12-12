@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
@@ -144,7 +143,7 @@ fun HeavyAppsRadarScreen(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 RadarSegmentTab(
-                    label = "${stringResource(R.string.app_cache_radar_title).substringBefore("·").take(18)} (${heavyApps.size})",
+                    label = stringResource(R.string.app_cache_radar_title, heavyApps.size),
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
                     modifier = Modifier.weight(1f),
@@ -227,8 +226,7 @@ private fun RadarSegmentTab(
                 color = if (selected) Color.White else MidiastoreColors.TextMuted,
                 fontSize = 12.5.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
             )
         }
     }
@@ -242,7 +240,6 @@ private fun HeavyAppRowCard(
     val context = LocalContext.current
     val totalFmt = remember(app.totalBytes) { Formatter.formatFileSize(context, app.totalBytes) }
     val cacheFmt = remember(app.cacheBytes) { Formatter.formatFileSize(context, app.cacheBytes) }
-    val dataFmt = remember(app.userDataBytes) { Formatter.formatFileSize(context, app.userDataBytes) }
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -270,15 +267,13 @@ private fun HeavyAppRowCard(
                     color = MidiastoreColors.TextPrimary,
                     fontSize = 14.5.sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
                 )
                 Text(
-                    text = stringResource(R.string.app_cache_radar_row_meta, cacheFmt, dataFmt),
+                    text = stringResource(R.string.app_cache_radar_row_meta, cacheFmt),
                     color = MidiastoreColors.TextMuted,
                     fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
                 )
             }
             Spacer(Modifier.width(10.dp))
@@ -332,15 +327,13 @@ private fun UnusedAppRowCard(
                     color = MidiastoreColors.TextPrimary,
                     fontSize = 14.5.sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
                 )
                 Text(
                     text = usageSubtitle,
                     color = MidiastoreColors.TextMuted,
                     fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
                 )
             }
             Spacer(Modifier.width(10.dp))

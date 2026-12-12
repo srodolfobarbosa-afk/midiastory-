@@ -440,9 +440,9 @@ Totale: %3$s</string>
     <string name="widget_clean">Pulisci</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">Sul dispositivo</string>
-    <string name="app_cache_radar_title">Radar App Pesanti e Cache</string>
+    <string name="app_cache_radar_title">App pesanti (%1$d)</string>
     <string name="app_cache_radar_summary">%1$s di cache sicura trovati in %2$d app pesanti. Tocca un’app per pulire in sicurezza.</string>
-    <string name="app_cache_radar_row_meta">Cache sicura: %1$s · Dati: %2$s</string>
+    <string name="app_cache_radar_row_meta">Cache sicura: %1$s</string>
     <string name="app_cache_radar_shield_title">Scudo Anti-Errore · %1$s</string>
     <string name="app_cache_radar_shield_message">Consigliato: Spazio di archiviazione → Svuota cache (%1$s sicuri, mantiene accessi e file).</string>
     <string name="app_cache_radar_shield_sensitive">Attenzione: NON toccare Cancella spazio su %1$s — elimina accessi, chat o schede salvate.</string>
@@ -451,7 +451,7 @@ Totale: %3$s</string>
     <string name="app_cache_radar_freed_title">Spazio liberato!</string>
     <string name="app_cache_radar_freed_body">Hai appena liberato %1$s da %2$s.</string>
     <string name="app_cache_radar_share_btn">Condividi risultato</string>
-    <string name="app_cache_radar_unused_btn">App inutilizzate da 90+ giorni (%1$d)</string>
+    <string name="app_cache_radar_unused_btn">App non usate da 90 giorni (%1$d)</string>
     <string name="proactive_shield_channel_name">Scudo Spazio e Temperatura</string>
     <string name="proactive_shield_channel_desc">Avvisi preventivi sotto il 15% di spazio libero o oltre 42°C di temperatura.</string>
     <string name="proactive_storage_preventive_title">Spazio quasi pieno (%1$d%% liberi)</string>

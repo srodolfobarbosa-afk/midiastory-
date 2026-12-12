@@ -440,9 +440,9 @@ Total: %3$s</string>
     <string name="widget_clean">Clean</string>
     <string name="widget_maria">Maria AI</string>
     <string name="on_device_label">On-device</string>
-    <string name="app_cache_radar_title">Heavy Apps &amp; Cache Radar</string>
+    <string name="app_cache_radar_title">Large apps (%1$d)</string>
     <string name="app_cache_radar_summary">%1$s of safe cache found across %2$d heavy apps. Tap an app to clean safely.</string>
-    <string name="app_cache_radar_row_meta">Safe cache: %1$s · Data: %2$s</string>
+    <string name="app_cache_radar_row_meta">Safe cache: %1$s</string>
     <string name="app_cache_radar_shield_title">Safe Cache Shield · %1$s</string>
     <string name="app_cache_radar_shield_message">Recommended: tap Storage &amp; cache → Clear cache (%1$s safe, keeps all logins and files).</string>
     <string name="app_cache_radar_shield_sensitive">Warning: do NOT tap Clear storage on %1$s — it erases logins, chats, or local browser tabs.</string>

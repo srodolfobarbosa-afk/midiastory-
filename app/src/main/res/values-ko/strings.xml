@@ -442,9 +442,9 @@
     <string name="widget_clean">정리</string>
     <string name="widget_maria">Maria AI</string>
     <string name="on_device_label">기기 내</string>
-    <string name="app_cache_radar_title">무거운 앱 및 캐시 레이더</string>
+    <string name="app_cache_radar_title">대용량 앱 (%1$d)</string>
     <string name="app_cache_radar_summary">%2$d개 무거운 앱에서 안전한 캐시 %1$s를 찾았습니다. 탭해서 안전하게 정리하세요.</string>
-    <string name="app_cache_radar_row_meta">안전한 캐시: %1$s · 데이터: %2$s</string>
+    <string name="app_cache_radar_row_meta">안전한 캐시: %1$s</string>
     <string name="app_cache_radar_shield_title">오삭제 방지 쉴드 · %1$s</string>
     <string name="app_cache_radar_shield_message">권장: 저장공간 및 캐시 → 캐시 삭제(%1$s 안전, 로그인과 파일 유지).</string>
     <string name="app_cache_radar_shield_sensitive">주의: %1$s에서 저장공간 삭제를 누르지 마세요. 로그인·대화·탭이 지워집니다.</string>
@@ -453,7 +453,7 @@
     <string name="app_cache_radar_freed_title">공간을 확보했습니다!</string>
     <string name="app_cache_radar_freed_body">%2$s에서 %1$s를 확보했습니다.</string>
     <string name="app_cache_radar_share_btn">결과 공유하기</string>
-    <string name="app_cache_radar_unused_btn">90일 이상 미사용 앱 (%1$d)</string>
+    <string name="app_cache_radar_unused_btn">90일 이상 사용하지 않은 앱 (%1$d)</string>
     <string name="proactive_shield_channel_name">저장공간 및 발열 보호</string>
     <string name="proactive_shield_channel_desc">여유 공간이 15% 미만이거나 기기 온도가 42°C에 도달할 때 예방 알림을 보냅니다.</string>
     <string name="proactive_storage_preventive_title">저장공간 부족 주의 (%1$d%% 남음)</string>

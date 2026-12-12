@@ -440,9 +440,9 @@ Total: %3$s</string>
     <string name="widget_clean">Limpar</string>
     <string name="widget_maria">Maria IA</string>
     <string name="on_device_label">No aparelho</string>
-    <string name="app_cache_radar_title">Radar de Apps Inchados &amp; Cache</string>
+    <string name="app_cache_radar_title">Apps pesados (%1$d)</string>
     <string name="app_cache_radar_summary">%1$s de cache seguro encontrados em %2$d apps pesados. Toque em um app para limpar com segurança.</string>
-    <string name="app_cache_radar_row_meta">Cache seguro: %1$s · Dados: %2$s</string>
+    <string name="app_cache_radar_row_meta">Cache seguro: %1$s</string>
     <string name="app_cache_radar_shield_title">Escudo Anti-Acidente · %1$s</string>
     <string name="app_cache_radar_shield_message">Recomendado: toque em Armazenamento → Limpar cache (%1$s seguros, não desloga nem apaga arquivos).</string>
     <string name="app_cache_radar_shield_sensitive">Atenção: NÃO toque em Limpar armazenamento em %1$s — isso apaga logins, conversas ou abas salvas.</string>
