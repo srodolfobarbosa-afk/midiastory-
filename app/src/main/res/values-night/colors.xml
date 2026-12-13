@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 Expressive 1.5.0 Dark Surfaces (Section 14.1) -->
+    <color name="sweep_background">#0F1419</color>
+    <color name="sweep_surface">#1A2129</color>
+    <color name="sweep_surface_alt">#242E3A</color>
+    <color name="sweep_surface_highest">#2B3644</color>
+
+    <!-- Semantic Palette Dark: Blue #A8C7FA, Green #6DD58C, Amber #FDD663, Red #F2B8B5 -->
+    <color name="google_blue_primary">#A8C7FA</color>
+    <color name="google_blue_tonal_accent">#A8C7FA</color>
+    <color name="google_blue_container">#0842A0</color>
+    <color name="google_blue_on_container">#D3E3FD</color>
+    <color name="sweep_primary">#A8C7FA</color>
+    <color name="sweep_primary_glow">#A8C7FA</color>
+    <color name="sweep_accent_amber">#FDD663</color>
+
+    <color name="sweep_text">#E6ECF2</color>
+    <color name="sweep_muted">#B8C3CF</color>
+
+    <color name="m3_tonal_whatsapp_bg">#123822</color>
+    <color name="m3_tonal_whatsapp_accent">#6DD58C</color>
+    <color name="m3_tonal_duplicates_bg">#122E54</color>
+    <color name="m3_tonal_duplicates_accent">#A8C7FA</color>
+    <color name="m3_tonal_large_bg">#422C0A</color>
+    <color name="m3_tonal_large_accent">#FDD663</color>
+    <color name="m3_tonal_old_bg">#38224D</color>
+    <color name="m3_tonal_old_accent">#D0BCFF</color>
+
+    <color name="sweep_success">#6DD58C</color>
+    <color name="sweep_warning">#FDD663</color>
+    <color name="sweep_danger">#F2B8B5</color>
+    <color name="sweep_danger_container">#8C1D18</color>
+</resources>

@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class OutcomeServiceEngineTest {
-    private fun rec(id: String, size: Long, modSec: Long, sha256: String? = "sha_same") = MediaRecord(
+    private fun rec(id: String, size: Long, modSec: Long, sha256: String? = "e".repeat(64)) = MediaRecord(
         uri = "content://media/external_primary/images/media/$id",
         volumeName = "external_primary",
         kind = MediaKind.IMAGE,
@@ -20,10 +20,10 @@ class OutcomeServiceEngineTest {
 
     @Test
     fun buildsAutomatedOutcomePlanForConfirmedDuplicatesAndSeparatesUnconfirmed() {
-        val dup1 = rec("1", 20L * 1024L * 1024L, 100L, "sha_confirmed")
-        val dup2 = rec("2", 20L * 1024L * 1024L, 200L, "sha_confirmed")
-        val dup3 = rec("3", 20L * 1024L * 1024L, 300L, "sha_confirmed")
-        val falsePositive = rec("4", 20L * 1024L * 1024L, 400L, "sha_different")
+        val dup1 = rec("1", 20L * 1024L * 1024L, 100L, "c".repeat(64))
+        val dup2 = rec("2", 20L * 1024L * 1024L, 200L, "c".repeat(64))
+        val dup3 = rec("3", 20L * 1024L * 1024L, 300L, "c".repeat(64))
+        val falsePositive = rec("4", 20L * 1024L * 1024L, 400L, "d".repeat(64))
 
         val plan = OutcomeServiceEngine.buildAutomatedOutcomePlan(
             mission = DesiredOutcomeMission.ELIMINATE_DUPLICATE_COPIES,
@@ -42,5 +42,31 @@ class OutcomeServiceEngineTest {
             ProcessExecutionStage.PREPARAR,
             ProcessExecutionStage.RECONCILIAR,
         )))
+    }
+
+    @Test
+    fun buildsAutomatedOutcomePlanForOldScreenshots30d() {
+        val now = 60L * 24L * 3600L
+        val oldShot = MediaRecord(
+            uri = "content://media/external_primary/images/media/201",
+            volumeName = "external_primary",
+            kind = MediaKind.IMAGE,
+            displayName = "Screenshot_20260901.png",
+            mimeType = "image/png",
+            sizeBytes = 3L * 1024L * 1024L,
+            dateModifiedEpochSeconds = 10L * 24L * 3600L,
+            relativePath = "Pictures/Screenshots/",
+        )
+        val regularPhoto = rec("202", 5L * 1024L * 1024L, 10L * 24L * 3600L)
+
+        val plan = OutcomeServiceEngine.buildAutomatedOutcomePlan(
+            mission = DesiredOutcomeMission.CLEAN_OLD_SCREENSHOTS_30D,
+            pageRecords = listOf(oldShot, regularPhoto),
+            nowEpochSeconds = now,
+        )
+
+        assertTrue(plan.isReadyToDeliver)
+        assertEquals(listOf(oldShot.uri), plan.autoSelectedRecords.map { it.uri })
+        assertEquals(3L * 1024L * 1024L, plan.estimatedDeliverableBytes)
     }
 }

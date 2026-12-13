@@ -1,0 +1,15 @@
+{
+  "version": "2.9.2-moda-hevc",
+  "updatedAt": "2026-11-26T06:15:18.295Z",
+  "codec": "hvc1",
+  "resolution": "480x480",
+  "locales": {
+    "pt": {
+      "clean": {
+        "url": "https://midiastory-df6a0.web.app/cdn/maria2/pt/clean.mp4",
+        "bytes": 171224,
+        "sha256": "13a82d00d3faa64dc3eaeed6c762471d2e36757811b656f837f9e5bfaedc2bc2"
+      }
+    }
+  }
+}

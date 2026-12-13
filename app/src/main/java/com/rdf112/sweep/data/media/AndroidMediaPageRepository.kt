@@ -1,6 +1,7 @@
 package com.rdf112.sweep.data.media
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
@@ -19,6 +20,7 @@ import com.rdf112.sweep.domain.model.MediaKind
 import com.rdf112.sweep.domain.model.MediaPage
 import com.rdf112.sweep.domain.model.MediaPageOutcome
 import com.rdf112.sweep.domain.model.MediaPageRequest
+import com.rdf112.sweep.domain.model.MediaPagingEvidence
 import com.rdf112.sweep.domain.model.MediaRecord
 import com.rdf112.sweep.domain.model.MediaScanSession
 import com.rdf112.sweep.domain.model.MediaSourceRevision
@@ -32,6 +34,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.io.BufferedInputStream
 import java.security.MessageDigest
 import java.util.UUID
@@ -46,6 +50,8 @@ import kotlin.coroutines.resumeWithException
 class AndroidMediaPageRepository(
     context: Context,
     private val resolver: ContentResolver = context.contentResolver,
+    private val fingerprintStore: AndroidMediaFingerprintStore? =
+        runCatching { AndroidMediaFingerprintStore.getInstance(context.applicationContext) }.getOrNull(),
 ) : MediaPageRepository {
     private val appContext = context.applicationContext
 
@@ -95,7 +101,16 @@ class AndroidMediaPageRepository(
         when (initialFreshness) {
             SessionFreshness.ACCESS_CHANGED -> return@withContext stalePage(request, PageIssueCode.ACCESS_CHANGED)
             SessionFreshness.VOLUMES_CHANGED -> return@withContext stalePage(request, PageIssueCode.VOLUME_CHANGED)
-            SessionFreshness.SOURCE_CHANGED -> return@withContext stalePage(request, PageIssueCode.SESSION_STALE)
+            SessionFreshness.SOURCE_CHANGED -> {
+                val versionChanged = session.volumeNames.any { vol ->
+                    val orig = session.revisionsByVolume[vol]
+                    val curr = runCatching { MediaStore.getVersion(appContext, vol) }.getOrNull()
+                    orig != null && curr != null && orig.version != curr
+                }
+                if (versionChanged) {
+                    return@withContext stalePage(request, PageIssueCode.SESSION_STALE)
+                }
+            }
             SessionFreshness.REVISION_UNCHANGED, SessionFreshness.UNVERIFIABLE -> Unit
         }
 
@@ -132,7 +147,18 @@ class AndroidMediaPageRepository(
         when (assessSession(session)) {
             SessionFreshness.ACCESS_CHANGED -> stalePage(request, PageIssueCode.ACCESS_CHANGED)
             SessionFreshness.VOLUMES_CHANGED -> stalePage(request, PageIssueCode.VOLUME_CHANGED)
-            SessionFreshness.SOURCE_CHANGED -> stalePage(request, PageIssueCode.SESSION_STALE)
+            SessionFreshness.SOURCE_CHANGED -> {
+                val versionChanged = session.volumeNames.any { vol ->
+                    val orig = session.revisionsByVolume[vol]
+                    val curr = runCatching { MediaStore.getVersion(appContext, vol) }.getOrNull()
+                    orig != null && curr != null && orig.version != curr
+                }
+                if (versionChanged) {
+                    stalePage(request, PageIssueCode.SESSION_STALE)
+                } else {
+                    page
+                }
+            }
             SessionFreshness.REVISION_UNCHANGED -> page
             SessionFreshness.UNVERIFIABLE -> {
                 if (page.issues.any { it.code == PageIssueCode.REVISION_UNVERIFIABLE }) page
@@ -141,6 +167,7 @@ class AndroidMediaPageRepository(
         }
     }
 
+    @SuppressLint("InlinedApi")
     private fun readAccessSnapshot(): Map<MediaKind, AccessLevel> {
         val granted = buildSet {
             listOf(
@@ -186,6 +213,7 @@ class AndroidMediaPageRepository(
             MediaStore.MediaColumns.SIZE,
             MediaStore.MediaColumns.MIME_TYPE,
             MediaStore.MediaColumns.DATE_MODIFIED,
+            MediaStore.MediaColumns.RELATIVE_PATH,
             MediaStore.MediaColumns.IS_PENDING,
         ) + if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             arrayOf(MediaStore.MediaColumns.IS_TRASHED)
@@ -197,9 +225,23 @@ class AndroidMediaPageRepository(
 
         cursor.use { c ->
             val extras = runCatching { c.extras }.getOrNull()
+            val honoredArgsReported = extras?.containsKey(ContentResolver.EXTRA_HONORED_ARGS) == true
             val honored = extras?.getStringArray(ContentResolver.EXTRA_HONORED_ARGS)?.toSet().orEmpty()
-            val limitHonoredByProvider = ContentResolver.QUERY_ARG_LIMIT in honored &&
-                ContentResolver.QUERY_ARG_OFFSET in honored
+            val pagingEvidence = MediaPagingEvidence(
+                honoredArgsReported = honoredArgsReported,
+                limitHonored = ContentResolver.QUERY_ARG_LIMIT in honored,
+                offsetHonored = ContentResolver.QUERY_ARG_OFFSET in honored,
+                sortColumnsHonored = ContentResolver.QUERY_ARG_SORT_COLUMNS in honored,
+                sortDirectionHonored = ContentResolver.QUERY_ARG_SORT_DIRECTION in honored,
+            )
+            val issues = inheritedIssues.toMutableList()
+            if (!pagingEvidence.isFullyHonored) {
+                issues += PageIssue(
+                    PageIssueCode.PAGING_ARGS_UNVERIFIED,
+                    kind = request.kind,
+                    volumeName = request.volumeName,
+                )
+            }
 
             val rawTotal = if (extras != null && extras.containsKey(ContentResolver.EXTRA_TOTAL_COUNT)) {
                 runCatching { extras.getLong(ContentResolver.EXTRA_TOTAL_COUNT) }.getOrNull()
@@ -213,6 +255,7 @@ class AndroidMediaPageRepository(
             val sizeColumn = c.getColumnIndex(MediaStore.MediaColumns.SIZE)
             val mimeColumn = c.getColumnIndex(MediaStore.MediaColumns.MIME_TYPE)
             val modifiedColumn = c.getColumnIndex(MediaStore.MediaColumns.DATE_MODIFIED)
+            val relativePathColumn = c.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH)
             val pendingColumn = c.getColumnIndex(MediaStore.MediaColumns.IS_PENDING)
             val trashedColumn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 c.getColumnIndex(MediaStore.MediaColumns.IS_TRASHED)
@@ -220,12 +263,17 @@ class AndroidMediaPageRepository(
                 -1
             }
             if (idColumn < 0 || sizeColumn < 0 || mimeColumn < 0) {
-                return pagingUnsupported(request, inheritedIssues)
+                return pagingUnsupported(request, issues)
             }
 
-            // Se o provedor (como em alguns Samsung/Xiaomi) não honrar QUERY_ARG_OFFSET no Bundle,
-            // avançamos o cursor até request.offset de forma controlada para garantir a paginação real.
-            if (!limitHonoredByProvider && request.offset > 0) {
+            if (request.offset > 0 && !pagingEvidence.canAdvanceToNextOffset) {
+                // The provider did not confirm OFFSET support and did not expose an unbounded
+                // cursor. Stop rather than risk skipping or duplicating rows.
+                return pagingUnsupported(request, issues)
+            }
+            if (request.offset > 0 && pagingEvidence.canUseCursorOffsetFallback) {
+                // Cursor fallback is safe only when the provider explicitly reports LIMIT and
+                // OFFSET as ignored; otherwise the query may already have applied OFFSET.
                 val targetPos = request.offset - 1
                 if (!c.moveToPosition(targetPos)) {
                     return MediaPage(
@@ -235,7 +283,7 @@ class AndroidMediaPageRepository(
                         providerTotalCount = totalCount ?: c.count.toLong().coerceAtLeast(0L),
                         nextOffset = null,
                         outcome = MediaPageOutcome.END_OF_SOURCE,
-                        issues = inheritedIssues,
+                        issues = issues,
                         observedRowKeys = emptyList(),
                     )
                 }
@@ -243,7 +291,6 @@ class AndroidMediaPageRepository(
 
             val records = ArrayList<MediaRecord>(request.pageSize)
             val observedRowKeys = ArrayList<String>(request.pageSize)
-            val issues = inheritedIssues.toMutableList()
             val ids = HashSet<Long>(request.pageSize)
             var rowsRead = 0
 
@@ -288,6 +335,11 @@ class AndroidMediaPageRepository(
                 } else {
                     null
                 }
+                val relativePath = if (relativePathColumn >= 0 && !c.isNull(relativePathColumn)) {
+                    runCatching { c.getString(relativePathColumn) }.getOrNull()?.takeIf(String::isNotBlank)
+                } else {
+                    null
+                }
                 records += MediaRecord(
                     uri = rowUri,
                     volumeName = request.volumeName,
@@ -296,6 +348,7 @@ class AndroidMediaPageRepository(
                     mimeType = mime,
                     sizeBytes = size,
                     dateModifiedEpochSeconds = modified,
+                    relativePath = relativePath,
                 )
             }
 
@@ -303,14 +356,23 @@ class AndroidMediaPageRepository(
             if (absoluteEnd > Int.MAX_VALUE.toLong()) {
                 return pagingUnsupported(request, issues)
             }
-            val effectiveTotal = totalCount ?: if (!limitHonoredByProvider) c.count.toLong().coerceAtLeast(absoluteEnd) else null
+            val effectiveTotal = totalCount ?: if (pagingEvidence.canUseCursorOffsetFallback) {
+                c.count.toLong().coerceAtLeast(absoluteEnd)
+            } else {
+                null
+            }
             val hasMore = when {
                 rowsRead == 0 -> false
-                effectiveTotal != null -> absoluteEnd < effectiveTotal
+                totalCount != null -> absoluteEnd < totalCount
+                pagingEvidence.canUseCursorOffsetFallback -> absoluteEnd < c.count.toLong()
                 else -> rowsRead == request.pageSize
             }
             val nextOffset = if (hasMore) absoluteEnd.toInt() else null
-            val enrichedRecords = populateStreamingSha256ForSameSizeCandidates(records)
+            val enrichedRecords = if (request.hashSameSizeCandidates) {
+                populateStreamingSha256ForSameSizeCandidates(records)
+            } else {
+                records
+            }
             return MediaPage(
                 request = request,
                 records = enrichedRecords,
@@ -415,36 +477,157 @@ class AndroidMediaPageRepository(
      * exclusivamente para registros que possuem tamanho idêntico (> 0) na página atual, permitindo
      * comprovar duplicatas exatas sem falsos positivos.
      */
-    private fun populateStreamingSha256ForSameSizeCandidates(records: List<MediaRecord>): List<MediaRecord> {
+    private suspend fun populateStreamingSha256ForSameSizeCandidates(records: List<MediaRecord>): List<MediaRecord> {
         val candidateSizes = records
             .filter { it.sizeBytes > 0L }
             .groupBy { it.sizeBytes }
             .filterValues { it.size >= 2 }
             .keys
         if (candidateSizes.isEmpty()) return records
-        return records.map { record ->
-            if (record.sizeBytes in candidateSizes) {
-                val hash = computeStreamingSha256(Uri.parse(record.uri))
-                if (hash != null) record.copy(contentSha256 = hash) else record
-            } else {
+
+        val candidates = records.filter { it.sizeBytes in candidateSizes }
+        val cachedHashesByUri = getCachedSha256Batch(candidates)
+        val newlyHashed = ArrayList<MediaRecord>(candidates.size)
+        var pageBytesHashed = 0L
+
+        val enriched = records.map { record ->
+            if (record.sizeBytes !in candidateSizes) {
                 record
+            } else {
+                val cachedHash = cachedHashesByUri[record.uri]
+                if (cachedHash != null) {
+                    record.copy(contentSha256 = cachedHash)
+                } else {
+                    val remainingPageBudget = PAGE_HASH_BUDGET_BYTES - pageBytesHashed
+                    if (
+                        record.sizeBytes <= 0L ||
+                        record.sizeBytes > PAGE_HASH_MAX_FILE_BYTES ||
+                        record.sizeBytes > remainingPageBudget
+                    ) {
+                        record
+                    } else {
+                        val allowedBytes = minOf(PAGE_HASH_MAX_FILE_BYTES, remainingPageBudget)
+                        pageBytesHashed += record.sizeBytes
+                        val hash = computeStreamingSha256(
+                            Uri.parse(record.uri),
+                            maxBytes = allowedBytes,
+                            expectedBytes = record.sizeBytes,
+                        )
+                        if (hash != null) {
+                            val updated = record.copy(contentSha256 = hash)
+                            newlyHashed += updated
+                            updated
+                        } else {
+                            record
+                        }
+                    }
+                }
             }
+        }
+        if (newlyHashed.isNotEmpty()) {
+            cacheVerifiedSha256Batch(newlyHashed)
+        }
+        return enriched
+    }
+
+    override suspend fun getCachedSha256Batch(records: Collection<MediaRecord>): Map<String, String> =
+        withContext(Dispatchers.IO) {
+            val store = fingerprintStore ?: return@withContext emptyMap()
+            if (records.isEmpty()) return@withContext emptyMap()
+            val expectedMeta = HashMap<String, Pair<Long, Long>>(records.size)
+            for (rec in records) {
+                val modSec = rec.dateModifiedEpochSeconds ?: continue
+                if (rec.sizeBytes > 0L && modSec > 0L) {
+                    expectedMeta[rec.uri] = Pair(rec.sizeBytes, modSec)
+                }
+            }
+            if (expectedMeta.isEmpty()) return@withContext emptyMap()
+            val cached = store.getValidBatch(expectedMeta)
+            if (cached.isEmpty()) return@withContext emptyMap()
+            buildMap(cached.size) {
+                for ((uri, fp) in cached) {
+                    val sha = fp.sha256
+                    if (AndroidMediaFingerprintStore.isValidSha256Hex(sha)) {
+                        put(uri, sha!!.lowercase())
+                    }
+                }
+            }
+        }
+
+    override suspend fun cacheVerifiedSha256Batch(recordsWithSha256: Collection<MediaRecord>) =
+        withContext(Dispatchers.IO) {
+            val store = fingerprintStore ?: return@withContext
+            if (recordsWithSha256.isEmpty()) return@withContext
+            val entries = ArrayList<CachedMediaFingerprint>(recordsWithSha256.size)
+            for (rec in recordsWithSha256) {
+                val modSec = rec.dateModifiedEpochSeconds ?: continue
+                val sha = rec.contentSha256
+                if (rec.sizeBytes > 0L && modSec > 0L && AndroidMediaFingerprintStore.isValidSha256Hex(sha)) {
+                    entries += CachedMediaFingerprint(
+                        uri = rec.uri,
+                        sizeBytes = rec.sizeBytes,
+                        dateModifiedEpochSeconds = modSec,
+                        dHash64 = null,
+                        laplacianVariance = null,
+                        sha256 = sha!!.lowercase(),
+                    )
+                }
+            }
+            if (entries.isNotEmpty()) {
+                store.upsertBatch(entries)
+            }
+        }
+
+    override suspend fun computeSha256(uri: String): String? =
+        computeSha256(uri, GLOBAL_HASH_MAX_FILE_BYTES)
+
+    override suspend fun computeSha256(uri: String, maxBytes: Long): String? =
+        withContext(Dispatchers.IO) {
+            computeStreamingSha256(Uri.parse(uri), maxBytes)
+        }
+
+    override suspend fun computeSha256(uri: String, maxBytes: Long, expectedBytes: Long): String? =
+        withContext(Dispatchers.IO) {
+            computeStreamingSha256(Uri.parse(uri), maxBytes, expectedBytes)
+        }
+
+    private suspend fun computeStreamingSha256(
+        uri: Uri,
+        maxBytes: Long = GLOBAL_HASH_MAX_FILE_BYTES,
+        expectedBytes: Long? = null,
+    ): String? {
+        require(maxBytes > 0L) { "maxBytes must be positive" }
+        return try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            val stream = resolver.openInputStream(uri) ?: return null
+            var bytesRead = 0L
+            BufferedInputStream(stream, 8192).use { input ->
+                val buffer = ByteArray(8192)
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    if (read > 0) {
+                        if (read.toLong() > maxBytes - bytesRead) return null
+                        bytesRead += read.toLong()
+                        digest.update(buffer, 0, read)
+                    }
+                }
+            }
+            if (expectedBytes != null && bytesRead != expectedBytes) return null
+            digest.digest().joinToString("") { "%02x".format(it) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
         }
     }
 
-    private fun computeStreamingSha256(uri: Uri): String? = runCatching {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val stream = resolver.openInputStream(uri) ?: return null
-        BufferedInputStream(stream, 8192).use { input ->
-            val buffer = ByteArray(8192)
-            var read = input.read(buffer)
-            while (read > 0) {
-                digest.update(buffer, 0, read)
-                read = input.read(buffer)
-            }
-        }
-        digest.digest().joinToString("") { "%02x".format(it) }
-    }.getOrNull()
+    companion object {
+        private const val GLOBAL_HASH_MAX_FILE_BYTES = 2L * 1024L * 1024L * 1024L
+        private const val PAGE_HASH_MAX_FILE_BYTES = 512L * 1024L * 1024L
+        private const val PAGE_HASH_BUDGET_BYTES = 1024L * 1024L * 1024L
+    }
 }
 
 class NoMediaAccessException : IllegalStateException("Photo and video access has not been granted.")

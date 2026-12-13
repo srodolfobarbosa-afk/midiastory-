@@ -24,6 +24,18 @@ function loadFirebaseKey() {
 const key = loadFirebaseKey();
 const siteId = "midiastory-df6a0";
 
+async function fetchWithRetry(url, options, maxRetries = 3) {
+  for (let i = 0; i < maxRetries; i++) {
+    try {
+      return await fetch(url, options);
+    } catch (e) {
+      if (i === maxRetries - 1) throw e;
+      console.warn(`[Retry ${i + 1}/${maxRetries}] Falha de socket/rede (${e.message}), tentando novamente em 2s...`);
+      await new Promise(r => setTimeout(r, 2000));
+    }
+  }
+}
+
 async function getAccessToken() {
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
@@ -42,7 +54,7 @@ async function getAccessToken() {
   const signature = sign.sign(key.private_key, "base64url");
   const jwt = `${header}.${payload}.${signature}`;
 
-  const res = await fetch(key.token_uri, {
+  const res = await fetchWithRetry(key.token_uri, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${jwt}`,
@@ -69,18 +81,43 @@ export async function deploySite() {
   }
 
   function getDocsFiles(dir, baseDir = "") {
+    const EXCLUDED_DIRS = new Set([
+      "archive",
+      "aso",
+      "audit",
+      "audits",
+      "campaigns",
+      "datasets",
+      "ebook",
+      "ebook-en",
+      "knowledge",
+      "mockups",
+      "reports",
+      "research",
+      "store",
+    ]);
+    const EXCLUDED_ROOT_FILES = new Set(["painel.html", "terminal.html", "ferramentas.html", "livros.html"]);
+    const ALLOWED_EXTS = new Set([".html", ".xml", ".css", ".js", ".png", ".jpg", ".jpeg", ".svg", ".webp", ".ico", ".mp4"]);
+    const ALLOWED_ROOT_FILES = new Set(["robots.txt", "llms.txt", "live-activity.json", "ab-config.json", "a9f4c2e8b1d740369e5a8c2f1b4d7e90.txt"]);
+
     let results = [];
     if (!fs.existsSync(dir)) return results;
     const list = fs.readdirSync(dir);
     for (const file of list) {
       if (file.startsWith(".") || file.endsWith(".bak")) continue;
+      if (!baseDir && EXCLUDED_ROOT_FILES.has(file.toLowerCase())) continue;
       const fullPath = path.join(dir, file);
       const stat = fs.statSync(fullPath);
       const relPath = path.join(baseDir, file).replace(/\\/g, "/");
       if (stat.isDirectory()) {
+        if (EXCLUDED_DIRS.has(file.toLowerCase())) continue;
         results = results.concat(getDocsFiles(fullPath, relPath));
       } else {
-        results.push([`/${relPath}`, relPath]);
+        const ext = path.extname(file).toLowerCase();
+        const isCdnJson = relPath.startsWith("cdn/") && ext === ".json";
+        if (ALLOWED_EXTS.has(ext) || isCdnJson || (!baseDir && ALLOWED_ROOT_FILES.has(file))) {
+          results.push([`/${relPath}`, relPath]);
+        }
       }
     }
     return results;
@@ -113,6 +150,15 @@ export async function deploySite() {
     body: JSON.stringify({
       config: {
         cleanUrls: true,
+        headers: [
+          {
+            glob: "/cdn/maria2/**",
+            headers: {
+              "Cache-Control": "public, max-age=604800",
+              "Access-Control-Allow-Origin": "*",
+            },
+          },
+        ],
       },
     }),
   });

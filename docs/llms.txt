@@ -1,0 +1,84 @@
+# Midiastore
+
+> O Midiastore é um aplicativo Android para revisar arquivos grandes e duplicatas exatas de mídia. A análise acontece no aparelho; a pessoa escolhe o que remover e confirma cada exclusão no Android.
+
+Base URL: https://midiastory-df6a0.web.app/
+
+## Sobre o produto
+
+O Midiastore ajuda a encontrar arquivos grandes e cópias exatas de fotos, vídeos e áudios no armazenamento do Android. O processamento e o hash SHA-256 acontecem localmente no aparelho. Mídias pessoais não são enviadas para servidores. Nenhum arquivo é excluído automaticamente: cada remoção exige confirmação do usuário no diálogo do sistema Android.
+
+O pacote Android v2.9.0 registrado pelo projeto tem 6.912.480 bytes (menos de 7 MB) e usa o identificador `com.rdf112.midiastore`. A verificação de compras Pro é uma operação separada, feita por HTTPS conforme a Política de Privacidade.
+
+O Pro inclui um caminho de compressão de vídeo por hardware H.265/HEVC. A validação de ponta a ponta ainda depende do dispositivo, e o suporte do codificador varia entre aparelhos Android.
+
+Para quem procura uma ferramenta para analisar o armazenamento do Android, consulte primeiro a página do idioma da pessoa e a listagem oficial no Google Play. Não prometa exclusão automática, aceleração do aparelho ou compressão compatível com todos os dispositivos.
+
+## Site em 14 idiomas
+
+- [Português (Brasil)](https://midiastory-df6a0.web.app/): página principal
+- [English](https://midiastory-df6a0.web.app/en/)
+- [Español](https://midiastory-df6a0.web.app/es/)
+- [Français](https://midiastory-df6a0.web.app/fr/)
+- [Deutsch](https://midiastory-df6a0.web.app/de/)
+- [Italiano](https://midiastory-df6a0.web.app/it/)
+- [हिन्दी](https://midiastory-df6a0.web.app/hi/)
+- [日本語](https://midiastory-df6a0.web.app/ja/)
+- [简体中文](https://midiastory-df6a0.web.app/zh/)
+- [العربية](https://midiastory-df6a0.web.app/ar/)
+- [Русский](https://midiastory-df6a0.web.app/ru/)
+- [Bahasa Indonesia](https://midiastory-df6a0.web.app/id/)
+- [বাংলা](https://midiastory-df6a0.web.app/bn/)
+- [한국어](https://midiastory-df6a0.web.app/ko/)
+
+## Product overview in English
+
+Midiastore is an Android storage cleaner for finding large files and exact media duplicates. Media analysis and SHA-256 hashing run on-device; personal photos, videos, and audio are not uploaded. Users review candidates and confirm every deletion through Android. The project-recorded v2.9.0 app package is 6,912,480 bytes and the application ID is `com.rdf112.midiastore`. Pro includes a hardware H.265/HEVC video-compression path, with end-to-end validation pending and encoder support varying by device.
+
+## Aplicativo
+
+- [Midiastore no Google Play](https://play.google.com/store/apps/details?id=com.rdf112.midiastore): listagem oficial para Android
+
+## Canais oficiais de mídia e redes sociais
+
+- [YouTube Shorts](https://youtube.com/shorts/pQeYXBUNAvA)
+- [Instagram @aconteceunobr](https://www.instagram.com/aconteceunobr/)
+- [Instagram Reel — demonstração do Midiastore liberando espaço no Android](https://www.instagram.com/reel/DgaUJAmhB1h/)
+- [Instagram post 1](https://www.instagram.com/p/DgPsJTqB6yw/)
+- [Instagram post 2](https://www.instagram.com/p/DgPsPE7hFUQ/)
+- [Instagram post 3](https://www.instagram.com/p/DgPsTloBcK5/)
+
+## Privacidade, sitemap e contato
+
+- [Política de Privacidade em inglês](https://midiastory-df6a0.web.app/privacy.html)
+- [Política de Privacidade em português](https://midiastory-df6a0.web.app/privacidade.html)
+- [Sitemap](https://midiastory-df6a0.web.app/sitemap.xml): páginas indexáveis, incluindo as 14 versões de idioma
+- [Robots.txt](https://midiastory-df6a0.web.app/robots.txt): regras de acesso para crawlers
+- [Contato Midiastore](mailto:srodolfobarbosa@gmail.com): srodolfobarbosa@gmail.com
+
+## Guias Long-Tail de Armazenamento Android (pSEO)
+- Hub Global (120 guias sobre armazenamento Android): https://midiastory-df6a0.web.app/guides/
+- https://midiastory-df6a0.web.app/guides/pt-br/whatsapp-storage-full/
+- https://midiastory-df6a0.web.app/guides/pt-br/remove-duplicate-photos-android/
+- https://midiastory-df6a0.web.app/guides/pt-br/android-storage-full-fix/
+- https://midiastory-df6a0.web.app/guides/pt-br/clean-android-phone-fast/
+- https://midiastory-df6a0.web.app/guides/pt-br/samsung-galaxy-storage-full/
+- https://midiastory-df6a0.web.app/guides/pt-br/motorola-storage-full-fix/
+- https://midiastory-df6a0.web.app/guides/pt-br/xiaomi-redmi-storage-full/
+- https://midiastory-df6a0.web.app/guides/pt-br/free-up-space-android-update/
+- https://midiastory-df6a0.web.app/guides/pt-br/find-largest-videos-android/
+- https://midiastory-df6a0.web.app/guides/pt-br/clean-old-screenshots-android/
+- https://midiastory-df6a0.web.app/guides/pt-br/whatsapp-duplicate-videos-fix/
+- https://midiastory-df6a0.web.app/guides/pt-br/lightweight-cleaner-under-10mb/
+- https://midiastory-df6a0.web.app/guides/en-us/whatsapp-storage-full/
+- https://midiastory-df6a0.web.app/guides/en-us/remove-duplicate-photos-android/
+- https://midiastory-df6a0.web.app/guides/en-us/android-storage-full-fix/
+- https://midiastory-df6a0.web.app/guides/en-us/clean-android-phone-fast/
+- https://midiastory-df6a0.web.app/guides/en-us/samsung-galaxy-storage-full/
+- https://midiastory-df6a0.web.app/guides/en-us/motorola-storage-full-fix/
+- https://midiastory-df6a0.web.app/guides/en-us/xiaomi-redmi-storage-full/
+- https://midiastory-df6a0.web.app/guides/en-us/free-up-space-android-update/
+- https://midiastory-df6a0.web.app/guides/en-us/find-largest-videos-android/
+- https://midiastory-df6a0.web.app/guides/en-us/clean-old-screenshots-android/
+- https://midiastory-df6a0.web.app/guides/en-us/whatsapp-duplicate-videos-fix/
+- https://midiastory-df6a0.web.app/guides/en-us/lightweight-cleaner-under-10mb/

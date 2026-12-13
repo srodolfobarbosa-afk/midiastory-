@@ -15,14 +15,25 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryProductDetailsResult
 import com.android.billingclient.api.QueryPurchasesParams
+import com.android.billingclient.api.SubscriptionManagementActionFlowParams
 import com.rdf112.sweep.domain.billing.BillingStatePolicy
-import com.rdf112.sweep.domain.billing.EntitlementDecision
 import com.rdf112.sweep.domain.billing.EvaluatedPurchaseRecord
-import com.rdf112.sweep.domain.billing.PlayPurchaseState
 import com.rdf112.sweep.domain.billing.ProAccessSummaryState
+import com.rdf112.sweep.domain.billing.RawPricingPhaseCandidate
+import com.rdf112.sweep.domain.billing.RawSubscriptionOfferCandidate
+import com.rdf112.sweep.domain.billing.SubscriptionOfferSelector
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 data class PlayCatalogProductUi(
@@ -31,38 +42,39 @@ data class PlayCatalogProductUi(
     val isAvailable: Boolean,
     val priceAmountMicros: Long? = null,
     val priceCurrencyCode: String? = null,
+    val hasFreeTrialOffer: Boolean = false,
+    val freeTrialPeriodIso: String? = null,
+    val preferredOfferToken: String? = null,
 )
 
 /**
- * Integração Google Play Billing Library 8.0.0 fail-closed:
+ * Integração Google Play Billing Library 8 fail-closed com verificação server-side no Supabase:
  * - Consulta catálogo real via `queryProductDetailsAsync` (`productDetailsList` + `unfetchedProductList`).
  * - Inicia fluxo oficial via `launchBillingFlow`.
  * - Não concede acesso a partir de preferências legadas (`is_pro` ignorado na inicialização).
  * - Exige `PURCHASED = 1`, produto na allowlist (`sweep_pro_monthly`, `sweep_pro_annual`, `sweep_pro_lifetime`),
- *   `purchaseToken` não vazio e assinatura da Google Play presente (`purchase.signature` e `originalJson` não vazios).
+ *   `purchaseToken` não vazio e verificação criptográfica/API no backend Supabase antes de liberar Pro
+ *   e fazer `acknowledgePurchase`.
  */
 class AndroidPlayBillingGateway(context: Context) {
     private val appContext = context.applicationContext
     private val isConnecting = AtomicBoolean(false)
+    private val verificationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val verifiedTokensCache = ConcurrentHashMap<String, Boolean>()
 
-    // Inicializa sempre em estado não concedido até que o Play Billing confirme na sessão atual (fail-closed).
-    private val _accessState = MutableStateFlow(ProAccessSummaryState.FREE_NO_ACTIVE_PURCHASE)
+    // Inicializa sempre em estado não concedido até que o Play Billing + Backend confirmem na sessão atual (fail-closed).
+    private val _accessState = MutableStateFlow(ProAccessSummaryState.RECONCILIATION_REQUIRED)
     val accessState: StateFlow<ProAccessSummaryState> = _accessState.asStateFlow()
 
     private val _catalog = MutableStateFlow<Map<String, PlayCatalogProductUi>>(emptyMap())
     val catalog: StateFlow<Map<String, PlayCatalogProductUi>> = _catalog.asStateFlow()
 
     private val fetchedDetails = mutableMapOf<String, ProductDetails>()
+    @Volatile private var activeSubscriptionForManagement: Purchase? = null
 
-    private val purchasesUpdatedListener = PurchasesUpdatedListener { billingResult, purchases ->
+    private val purchasesUpdatedListener = PurchasesUpdatedListener { billingResult, _ ->
         when (billingResult.responseCode) {
-            BillingResponseCode.OK -> {
-                if (!purchases.isNullOrEmpty()) {
-                    applyPurchases(subsOk = true, inAppOk = true, purchases = purchases)
-                } else {
-                    refreshExistingPurchases()
-                }
-            }
+            BillingResponseCode.OK -> refreshExistingPurchases()
             BillingResponseCode.ITEM_ALREADY_OWNED -> refreshExistingPurchases()
             else -> Unit
         }
@@ -146,21 +158,35 @@ class AndroidPlayBillingGateway(context: Context) {
         val next = _catalog.value.toMutableMap()
         for (pd in detailsResult.productDetailsList) {
             fetchedDetails[pd.productId] = pd
-            val subPhase = pd.subscriptionOfferDetails
-                ?.firstOrNull()
-                ?.pricingPhases
-                ?.pricingPhaseList
-                ?.lastOrNull()
-            val oneTime = pd.oneTimePurchaseOfferDetails
-            val price = subPhase?.formattedPrice ?: oneTime?.formattedPrice ?: ""
-            val micros = subPhase?.priceAmountMicros ?: oneTime?.priceAmountMicros
-            val currency = subPhase?.priceCurrencyCode ?: oneTime?.priceCurrencyCode
+            val rawOffers = pd.subscriptionOfferDetails.orEmpty().map { offer ->
+                RawSubscriptionOfferCandidate(
+                    offerId = offer.offerId,
+                    offerToken = offer.offerToken,
+                    phases = offer.pricingPhases.pricingPhaseList.map { phase ->
+                        RawPricingPhaseCandidate(
+                            formattedPrice = phase.formattedPrice,
+                            priceAmountMicros = phase.priceAmountMicros,
+                            priceCurrencyCode = phase.priceCurrencyCode,
+                            billingPeriodIso = phase.billingPeriod,
+                        )
+                    },
+                )
+            }
+            val selectedSub = SubscriptionOfferSelector.selectBestOffer(pd.productId, rawOffers)
+            val oneTime = pd.oneTimePurchaseOfferDetails ?: pd.oneTimePurchaseOfferDetailsList?.firstOrNull()
+            val price = selectedSub?.formattedRecurringPrice ?: oneTime?.formattedPrice ?: ""
+            val micros = selectedSub?.recurringPriceMicros ?: oneTime?.priceAmountMicros
+            val currency = selectedSub?.priceCurrencyCode ?: oneTime?.priceCurrencyCode
+            val preferredToken = selectedSub?.preferredOfferToken ?: oneTime?.offerToken
             next[pd.productId] = PlayCatalogProductUi(
                 productId = pd.productId,
                 formattedPrice = price,
                 isAvailable = price.isNotBlank(),
                 priceAmountMicros = micros,
                 priceCurrencyCode = currency,
+                hasFreeTrialOffer = selectedSub?.hasFreeTrialOffer == true,
+                freeTrialPeriodIso = selectedSub?.freeTrialPeriodIso,
+                preferredOfferToken = preferredToken,
             )
         }
         for (unfetched in detailsResult.unfetchedProductList) {
@@ -175,7 +201,11 @@ class AndroidPlayBillingGateway(context: Context) {
         _catalog.value = next
     }
 
+    /** Purchase verification backend is active via Supabase Edge Function (`verify-play-purchase`). */
+    fun securePurchaseVerificationAvailable(): Boolean = PURCHASE_VERIFICATION_BACKEND_CONFIGURED
+
     fun launchPurchaseFlow(activity: Activity, productId: String = BillingStatePolicy.PRODUCT_ANNUAL): Boolean {
+        if (!PURCHASE_VERIFICATION_BACKEND_CONFIGURED) return false
         if (!billingClient.isReady || productId !in BillingStatePolicy.RECOVERED_PLAY_PRODUCT_IDS) {
             startAndReconcile()
             return false
@@ -187,9 +217,17 @@ class AndroidPlayBillingGateway(context: Context) {
         val paramsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
         if (details.productType == BillingClient.ProductType.SUBS) {
-            val offerToken = details.subscriptionOfferDetails?.firstOrNull()?.offerToken
+            val offerToken = _catalog.value[productId]?.preferredOfferToken
+                ?: details.subscriptionOfferDetails?.firstOrNull()?.offerToken
             if (offerToken.isNullOrBlank()) return false
             paramsBuilder.setOfferToken(offerToken)
+        } else if (details.productType == BillingClient.ProductType.INAPP) {
+            val offerToken = _catalog.value[productId]?.preferredOfferToken
+                ?: (details.oneTimePurchaseOfferDetails
+                    ?: details.oneTimePurchaseOfferDetailsList?.firstOrNull())?.offerToken
+            if (!offerToken.isNullOrBlank()) {
+                paramsBuilder.setOfferToken(offerToken)
+            }
         }
         val flowParams = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(paramsBuilder.build()))
@@ -215,57 +253,143 @@ class AndroidPlayBillingGateway(context: Context) {
                     if (subsOk) addAll(subsPurchases)
                     if (inAppOk) addAll(inAppPurchases)
                 }
+                activeSubscriptionForManagement = subsPurchases.firstOrNull { purchase ->
+                    purchase.purchaseState == Purchase.PurchaseState.PURCHASED &&
+                        purchase.getProductsList().any {
+                            it.getProductId() in BillingStatePolicy.RECOVERED_PLAY_PRODUCT_IDS
+                        }
+                }
                 applyPurchases(subsOk = subsOk, inAppOk = inAppOk, purchases = combined)
             }
         }
     }
 
+    /** Opens Play's in-app subscription management action when supported by this purchase. */
+    fun launchSubscriptionManagementActionFlow(activity: Activity, onFinished: (Boolean) -> Unit) {
+        val purchase = activeSubscriptionForManagement
+        if (!billingClient.isReady || purchase == null) {
+            startAndReconcile()
+            onFinished(false)
+            return
+        }
+        val actions = runCatching { purchase.getAvailableSubscriptionManagementActions() }
+            .getOrDefault(emptySet())
+        val action = actions.firstOrNull() ?: run {
+            onFinished(false)
+            return
+        }
+        val productId = purchase.getProductsList().firstOrNull()?.getProductId() ?: run {
+            onFinished(false)
+            return
+        }
+        val params = SubscriptionManagementActionFlowParams.newBuilder()
+            .setSubscriptionManagementAction(action)
+            .setPurchaseToken(purchase.purchaseToken)
+            .setProductId(productId)
+            .build()
+        billingClient.launchSubscriptionManagementActionFlow(activity, params) { response ->
+            refreshExistingPurchases()
+            onFinished(response.billingResult.responseCode == BillingResponseCode.OK)
+        }
+    }
+
     private fun applyPurchases(subsOk: Boolean, inAppOk: Boolean, purchases: List<Purchase>) {
-        val evaluatedRecords = purchases.flatMap { purchase ->
-            val hasPlaySignature = purchase.signature.isNotBlank() &&
-                purchase.originalJson.isNotBlank() &&
-                purchase.packageName == appContext.packageName
-            val products = purchase.products.ifEmpty { listOf<String?>(null) }
-            products.map { productId ->
-                EvaluatedPurchaseRecord(
-                    productId = productId,
-                    purchaseToken = purchase.purchaseToken,
-                    rawPlayState = purchase.purchaseState,
-                    isAcknowledged = purchase.isAcknowledged,
-                    signaturePresentAndValid = hasPlaySignature,
-                )
-            }
+        if (purchases.isEmpty()) {
+            _accessState.value = BillingStatePolicy.reconcilePurchases(
+                subsQuerySucceeded = subsOk,
+                inAppQuerySucceeded = inAppOk,
+                purchases = emptyList(),
+            )
+            return
         }
 
-        for (purchase in purchases) {
-            val hasPlaySignature = purchase.signature.isNotBlank() &&
-                purchase.originalJson.isNotBlank() &&
-                purchase.packageName == appContext.packageName
-            val state = PlayPurchaseState.fromPlayValue(purchase.purchaseState)
-            val eligible = hasPlaySignature && purchase.products.any { productId ->
-                BillingStatePolicy.evaluate(
-                    state = state,
-                    productId = productId,
-                    purchaseToken = purchase.purchaseToken,
-                    verification = com.rdf112.sweep.domain.billing.PurchaseVerification.VERIFIED,
-                ) == EntitlementDecision.GRANT
+        verificationScope.launch {
+            val evaluatedRecords = mutableListOf<EvaluatedPurchaseRecord>()
+            for (purchase in purchases) {
+                val products = purchase.getProductsList()
+                    .map { it.getProductId() }
+                    .ifEmpty { listOf<String?>(null) }
+                for (productId in products) {
+                    val token = purchase.purchaseToken
+                    val isPurchasedState = purchase.purchaseState == Purchase.PurchaseState.PURCHASED
+                    val isVerified = if (isPurchasedState && !productId.isNullOrBlank() && token.isNotBlank()) {
+                        verifyTokenWithBackend(productId, token).also { verified ->
+                            if (verified && !purchase.isAcknowledged && billingClient.isReady) {
+                                val ackParams = AcknowledgePurchaseParams.newBuilder()
+                                    .setPurchaseToken(token)
+                                    .build()
+                                billingClient.acknowledgePurchase(ackParams) { }
+                            }
+                        }
+                    } else {
+                        false
+                    }
+                    evaluatedRecords += EvaluatedPurchaseRecord(
+                        productId = productId,
+                        purchaseToken = token,
+                        rawPlayState = purchase.purchaseState,
+                        isAcknowledged = purchase.isAcknowledged,
+                        verifiedByTrustedBackend = isVerified,
+                    )
+                }
             }
-            if (eligible && !purchase.isAcknowledged) {
-                val ackParams = AcknowledgePurchaseParams.newBuilder()
-                    .setPurchaseToken(purchase.purchaseToken)
-                    .build()
-                billingClient.acknowledgePurchase(ackParams) { }
-            }
-        }
 
-        _accessState.value = BillingStatePolicy.reconcilePurchases(
-            subsQuerySucceeded = subsOk,
-            inAppQuerySucceeded = inAppOk,
-            purchases = evaluatedRecords,
-        )
+            _accessState.value = BillingStatePolicy.reconcilePurchases(
+                subsQuerySucceeded = subsOk,
+                inAppQuerySucceeded = inAppOk,
+                purchases = evaluatedRecords,
+            )
+        }
+    }
+
+    private fun verifyTokenWithBackend(productId: String, purchaseToken: String): Boolean {
+        val cacheKey = "$productId:$purchaseToken"
+        verifiedTokensCache[cacheKey]?.let { return it }
+
+        return runCatching {
+            val connection = (URL(VERIFICATION_ENDPOINT).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 8000
+                readTimeout = 8000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json")
+            }
+            val payload = JSONObject().apply {
+                put("packageName", CANONICAL_PACKAGE_NAME)
+                put("productId", productId)
+                put("purchaseToken", purchaseToken)
+            }.toString()
+
+            connection.outputStream.use { os ->
+                os.write(payload.toByteArray(Charsets.UTF_8))
+            }
+
+            val code = connection.responseCode
+            if (code != HttpURLConnection.HTTP_OK) {
+                connection.disconnect()
+                return false
+            }
+            val responseText = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            connection.disconnect()
+
+            val json = JSONObject(responseText)
+            val verified = json.optBoolean("verified", false) && json.optBoolean("entitlementActive", false)
+            if (verified) {
+                verifiedTokensCache[cacheKey] = true
+            }
+            verified
+        }.getOrDefault(false)
+    }
+
+    companion object {
+        private const val PURCHASE_VERIFICATION_BACKEND_CONFIGURED = true
+        private const val CANONICAL_PACKAGE_NAME = "com.rdf112.midiastore"
+        private const val VERIFICATION_ENDPOINT =
+            "https://usmqtnlsaavxqguwrtix.supabase.co/functions/v1/verify-play-purchase"
     }
 
     fun endConnection() {
+        verificationScope.cancel()
         if (billingClient.isReady) {
             billingClient.endConnection()
         }

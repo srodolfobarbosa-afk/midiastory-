@@ -1,13 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="sweep_background">#070D0A</color>
-    <color name="sweep_surface">#101A15</color>
-    <color name="sweep_surface_alt">#182820</color>
-    <color name="sweep_primary">#10B981</color>
-    <color name="sweep_primary_glow">#34D399</color>
-    <color name="sweep_accent_amber">#F59E0B</color>
-    <color name="sweep_text">#F8FAFC</color>
-    <color name="sweep_muted">#94A3B8</color>
-    <color name="sweep_success">#10B981</color>
-    <color name="sweep_warning">#FBBF24</color>
+    <!-- Material 3 Expressive 1.5.0 Light Surfaces (Section 14.1) -->
+    <color name="sweep_background">#F8FAFC</color>
+    <color name="ic_launcher_background_black">#090C12</color>
+    <color name="sweep_surface">#FFFFFF</color>
+    <color name="sweep_surface_alt">#EFF3F8</color>
+    <color name="sweep_surface_highest">#E2E8F0</color>
+
+    <!-- Semantic Palette Light: Blue #0B57D0, Green #146C2E, Amber #B06000, Red #B3261E -->
+    <color name="google_blue_primary">#0B57D0</color>
+    <color name="google_blue_tonal_accent">#0842A0</color>
+    <color name="google_blue_container">#D3E3FD</color>
+    <color name="google_blue_on_container">#041E49</color>
+    <color name="sweep_primary">#0B57D0</color>
+    <color name="sweep_primary_glow">#0B57D0</color>
+    <color name="sweep_accent_amber">#B06000</color>
+
+    <!-- High-Contrast Typography -->
+    <color name="sweep_text">#0F172A</color>
+    <color name="sweep_muted">#475569</color>
+
+    <!-- Tonal Mission Containers -->
+    <color name="m3_tonal_whatsapp_bg">#E6F4EA</color>
+    <color name="m3_tonal_whatsapp_accent">#146C2E</color>
+    <color name="m3_tonal_duplicates_bg">#E8F0FE</color>
+    <color name="m3_tonal_duplicates_accent">#0B57D0</color>
+    <color name="m3_tonal_large_bg">#FEF3DC</color>
+    <color name="m3_tonal_large_accent">#B06000</color>
+    <color name="m3_tonal_old_bg">#F3E8FD</color>
+    <color name="m3_tonal_old_accent">#6750A4</color>
+
+    <!-- System Semantic States -->
+    <color name="sweep_success">#146C2E</color>
+    <color name="sweep_warning">#B06000</color>
+    <color name="sweep_danger">#B3261E</color>
+    <color name="sweep_danger_container">#F9DEDC</color>
+
+    <!-- Legacy Studio Tokens Retained for Resource Parity -->
+    <color name="studio_accent">#0B57D0</color>
+    <color name="studio_photo_neon">#B3261E</color>
+    <color name="studio_video_cyan">#0B57D0</color>
+    <color name="studio_exif_emerald">#146C2E</color>
+    <color name="studio_qr_amber">#B06000</color>
+    <color name="studio_pdf_indigo">#6750A4</color>
 </resources>

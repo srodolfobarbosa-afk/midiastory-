@@ -37,6 +37,7 @@ function getSupabaseClient() {
 
 async function callBrainLlm(prompt: string, state: OrchestratorState, recentLogs: unknown[], recentTasks: unknown[]): Promise<LlmDecision> {
   const openRouterKey = Deno.env.get("OPENROUTER_API_KEY");
+  const googleStudioKey = Deno.env.get("GOOGLE_AI_STUDIO_API_KEY") || Deno.env.get("GOOGLE_AQ_API_KEY");
   const openRouterUrl = Deno.env.get("OPENROUTER_BASE_URL") || "https://openrouter.ai/api/v1/chat/completions";
 
   const systemPrompt = `Você é a IA Nativa Orquestradora do projeto Midiastore (Android App com.rdf112.midiastore).
@@ -76,43 +77,53 @@ Instruções Cruciais:
     prompt_instruction: prompt || "Execute o próximo ciclo de raciocínio e ação para o objetivo ativo.",
   });
 
-  const modelsToTry = [
-    "anthropic/claude-fable-5.2",
-    "google/gemini-4-carbon",
-    "anthropic/claude-opus-5.5",
-    "openrouter/free",
-    "google/gemma-4-31b-it:free",
-    "openai/gpt-4o-mini",
-  ];
+  // 1. Rota Primária Oficial Gratuita: Google AI Studio (Gemini 4 Hydrogen - 1M Context + Thinking / Gemini 2.5 Flash)
+  if (googleStudioKey) {
+    for (const studioModel of ["gemini-4-hydrogen", "gemini-2.5-flash"]) {
+      try {
+        const gRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${studioModel}:generateContent?key=${googleStudioKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${systemPrompt}\n\nCONTEXTO ATUAL:\n${userContext}` }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.2,
+                ...(studioModel.includes("gemini-4") ? { thinkingConfig: { thinkingLevel: "MEDIUM" } } : {}),
+              },
+            }),
+          },
+        );
+        if (gRes.ok) {
+          const gData = await gRes.json();
+          const text = (gData.candidates?.[0]?.content?.parts || [])
+            .map((p: { text?: string }) => p.text || "")
+            .join("")
+            .trim();
+          if (text) {
+            return JSON.parse(text) as LlmDecision;
+          }
+        }
+      } catch (err) {
+        console.warn(`Google AI Studio (${studioModel}) error:`, err);
+      }
+    }
+  }
 
-  for (const model of modelsToTry) {
-    try {
-      let res = await fetch(openRouterUrl, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${openRouterKey}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://midiastory-df6a0.web.app/",
-          "X-Title": "Midiastory-Native-Orchestrator",
-        },
-        body: JSON.stringify({
-          model,
-          response_format: { type: "json_object" },
-          max_tokens: 1500,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userContext },
-          ],
-          temperature: 0.2,
-        }),
-      });
+  // 2. Fallback OpenRouter (Modelos Gratuitos Ativos + Calibragem de max_tokens e Auto-Adaptação 402)
+  if (openRouterKey) {
+    const modelsToTry = [
+      "nvidia/nemotron-3.5-lightning:free",
+      "google/gemma-4-31b-it:free",
+      "baidu/ernie-5.5-flash-preview:free",
+      "openrouter/free",
+    ];
 
-      if (res.status === 402) {
-        const errText = await res.text();
-        const match = errText.match(/can only afford (\d+)/i);
-        const affordable = match ? Math.max(60, parseInt(match[1], 10) - 10) : 350;
-        console.warn(`[Orchestrator • 402] Ajustando tokens para ${affordable} em ${model}...`);
-        res = await fetch(openRouterUrl, {
+    for (const model of modelsToTry) {
+      try {
+        let res = await fetch(openRouterUrl, {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${openRouterKey}`,
@@ -122,8 +133,8 @@ Instruções Cruciais:
           },
           body: JSON.stringify({
             model,
+            max_tokens: 1200,
             response_format: { type: "json_object" },
-            max_tokens: affordable,
             messages: [
               { role: "system", content: systemPrompt },
               { role: "user", content: userContext },
@@ -131,21 +142,46 @@ Instruções Cruciais:
             temperature: 0.2,
           }),
         });
-      }
 
-      if (!res.ok) {
-        console.warn(`Model ${model} returned ${res.status}: ${await res.text()}`);
-        continue;
-      }
+        if (res.status === 402) {
+          const errText = await res.text();
+          const match = errText.match(/can only afford (\d+)/i);
+          const affordableTokens = match ? Math.max(60, parseInt(match[1], 10) - 15) : 480;
+          res = await fetch(openRouterUrl, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${openRouterKey}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": "https://midiastory-df6a0.web.app/",
+              "X-Title": "Midiastory-Native-Orchestrator",
+            },
+            body: JSON.stringify({
+              model,
+              max_tokens: affordableTokens,
+              response_format: { type: "json_object" },
+              messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userContext },
+              ],
+              temperature: 0.2,
+            }),
+          });
+        }
 
-      const data = await res.json();
-      const content = data.choices?.[0]?.message?.content;
-      if (content) {
-        const parsed = JSON.parse(content) as LlmDecision;
-        return parsed;
+        if (!res.ok) {
+          console.warn(`Model ${model} returned ${res.status}: ${await res.text()}`);
+          continue;
+        }
+
+        const data = await res.json();
+        const content = data.choices?.[0]?.message?.content;
+        if (content) {
+          const parsed = JSON.parse(content) as LlmDecision;
+          return parsed;
+        }
+      } catch (err) {
+        console.warn(`Error trying model ${model}:`, err);
       }
-    } catch (err) {
-      console.warn(`Error trying model ${model}:`, err);
     }
   }
 
@@ -324,8 +360,44 @@ Deno.serve(async (req) => {
       if (state.status === "META_CONCLUIDA") {
         return new Response(
           JSON.stringify({
+            status: "NOOP_META_CONCLUIDA",
             message: "O objetivo já foi alcançado [META_CONCLUIDA]!",
             state,
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      // Evita ruído e escritas redundantes quando o loop já está em PAUSED
+      if (state.status === "PAUSED") {
+        return new Response(
+          JSON.stringify({
+            status: "NOOP_PAUSED",
+            message: "Loop está pausado (PAUSED). Envie action: 'START' para iniciar novo ciclo.",
+            state,
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      // Verifica limite de passos antes de consultar tarefas ou invocar LLM
+      if (state.step_count >= state.max_steps) {
+        const { data: pausedState } = await supabase
+          .from("orchestrator_state")
+          .update({
+            status: "PAUSED",
+            last_thought: `Limite máximo de ${state.max_steps} passos atingido. Loop pausado para revisão.`,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", state.id)
+          .select()
+          .maybeSingle();
+
+        return new Response(
+          JSON.stringify({
+            status: "PAUSED_MAX_STEPS",
+            message: "Limite de passos atingido. Loop pausado.",
+            state: pausedState || { ...state, status: "PAUSED" },
           }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
@@ -350,22 +422,6 @@ Deno.serve(async (req) => {
             state,
             running_tasks: recentTasks?.filter((t) => t.status === "RUNNING"),
           }),
-          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-
-      // Verifica limite de passos
-      if (state.step_count >= state.max_steps) {
-        await supabase
-          .from("orchestrator_state")
-          .update({
-            status: "PAUSED",
-            last_thought: `Limite máximo de ${state.max_steps} passos atingido. Loop pausado para revisão.`,
-          })
-          .eq("id", state.id);
-
-        return new Response(
-          JSON.stringify({ message: "Limite de passos atingido. Loop pausado.", state }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }

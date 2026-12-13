@@ -6,6 +6,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
 }
 
 val uploadPropertiesFile = rootProject.file("keystore.properties")
@@ -46,14 +48,21 @@ android {
     namespace = "com.rdf112.sweep"
     compileSdk = 36
 
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "com.rdf112.midiastore"
         minSdk = 29
         targetSdk = 36
-        versionCode = 17
-        versionName = "2.2.1"
-
+        versionCode = 38
+        versionName = "3.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     compileOptions {
@@ -81,11 +90,19 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            manifestPlaceholders["appLabel"] = "Midiastore Teste"
+        }
+        create("qa") {
+            // Keep the physical-device QA install side-by-side with any owner's existing .debug app.
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".qa"
+            matchingFallbacks += listOf("debug")
         }
         release {
-            // Ativa R8 para eliminar o aviso de tabela de símbolos de desobfuscação na Google Play Console
+            manifestPlaceholders["appLabel"] = "@string/app_name"
+            // Ativa o otimizador R8 oficial do Google para redução de APK e geração de símbolos
             isMinifyEnabled = true
-            isShrinkResources = false
+            isShrinkResources = true
             if (uploadSigningReady) {
                 signingConfig = signingConfigs.getByName("upload")
             }
@@ -113,20 +130,51 @@ tasks.matching { it.name == "bundleRelease" || it.name == "assembleRelease" }.co
     }
 }
 
+tasks.matching { it.name == "connectedDebugAndroidTest" }.configureEach {
+    dependsOn(":mediaOwnerTest:installDebug")
+}
+
 dependencies {
     implementation(project(":domain"))
-    implementation("androidx.core:core-ktx:1.16.0")
-    implementation("androidx.appcompat:appcompat:1.7.1")
+    val composeBom = platform("androidx.compose:compose-bom:2025.10.01")
+    implementation(composeBom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    implementation("com.google.android.material:material:1.13.0")
-    implementation("com.android.billingclient:billing-ktx:8.0.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("com.google.android.material:material:1.14.0")
+    implementation("com.android.billingclient:billing-ktx:9.2.1")
+    implementation("com.google.android.play:review-ktx:2.0.2")
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    implementation("androidx.media3:media3-transformer:1.11.1")
+    implementation("androidx.media3:media3-effect:1.11.1")
+    implementation("androidx.media3:media3-common:1.11.1")
+    // Play Services delivered model only. Do not replace with com.google.mlkit:face-detection.
+    implementation("com.google.android.gms:play-services-mlkit-face-detection:17.1.0")
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+    implementation("androidx.sqlite:sqlite-bundled:2.6.2")
+    implementation("androidx.room:room-runtime:2.8.5")
+    implementation("androidx.room:room-ktx:2.8.5")
+    ksp("androidx.room:room-compiler:2.8.5")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("androidx.glance:glance-material3:1.1.1")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test:core-ktx:1.7.0")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
 }

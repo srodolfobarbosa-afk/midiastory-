@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const keyPath = ".secrets/play-service-account.json";
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const projectRoot = path.resolve(__dirname, "..");
+const keyPath = path.join(projectRoot, ".secrets", "play-service-account.json");
 const key = JSON.parse(fs.readFileSync(keyPath, "utf8"));
 
 async function getAccessToken(scopes) {
@@ -66,7 +70,7 @@ async function main() {
 
   // 3. OpenRouter Multi-LLM API
   try {
-    const aiKeys = JSON.parse(fs.readFileSync(".secrets/ai-media-keys.json", "utf8"));
+    const aiKeys = JSON.parse(fs.readFileSync(path.join(projectRoot, ".secrets", "ai-media-keys.json"), "utf8"));
     const orRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -77,6 +81,7 @@ async function main() {
       },
       body: JSON.stringify({
         model: "openai/gpt-4o-mini",
+        max_tokens: 30,
         messages: [{ role: "user", content: "Responda em 5 palavras: Midiastore OpenRouter ativo!" }],
       }),
     });

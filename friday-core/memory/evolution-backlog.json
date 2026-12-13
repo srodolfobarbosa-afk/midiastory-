@@ -1,0 +1,17 @@
+{
+  "evaluatedAt": "2026-11-22T02:15:11.904Z",
+  "healthOk": true,
+  "testsOk": true,
+  "supabaseStats": {
+    "memoriesCount": 453,
+    "kgNodes": 264
+  },
+  "nextMission": {
+    "priority": 50,
+    "id": "EVO-MIDI-REVENUE",
+    "title": "FRIDAY 100% calibrada — direcionar força total para caixa do Midiastore (Teste Fechado / Produção)",
+    "reason": "Todos os indicadores técnicos da Construtora estão verdes.",
+    "impact": "ESTRATÉGICO"
+  },
+  "backlog": []
+}

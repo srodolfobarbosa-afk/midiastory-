@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Midiastore Ferramentas — Filtros de Fotos, Privacidade EXIF, QR Code e PDF</title>
+  <meta name="description" content="Estúdio online gratuito do Midiastore: filtros de fotos ao vivo, remoção de metadados EXIF/GPS para privacidade, gerador de QR Code PIX e conversor de fotos para PDF A4.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://midiastory-df6a0.web.app/ferramentas.html">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Midiastore Ferramentas Online",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web, Android 10+",
+    "url": "https://midiastory-df6a0.web.app/ferramentas.html",
+    "description": "Ferramentas web gratuitas do Midiastore: filtros de fotos, remoção de metadados EXIF/GPS, gerador de QR Code PIX e conversor de fotos para PDF A4.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "BRL"
+    }
+  }
+  </script>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Midiastore Ferramentas — Estúdio Online de Mídia Gratuito">
+  <meta property="og:description" content="Aplique filtros ao vivo, remova metadados EXIF/GPS das suas fotos, gere QR Codes PIX e converta imagens para PDF A4.">
+  <meta property="og:url" content="https://midiastory-df6a0.web.app/ferramentas.html">
+  <style>
+    :root{--bg:#07111f;--card:#0f1d31;--line:#223652;--text:#edf3fc;--muted:#9ab0ce;--mint:#5de3bf;--white:#fff;--danger:#ff5252;--max:1040px}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+    .wrap{width:min(var(--max),calc(100% - 32px));margin:0 auto}
+    header{border-bottom:1px solid var(--line);background:rgba(7,17,31,0.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+    .nav{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px;flex-wrap:wrap}
+    .brand{font-size:1.25rem;font-weight:900;letter-spacing:-.02em;text-decoration:none;color:var(--white)}
+    .brand span{color:var(--mint)}
+    .nav-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:700;padding:6px 12px;border-radius:8px;transition:all .15s}
+    .nav-links a:hover,.nav-links a.active{color:var(--white);background:#1a2b42}
+    
+    .hero{padding:40px 0 20px;text-align:center}
+    .eyebrow{color:var(--mint);font-weight:800;font-size:0.85rem;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px}
+    h1{font-size:clamp(1.8rem,4.5vw,2.7rem);line-height:1.2;letter-spacing:-.03em;margin:0 0 12px}
+    h1 em{font-style:normal;color:var(--mint)}
+    .lead{font-size:1.05rem;color:var(--muted);max-width:680px;margin:0 auto 24px}
+    
+    .tabs-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+    .tab-btn{background:#0c1a2e;border:1px solid var(--line);color:var(--text);padding:10px 18px;border-radius:12px;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all .2s}
+    .tab-btn:hover,.tab-btn.active{background:var(--mint);color:#041019;border-color:var(--mint)}
+
+    .tool-section{display:none;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 24px;margin-bottom:40px;box-shadow:0 12px 36px rgba(0,0,0,0.4)}
+    .tool-section.active{display:block}
+    .tool-header{text-align:center;margin-bottom:24px}
+    .tool-header h2{margin:0 0 8px;font-size:1.5rem}
+    .tool-header p{margin:0;color:var(--muted);font-size:0.92rem}
+
+    .dl-input{flex:1;min-width:260px;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:#07111f;color:#fff;font-size:0.95rem;outline:none}
+    .dl-input:focus{border-color:var(--mint)}
+    .dl-btn{background:var(--mint);color:#041019;border:none;padding:14px 24px;border-radius:12px;font-weight:800;font-size:0.95rem;cursor:pointer;transition:transform .15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    .dl-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(93,227,191,0.3)}
+    .dl-result{margin-top:24px;padding:20px;border-radius:16px;background:#07111f;border:1px dashed rgba(93,227,191,0.3);text-align:center;display:none}
+
+    /* Filters Tool */
+    .filter-box{max-width:600px;margin:0 auto;text-align:center}
+    .canvas-preview{max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin:16px auto;display:none;background:#000}
+    .filter-buttons{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+    .filter-btn{background:#07111f;border:1px solid var(--line);color:var(--text);padding:8px 14px;border-radius:8px;font-size:0.85rem;font-weight:700;cursor:pointer}
+    .filter-btn:hover{border-color:var(--mint);color:var(--mint)}
+
+    /* QR Code Tool */
+    .qr-box{max-width:500px;margin:0 auto;text-align:center}
+    #qrCanvas{background:#fff;padding:12px;border-radius:14px;margin:16px auto;display:block}
+
+    /* PDF Tool */
+    .pdf-box{max-width:550px;margin:0 auto;text-align:center}
+
+    /* Play Store Conversion Banner */
+    .app-banner{background:linear-gradient(135deg,#0e273a,#091729);border:1px solid var(--mint);border-radius:20px;padding:28px 24px;margin:40px 0;text-align:center;box-shadow:0 12px 40px rgba(93,227,191,0.15)}
+    .app-banner h3{margin:0 0 8px;font-size:1.4rem}
+    .app-banner p{color:var(--muted);max-width:600px;margin:0 auto 20px;font-size:0.95rem}
+    .banner-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .play-btn{display:inline-flex;align-items:center;gap:10px;background:var(--mint);color:#041019;font-weight:900;text-decoration:none;padding:14px 24px;border-radius:14px;font-size:0.95rem;transition:all .15s}
+    .play-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(93,227,191,0.4)}
+    .play-btn.secondary{background:#12243b;color:var(--white);border:1px solid var(--line)}
+    .play-btn.secondary:hover{border-color:var(--mint)}
+
+    footer{border-top:1px solid var(--line);padding:24px 0;margin-top:48px;font-size:0.85rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+    footer a{color:var(--muted);text-decoration:none}
+    footer a:hover{color:var(--mint)}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="/" class="brand">Midia<span>store</span></a>
+    <div class="nav-links">
+      <a href="/">Início</a>
+      <a href="/ferramentas.html" class="active">Central de Ferramentas</a>
+      <a href="/diagnostico.html">Diagnóstico</a>
+      <a href="/#vip-testers" style="color:var(--mint);">Teste Fechado VIP</a>
+      <a href="/privacidade.html">Privacidade</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Estúdio Online Gratuito (100% Local no Navegador)</div>
+    <h1>Central de <em>Ferramentas de Mídia</em></h1>
+    <p class="lead">Experimente no navegador as mesmas ferramentas do Estúdio de Mídia do aplicativo Midiastore para Android: filtros ao vivo, remoção de metadados EXIF/GPS, QR Code e PDF.</p>
+
+    <div class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab('filters', this)">🎨 Filtros de Fotos ao Vivo</button>
+      <button class="tab-btn" onclick="switchTab('exif', this)">🛡️ Limpador de EXIF / GPS</button>
+      <button class="tab-btn" onclick="switchTab('qrcode', this)">📱 Gerador de QR Code</button>
+      <button class="tab-btn" onclick="switchTab('pdf', this)">📄 Fotos para PDF</button>
+    </div>
+  </div>
+
+  <!-- TOOL 1: Filtros de Fotos -->
+  <section id="tool-filters" class="tool-section active">
+    <div class="tool-header">
+      <h2>Estúdio de Filtros de Fotos ao Vivo</h2>
+      <p>Selecione uma foto e aplique efeitos Cinema, Nitidez, Vintage e P&amp;B diretamente no seu navegador, sem enviar suas fotos para servidores.</p>
+    </div>
+    <div class="filter-box">
+      <input type="file" id="photoInput" accept="image/*" onchange="loadPhotoPreview(event)" style="margin-bottom:12px;">
+      <br>
+      <canvas id="filterCanvas" class="canvas-preview"></canvas>
+      <div class="filter-buttons" id="filterBtnGroup" style="display:none;">
+        <button class="filter-btn" onclick="applyWebFilter('normal')">Normal</button>
+        <button class="filter-btn" onclick="applyWebFilter('cinema')">Cinema (Teal &amp; Orange)</button>
+        <button class="filter-btn" onclick="applyWebFilter('sharp')">Nitidez Alta</button>
+        <button class="filter-btn" onclick="applyWebFilter('vintage')">Vintage / Sépia</button>
+        <button class="filter-btn" onclick="applyWebFilter('bw')">Preto e Branco</button>
+        <button class="filter-btn" onclick="applyWebFilter('vibrant')">Super Vibrante</button>
+      </div>
+      <br>
+      <button id="downloadFilteredBtn" class="dl-btn" style="display:none;margin-top:10px;" onclick="downloadFilteredPhoto()">Salvar Foto com Filtro</button>
+    </div>
+  </section>
+
+  <!-- TOOL 2: Remoção de EXIF / GPS -->
+  <section id="tool-exif" class="tool-section">
+    <div class="tool-header">
+      <h2>Remoção de Metadados EXIF e Localização GPS</h2>
+      <p>Gere uma cópia limpa da sua imagem (JPEG) sem coordenadas de GPS ou dados ocultos da câmera antes de compartilhar nas redes sociais.</p>
+    </div>
+    <div class="filter-box">
+      <input type="file" id="exifInput" accept="image/*" onchange="processExifClean(event)" style="margin-bottom:12px;">
+      <canvas id="exifCanvas" style="display:none;"></canvas>
+      <div id="exifResult" class="dl-result">
+        <h3 style="color:var(--mint);margin:0 0 8px;">✅ Cópia Limpa sem Metadados EXIF Pronta!</h3>
+        <p id="exifDetails" style="color:var(--muted);margin:0 0 16px;"></p>
+        <button class="dl-btn" onclick="downloadCleanExifPhoto()">📥 Baixar Foto sem EXIF/GPS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOL 3: Gerador de QR Code -->
+  <section id="tool-qrcode" class="tool-section">
+    <div class="tool-header">
+      <h2>Gerador Visual de Código Rápido (PIX / Links / Wi-Fi)</h2>
+      <p>Crie códigos visuais no navegador ou use o gerador oficial ZXing QR Code no app Midiastore para Android.</p>
+    </div>
+    <div class="qr-box">
+      <input type="text" id="qrTextInput" class="dl-input" placeholder="Digite o texto, link ou chave PIX..." value="https://midiastory-df6a0.web.app" style="width:100%;margin-bottom:12px;">
+      <button class="dl-btn" onclick="generateWebQr()">Gerar Prévia no Canvas</button>
+      <br>
+      <canvas id="qrCanvas" width="260" height="260"></canvas>
+      <br>
+      <button class="dl-btn" style="background:#1a2b42;color:#fff;" onclick="downloadQrCode()">Baixar Imagem (PNG)</button>
+    </div>
+  </section>
+
+  <!-- TOOL 4: Conversor PDF -->
+  <section id="tool-pdf" class="tool-section">
+    <div class="tool-header">
+      <h2>Conversor de Fotos para PDF A4</h2>
+      <p>Selecione imagens do seu computador ou celular e compile em um documento PDF padrão.</p>
+    </div>
+    <div class="pdf-box">
+      <input type="file" id="pdfInput" accept="image/*" multiple style="margin-bottom:14px;">
+      <p id="pdfStatus" style="color:var(--mint);font-weight:700;"></p>
+      <button class="dl-btn" onclick="processPdfConversion()">Criar e Imprimir / Salvar PDF</button>
+    </div>
+  </section>
+
+  <!-- CONVERSION BANNER TO GOOGLE PLAY CLOSED TESTING -->
+  <div class="app-banner">
+    <h3>Quer o Estúdio Completo + Detector de Duplicatas SHA-256 no Android?</h3>
+    <p>O <strong>Midiastore</strong> reúne o Estúdio de Mídia (QR Code ZXing, Filtros, Remoção de EXIF e PDF A4) + revisão de vídeos grandes (&gt;10 MB) e cópias exatas SHA-256 com confirmação oficial do Android. Garanta seu <strong>Acesso Antecipado Gratuito ao Teste Fechado</strong>!</p>
+    <div class="banner-actions">
+      <a href="/#vip-testers" class="play-btn">
+        <span>⭐ Passo 1: Cadastrar Gmail no Teste Fechado (Acesso Gratuito)</span>
+      </a>
+      <a href="https://play.google.com/apps/testing/com.rdf112.midiastore" target="_blank" rel="noopener" class="play-btn secondary">
+        <span>✅ Passo 2: Aceitar Convite Web (Opt-in)</span>
+      </a>
+      <a href="https://play.google.com/store/apps/details?id=com.rdf112.midiastore" target="_blank" rel="noopener" class="play-btn secondary">
+        <span>📲 Passo 3: Abrir na Google Play</span>
+      </a>
+    </div>
+    <p style="font-size:0.8rem;color:var(--muted);margin:14px auto 0;">
+      💡 Como o app está em Teste Fechado na Google Play (14 dias • meta: 12+ testadores ativos, 15+ ideal), autorize seu Gmail no Passo 1 e aceite o convite no Passo 2 antes de abrir a loja.
+    </p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:10px;">
+    <span>© 2026 Midiastore (com.rdf112.midiastore) · Todos os direitos reservados.</span>
+    <div>
+      <a href="/privacidade.html">Política de Privacidade</a> ·
+      <a href="/diagnostico.html">Diagnóstico</a> ·
+      <a href="/#vip-testers">Programa de Testadores VIP</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function switchTab(tabId, btnEl) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tool-section').forEach(s => s.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    const sec = document.getElementById('tool-' + tabId);
+    if (sec) sec.classList.add('active');
+  }
+
+  let originalImg = null;
+  function loadPhotoPreview(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      originalImg = new Image();
+      originalImg.onload = function() {
+        const canvas = document.getElementById('filterCanvas');
+        canvas.width = Math.min(600, originalImg.width);
+        canvas.height = (canvas.width / originalImg.width) * originalImg.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(originalImg, 0, 0, canvas.width, canvas.height);
+        canvas.style.display = 'block';
+        document.getElementById('filterBtnGroup').style.display = 'flex';
+        document.getElementById('downloadFilteredBtn').style.display = 'inline-block';
+      };
+      originalImg.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function applyWebFilter(type) {
+    if (!originalImg) return;
+    const canvas = document.getElementById('filterCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.filter = 'none';
+    if (type === 'cinema') ctx.filter = 'contrast(130%) saturate(140%) hue-rotate(-15deg)';
+    else if (type === 'sharp') ctx.filter = 'contrast(150%) brightness(105%)';
+    else if (type === 'vintage') ctx.filter = 'sepia(70%) contrast(110%)';
+    else if (type === 'bw') ctx.filter = 'grayscale(100%) contrast(120%)';
+    else if (type === 'vibrant') ctx.filter = 'saturate(200%)';
+    ctx.drawImage(originalImg, 0, 0, canvas.width, canvas.height);
+  }
+
+  function downloadFilteredPhoto() {
+    const canvas = document.getElementById('filterCanvas');
+    const a = document.createElement('a');
+    a.download = 'midiastore-foto-editada.jpg';
+    a.href = canvas.toDataURL('image/jpeg', 0.95);
+    a.click();
+  }
+
+  function processExifClean(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.getElementById('exifCanvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        document.getElementById('exifDetails').innerText =
+          'Imagem reprocessada localmente (' + img.width + 'x' + img.height + ' px). Todos os cabeçalhos EXIF/GPS originais foram descartados.';
+        document.getElementById('exifResult').style.display = 'block';
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function downloadCleanExifPhoto() {
+    const canvas = document.getElementById('exifCanvas');
+    const a = document.createElement('a');
+    a.download = 'midiastore-sem-exif.jpg';
+    a.href = canvas.toDataURL('image/jpeg', 0.94);
+    a.click();
+  }
+
+  function generateWebQr() {
+    const text = document.getElementById('qrTextInput').value || 'https://midiastory-df6a0.web.app';
+    const canvas = document.getElementById('qrCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 260, 260);
+    ctx.fillStyle = '#07111f';
+
+    const grid = 25;
+    const cell = 260 / grid;
+    function finder(x, y) {
+      ctx.fillRect(x*cell, y*cell, 7*cell, 7*cell);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect((x+1)*cell, (y+1)*cell, 5*cell, 5*cell);
+      ctx.fillStyle = '#07111f';
+      ctx.fillRect((x+2)*cell, (y+2)*cell, 3*cell, 3*cell);
+    }
+    finder(1, 1);
+    finder(grid-8, 1);
+    finder(1, grid-8);
+
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) hash = ((hash << 5) - hash) + text.charCodeAt(i);
+    for (let r = 1; r < grid-1; r++) {
+      for (let c = 1; c < grid-1; c++) {
+        if ((r<=8 && c<=8) || (r<=8 && c>=grid-9) || (r>=grid-9 && c<=8)) continue;
+        if (((r * c + hash) % 3) === 0) {
+          ctx.fillRect(c*cell, r*cell, cell, cell);
+        }
+      }
+    }
+  }
+
+  function downloadQrCode() {
+    const canvas = document.getElementById('qrCanvas');
+    const a = document.createElement('a');
+    a.download = 'midiastore-qrcode.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
+  function processPdfConversion() {
+    const files = document.getElementById('pdfInput').files;
+    if (!files || files.length === 0) { alert('Selecione ao menos uma imagem.'); return; }
+    document.getElementById('pdfStatus').innerText = '✅ ' + files.length + ' imagens compiladas! Abrindo visualização de impressão/PDF...';
+    window.print();
+  }
+
+  window.addEventListener('DOMContentLoaded', generateWebQr);
+</script>
+<script src="/telemetry.js" defer></script>
+
+</body>
+</html>

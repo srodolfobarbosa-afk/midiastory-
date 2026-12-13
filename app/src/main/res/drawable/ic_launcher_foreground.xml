@@ -4,10 +4,32 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Adaptive icon safe zone: center (54,54), radius 24, strokeWidth 8.2 (outer radius 28.1 <= 33 safe zone) -->
+    <!-- Subtle dark sapphire track ring -->
     <path
-        android:fillColor="#22D3EE"
-        android:pathData="M24,78 L24,30 L36,30 L54,58 L72,30 L84,30 L84,78 L73,78 L73,49 L54,76 L35,49 L35,78 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M54,30 A24,24 0 1,1 53.99,30"
+        android:strokeColor="#1E293B"
+        android:strokeWidth="8.2" />
+    <!-- Primary sapphire storage arc (8 deg to 242 deg clockwise from 12 o'clock) -->
     <path
-        android:fillColor="#F8FAFC"
-        android:pathData="M74,73 L80,79 L93,63 L98,68 L80,91 L69,79 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M57.34,30.23 A24,24 0 1,1 32.81,65.27"
+        android:strokeColor="#0A84FF"
+        android:strokeLineCap="round"
+        android:strokeWidth="8.2" />
+    <!-- Top-right cyan highlight blend (8 deg to 85 deg) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M57.34,30.23 A24,24 0 0,1 77.91,51.91"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round"
+        android:strokeWidth="8.2" />
+    <!-- Pure white freed-storage precision segment (292 deg to 338 deg) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31.75,45.01 A24,24 0 0,1 45.01,31.75"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="8.2" />
 </vector>

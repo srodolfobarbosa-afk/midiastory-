@@ -1,0 +1,195 @@
+{
+  "updatedAt": "2026-11-22T02:13:13.244Z",
+  "skills": [
+    {
+      "id": "triage",
+      "name": "Motor de Triagem & Peso por Subagente",
+      "pillar": "FRIDAY",
+      "cmd": "node scripts/friday-triage-engine.mjs --test",
+      "tags": [
+        "subagentes",
+        "peso",
+        "triagem",
+        "hook"
+      ],
+      "verified": true
+    },
+    {
+      "id": "self-audit",
+      "name": "Auto-Auditoria 100% da FRIDAY",
+      "pillar": "FRIDAY",
+      "cmd": "node scripts/friday-self-audit.mjs",
+      "tags": [
+        "saude",
+        "auditoria",
+        "hooks",
+        "ram"
+      ],
+      "verified": true
+    },
+    {
+      "id": "hud",
+      "name": "Mission Control HUD Ao Vivo",
+      "pillar": "HIBRIDO",
+      "cmd": "node scripts/friday-hud.mjs",
+      "tags": [
+        "hud",
+        "telemetria",
+        "supabase",
+        "ci",
+        "quadro"
+      ],
+      "verified": true
+    },
+    {
+      "id": "quota",
+      "name": "Guardião de Cota da Sessão",
+      "pillar": "FRIDAY",
+      "cmd": "node scripts/friday-quota-guard.mjs",
+      "tags": [
+        "cota",
+        "tokens",
+        "compact",
+        "semaforo"
+      ],
+      "verified": true
+    },
+    {
+      "id": "play-radar",
+      "name": "Radar de Concorrentes & Dores 1-Estrela Play Store",
+      "pillar": "MIDIASTORE",
+      "cmd": "node scripts/friday-play-radar.mjs",
+      "tags": [
+        "aso",
+        "play-store",
+        "concorrentes",
+        "mercado"
+      ],
+      "verified": true
+    },
+    {
+      "id": "council",
+      "name": "Conselho Adversarial (Gemini vs Codex/OpenRouter)",
+      "pillar": "FRIDAY",
+      "cmd": "node friday-core/council-adversarial.mjs",
+      "tags": [
+        "debate",
+        "arquitetura",
+        "codex",
+        "gemini",
+        "decisao"
+      ],
+      "verified": true
+    },
+    {
+      "id": "visual-qa",
+      "name": "Mãos e Olhos Reais (QA Web + Android ADB)",
+      "pillar": "HIBRIDO",
+      "cmd": "node friday-core/visual-qa.mjs",
+      "tags": [
+        "qa",
+        "web",
+        "android",
+        "adb",
+        "visao"
+      ],
+      "verified": true
+    },
+    {
+      "id": "money-lab",
+      "name": "Motor Científico de Dinheiro (Hipóteses & ROI)",
+      "pillar": "MIDIASTORE",
+      "cmd": "node friday-core/money-lab.mjs",
+      "tags": [
+        "dinheiro",
+        "vendas",
+        "experimento",
+        "roi",
+        "supabase"
+      ],
+      "verified": true
+    },
+    {
+      "id": "night-factory",
+      "name": "Fábrica Noturna Autônoma (Sandbox & Relatório)",
+      "pillar": "FRIDAY",
+      "cmd": "node friday-core/night-factory.mjs",
+      "tags": [
+        "noturno",
+        "autonomo",
+        "branch",
+        "pr"
+      ],
+      "verified": true
+    },
+    {
+      "id": "immune",
+      "name": "Memória de Erros Imunes (Anti-Regressão)",
+      "pillar": "FRIDAY",
+      "cmd": "node friday-core/immune-memory.mjs",
+      "tags": [
+        "erro",
+        "vacina",
+        "anti-regressao"
+      ],
+      "verified": true,
+      "addedAt": "2026-11-21T23:54:24.346Z"
+    },
+    {
+      "id": "team",
+      "name": "Time Fixo de 4 Especialistas Permanentes",
+      "pillar": "FRIDAY",
+      "cmd": "node friday-core/specialists-factory.mjs",
+      "tags": [
+        "subagentes",
+        "time",
+        "especialistas"
+      ],
+      "verified": true,
+      "addedAt": "2026-11-21T23:54:24.580Z"
+    },
+    {
+      "id": "probe",
+      "name": "Sonda Viva de Modelos Google + Memória Supabase",
+      "pillar": "FRIDAY",
+      "cmd": "node friday-core/capabilities-probe.mjs",
+      "tags": [
+        "google",
+        "carbon",
+        "hydrogen",
+        "supabase",
+        "modelos"
+      ],
+      "verified": true,
+      "addedAt": "2026-11-22T00:15:56.151Z"
+    },
+    {
+      "id": "evolve",
+      "name": "Motor de Auto-Evolução (Heartbeat Decisório)",
+      "pillar": "FRIDAY",
+      "cmd": "node friday-core/evolution-loop.mjs",
+      "tags": [
+        "evolucao",
+        "autonomia",
+        "gargalos",
+        "backlog"
+      ],
+      "verified": true,
+      "addedAt": "2026-11-22T02:05:23.306Z"
+    },
+    {
+      "id": "gardener",
+      "name": "Jardineiro do Grafo de Conhecimento Supabase",
+      "pillar": "FRIDAY",
+      "cmd": "node friday-core/memory-gardener.mjs",
+      "tags": [
+        "grafo",
+        "kg",
+        "supabase",
+        "memoria"
+      ],
+      "verified": true,
+      "addedAt": "2026-11-22T02:13:13.235Z"
+    }
+  ]
+}

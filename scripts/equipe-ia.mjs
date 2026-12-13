@@ -23,9 +23,18 @@
  */
 import fs from "node:fs";
 import { execSync, spawn } from "node:child_process";
+import { getSupabaseToken } from "./lib/supabase-auth.mjs";
+import { saveValidatedMemory } from "./lib/cognitive-memory.mjs";
+import {
+  RODOLFO_BRAIN_SYSTEM_PROMPT,
+  RODOLFO_BRAIN_MODEL_PRIORITY,
+  buildCodexPromptWithContext,
+  buildCodexPromptWithPersona,
+  buildRodolfoBrainSystemPrompt,
+} from "./lib/rodolfo-brain-persona.mjs";
 
 const projectDir = "C:/Users/rodolfo/midiastory-";
-const token = "sbp_v0_d61bbc0f218c0c8ae5d530431302f765df7d0815";
+const token = getSupabaseToken();
 const projectRef = "usmqtnlsaavxqguwrtix";
 const codexPath = "C:\\Users\\rodolfo\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin\\codex.exe";
 
@@ -92,7 +101,7 @@ async function runCodexTask(task) {
     return;
   }
 
-  const prompt = task.payload?.prompt || task.payload?.script_or_command || task.title;
+  const prompt = buildCodexPromptWithPersona(task.payload?.prompt || task.payload?.script_or_command || task.title);
   console.log(`Prompt para o Codex:\n${prompt}\n`);
 
   try {
@@ -110,10 +119,12 @@ async function runCodexTask(task) {
       WHERE id = ${task.id};
     `);
 
-    await runSql(`
-      INSERT INTO public.memories (content)
-      VALUES ('[Equipe IA - Codex] Tarefa #${task.id} ("${task.title.replace(/'/g, "''")}") concluída com sucesso pelo codex.exe.');
-    `);
+    await saveValidatedMemory({
+      content: `[Equipe IA - Codex] Tarefa #${task.id} ("${task.title}") concluída com sucesso pelo codex.exe.`,
+      origem: "equipe_ia_codex",
+      categoria: "episodic",
+      confianca: 0.9,
+    });
   } catch (err) {
     console.error(`❌ Erro na execução do Codex:`, err.message);
     const escapedErr = JSON.stringify({ error: err.message }).replace(/'/g, "''");
@@ -142,35 +153,54 @@ async function processNextCodex() {
   await runCodexTask(pending[0]);
 }
 
-async function callOpenRouterLlm(prompt, model = "anthropic/claude-fable-5.2") {
+async function callOpenRouterLlm(prompt, model = "google/gemini-4-carbon") {
   const aiKeys = JSON.parse(fs.readFileSync(`${projectDir}/.secrets/ai-media-keys.json`, "utf8"));
+  const hydratedSystemPrompt = await buildRodolfoBrainSystemPrompt({ query: prompt, limit: 8 });
+  const studioKey = aiKeys.GOOGLE_AI_STUDIO_API_KEY || aiKeys.GOOGLE_AQ_API_KEY;
+  if (studioKey) {
+    for (const sm of RODOLFO_BRAIN_MODEL_PRIORITY) {
+      try {
+        console.log(`\n🧠 [EQUIPE IA] Consultando ${sm} direto no Google AI Studio (Custo R$ 0,00 / 1M Context)...`);
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${sm}:generateContent?key=${studioKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: hydratedSystemPrompt }] },
+            contents: [{ parts: [{ text: prompt }] }],
+            ...(sm.includes("gemini-4") ? { generationConfig: { thinkingConfig: { thinkingLevel: "HIGH" } } } : {}),
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const reply = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+          if (reply) {
+            console.log(`\n--- RESPOSTA (google_ai_studio/${sm}) ---\n${reply}\n`);
+            return reply;
+          }
+        }
+      } catch (e) {
+        console.warn(`Aviso Google AI Studio (${sm}):`, e.message);
+      }
+    }
+  }
+
   const modelAliases = {
-    fable: "anthropic/claude-fable-5.2",
+    hydrogen: "google/gemini-4-hydrogen",
     carbon: "google/gemini-4-carbon",
-    opus: "anthropic/claude-opus-5.5",
     argon: "google/gemini-4-argon",
     o3: "openai/o3",
     "o3-pro": "openai/o3-pro",
     r1: "deepseek/deepseek-r1-0528",
     gpt4o: "openai/gpt-4o-2024-11-20",
     "gpt4o-mini": "openai/gpt-4o-mini",
-    free: "openrouter/free",
   };
   if (modelAliases[model]) model = modelAliases[model];
   console.log(`\n🧠 [EQUIPE IA] Consultando Modelo Remoto (${model}) via OpenRouter...`);
   
-  const modelsToTry = [
-    model,
-    "google/gemini-4-carbon",
-    "anthropic/claude-fable-5.2",
-    "anthropic/claude-opus-5.5",
-    "google/gemini-4-argon",
-    "openai/gpt-4o-mini",
-    "openrouter/free",
-  ];
+  const modelsToTry = [model, "nvidia/nemotron-3.5-lightning:free", "google/gemma-4-31b-it:free", "openrouter/free"];
   for (const m of modelsToTry) {
     try {
-      let maxTokens = 1500;
+      const isReasoning = m.includes("carbon") || m.includes("argon") || m.includes("hydrogen");
       let res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -181,17 +211,21 @@ async function callOpenRouterLlm(prompt, model = "anthropic/claude-fable-5.2") {
         },
         body: JSON.stringify({
           model: m,
-          max_tokens: maxTokens,
-          messages: [{ role: "user", content: prompt }],
+          max_tokens: 1500,
+          ...(isReasoning ? { reasoning: { effort: "medium" } } : {}),
+          messages: [
+            { role: "system", content: hydratedSystemPrompt },
+            { role: "user", content: prompt },
+          ],
         }),
       });
 
-      // Auto-calibragem de tokens caso o OpenRouter exija menos max_tokens
+      // Auto-adaptação para HTTP 402 (crédito insuficiente para reserva alta de tokens)
       if (res.status === 402) {
         const errText = await res.text();
         const match = errText.match(/can only afford (\d+)/i);
-        const affordable = match ? Math.max(50, parseInt(match[1], 10) - 10) : 350;
-        console.warn(`[Equipe IA • Calibragem 402] Ajustando tokens para ${affordable} em ${m}...`);
+        const affordableTokens = match ? Math.max(60, parseInt(match[1], 10) - 15) : 600;
+        console.warn(`[Auto-Adaptação 402] Ajustando tokens dinamicamente para ${affordableTokens} para ${m}...`);
         res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: {
@@ -202,8 +236,11 @@ async function callOpenRouterLlm(prompt, model = "anthropic/claude-fable-5.2") {
           },
           body: JSON.stringify({
             model: m,
-            max_tokens: affordable,
-            messages: [{ role: "user", content: prompt }],
+            max_tokens: affordableTokens,
+            messages: [
+            { role: "system", content: hydratedSystemPrompt },
+            { role: "user", content: prompt },
+          ],
           }),
         });
       }
@@ -229,9 +266,10 @@ async function callCodexDirect(prompt) {
   console.log(`Prompt: "${prompt}"`);
 
   try {
+    const fullPrompt = await buildCodexPromptWithContext(prompt);
     const child = spawn(
       codexPath,
-      ["exec", "--cd", projectDir, "--dangerously-bypass-approvals-and-sandbox", prompt],
+      ["exec", "--cd", projectDir, "--dangerously-bypass-approvals-and-sandbox", fullPrompt],
       { stdio: "inherit" }
     );
 
