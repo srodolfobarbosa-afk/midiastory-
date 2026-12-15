@@ -68,18 +68,6 @@ export async function deploySite() {
   const token = await getAccessToken();
   console.log("Firebase OAuth2 Token obtido para:", key.client_email);
 
-  for (const svc of ["searchconsole.googleapis.com", "playdeveloperreporting.googleapis.com"]) {
-    const enRes = await fetch(
-      `https://serviceusage.googleapis.com/v1/projects/${key.project_id}/services/${svc}:enable`,
-      {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: "{}",
-      }
-    );
-    console.log(`Enable (${key.project_id}) ${svc}:`, enRes.status);
-  }
-
   function getDocsFiles(dir, baseDir = "") {
     const EXCLUDED_DIRS = new Set([
       "archive",

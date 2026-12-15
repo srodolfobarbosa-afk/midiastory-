@@ -16,30 +16,51 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
 
       - name: 1. Submeter todas as URLs do Sitemap ao IndexNow (Bing/DuckDuckGo/Yandex/ChatGPT)
         run: node scripts/submit-indexnow.mjs
 
       - name: 2. Relatório de Tráfego Real pSEO
+        id: pseo_traffic
+        continue-on-error: true
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: node scripts/traffic-report.mjs
 
       - name: 3. Diagnóstico Automático de Gargalo de Vendas (Sales Funnel Doctor)
+        id: funnel_doctor
+        continue-on-error: true
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: node scripts/sales-funnel-doctor.mjs
 
       - name: 4. Aprendizado Autônomo de Vendas (Thompson Sampling + Goodhart)
+        id: sales_learning
+        continue-on-error: true
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: node scripts/sales-learning-engine.mjs
 
       - name: 5. Gerar Pacote Diário de Roteiros Virais
         run: node scripts/viral-content-factory.mjs
+
+      - name: Resumo dos passos opcionais do Supabase
+        if: always()
+        env:
+          TRAFFIC_REPORT_OUTCOME: ${{ steps.pseo_traffic.outcome }}
+          FUNNEL_DOCTOR_OUTCOME: ${{ steps.funnel_doctor.outcome }}
+          SALES_LEARNING_OUTCOME: ${{ steps.sales_learning.outcome }}
+        run: |
+          {
+            echo "### Integrações opcionais do Supabase"
+            echo "- Relatório pSEO: ${TRAFFIC_REPORT_OUTCOME:-não executado}"
+            echo "- Diagnóstico do funil: ${FUNNEL_DOCTOR_OUTCOME:-não executado}"
+            echo "- Aprendizado de vendas: ${SALES_LEARNING_OUTCOME:-não executado}"
+            echo "Falhas nesses relatórios não bloqueiam as demais etapas do ciclo."
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -82,3 +82,26 @@ Midiastore is an Android storage cleaner for finding large files and exact media
 - https://midiastory-df6a0.web.app/guides/en-us/clean-old-screenshots-android/
 - https://midiastory-df6a0.web.app/guides/en-us/whatsapp-duplicate-videos-fix/
 - https://midiastory-df6a0.web.app/guides/en-us/lightweight-cleaner-under-10mb/
+
+## Programmatic storage guides — round 2
+- Index: https://midiastory-df6a0.web.app/guides/round-2/
+- https://midiastory-df6a0.web.app/guides/pt-br/android-cheio-sem-apagar-fotos/
+- https://midiastory-df6a0.web.app/guides/id/memori-android-penuh/
+- https://midiastory-df6a0.web.app/guides/es-419/android-lleno-sin-borrar-fotos/
+- https://midiastory-df6a0.web.app/guides/en-us/android-storage-full-without-deleting-photos/
+- https://midiastory-df6a0.web.app/guides/pt-br/midia-repetida-whatsapp/
+- https://midiastory-df6a0.web.app/guides/id/media-whatsapp-berulang/
+- https://midiastory-df6a0.web.app/guides/es-419/medios-repetidos-whatsapp/
+- https://midiastory-df6a0.web.app/guides/en-us/repeated-whatsapp-media/
+- https://midiastory-df6a0.web.app/guides/pt-br/fotos-realmente-duplicadas/
+- https://midiastory-df6a0.web.app/guides/id/foto-duplikat-android/
+- https://midiastory-df6a0.web.app/guides/es-419/fotos-realmente-duplicadas/
+- https://midiastory-df6a0.web.app/guides/en-us/truly-duplicate-photos-android/
+- https://midiastory-df6a0.web.app/guides/pt-br/encontrar-videos-grandes/
+- https://midiastory-df6a0.web.app/guides/id/video-berukuran-besar/
+- https://midiastory-df6a0.web.app/guides/es-419/encontrar-videos-grandes/
+- https://midiastory-df6a0.web.app/guides/en-us/large-video-files-android/
+- https://midiastory-df6a0.web.app/guides/pt-br/lixeira-oculta-android/
+- https://midiastory-df6a0.web.app/guides/id/folder-sampah-tersembunyi/
+- https://midiastory-df6a0.web.app/guides/es-419/papelera-oculta-android/
+- https://midiastory-df6a0.web.app/guides/en-us/hidden-trash-android/

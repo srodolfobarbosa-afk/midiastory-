@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { round2GuideUrls } from "./generate-pseo-round2.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
@@ -498,8 +499,12 @@ function updateLlmsTxt(guideUrls) {
     "",
     "",
     marker,
-    `- Hub Global (120 guias sobre armazenamento Android): ${SITE_BASE}/guides/`,
+    `- Hub Global de guias sobre armazenamento Android: ${SITE_BASE}/guides/`,
     ...guideUrls.slice(0, 24).map((u) => `- ${u}`),
+    "",
+    "## Programmatic storage guides — round 2",
+    `- Index: ${SITE_BASE}/guides/round-2/`,
+    ...round2GuideUrls.map((u) => `- ${u}`),
     "",
   ].join("\n");
   fs.writeFileSync(llmsPath, content + block, "utf8");
@@ -548,8 +553,8 @@ export function generatePseoPages() {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Android Storage Full? 120 Storage Guides | Midiastore</title>
-  <meta name="description" content="120 practical Android storage guides for full phones, large files, duplicate media, WhatsApp and Samsung, Motorola and Xiaomi devices." />
+  <title>Android Storage Guides | Midiastore</title>
+  <meta name="description" content="Practical Android storage guides for full phones, large files, duplicate media, WhatsApp and hidden trash." />
   <link rel="canonical" href="${SITE_BASE}/guides/" />
   <style>
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#000; color:#F5F5F7; }
@@ -563,6 +568,7 @@ export function generatePseoPages() {
   <main>
     <p><a href="/">← Midiastore Home</a></p>
     <h1>Android Storage Guides: Free Up Space and Find Large Files</h1>
+    <section class="card"><h2>New guides in Portuguese, Indonesian, Spanish and English</h2><p>Step-by-step help for full Android storage, repeated WhatsApp media, duplicate photos, large videos and app trash.</p><p><a href="/guides/round-2/">Browse the 20 new practical guides</a></p></section>
     ${hubSections}
     ${deviceSections}
   </main>
@@ -573,7 +579,7 @@ export function generatePseoPages() {
   fs.writeFileSync(path.join(guidesDir, "index.html"), hubHtml, "utf8");
   generatedUrls.push(`${SITE_BASE}/guides/`);
 
-  const sitemap = updateSitemap(generatedUrls);
+  const sitemap = updateSitemap(generatedUrls.concat(round2GuideUrls, `${SITE_BASE}/guides/round-2/`));
   updateLlmsTxt(generatedUrls);
 
   return {
