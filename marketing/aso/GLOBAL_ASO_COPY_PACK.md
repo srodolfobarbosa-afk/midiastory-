@@ -18,55 +18,55 @@
 
 ## pt-BR
 - **Título:** `Midiastore: Limpar Memória`
-- **Descrição Curta:** `Libere espaço com segurança (5,9 MB): duplicatas SHA-256 e vídeos grandes.`
+- **Descrição Curta:** `Libere espaço com segurança: duplicatas SHA-256 e vídeos grandes.`
 - **Paywall Headline:** Desbloqueie limpezas ilimitadas e controle total do seu espaço
   - Varredura global completa de duplicatas exatas (SHA-256)
   - Filtros avançados de vídeos gigantes e capturas antigas (>30 dias)
   - 100% privado no seu aparelho — zero nuvem, zero bloatware
 
 ```text
-Celular avisando 'Armazenamento cheio'? O Midiastore é um limpador de armazenamento puro, leve (apenas 5,9 MB) e 100% privado.
+Celular avisando 'Armazenamento cheio'? O Midiastore é um limpador de armazenamento puro e 100% privado.
 
 Por que escolher o Midiastore:
-• Apenas 5,9 MB: cabe até em aparelhos quase sem espaço.
+• Aplicativo compacto: pensado para caber até em aparelhos quase sem espaço.
 • Duplicatas Exatas (SHA-256): verifica cópias byte a byte para você manter sempre o original.
 • Arquivos Grandes e Capturas Antigas: encontre rapidamente vídeos esquecidos e prints antigos.
 • Controle Total e Transparência: nenhum arquivo é excluído automaticamente — você revisa tudo e aprova no diálogo oficial do Android.
-• 100% On-Device: suas fotos, vídeos e áudios nunca saem do seu celular.
+• 100% no seu aparelho: suas fotos, vídeos e áudios nunca saem do seu celular.
 ```
 
 ## en-US
 - **Título:** `Midiastore: Storage Cleaner`
-- **Descrição Curta:** `Fast 5.9 MB cleaner: exact SHA-256 duplicates & large videos. 100% private.`
+- **Descrição Curta:** `Fast storage cleaner: exact SHA-256 duplicates & large videos. 100% private.`
 - **Paywall Headline:** Unlock unlimited cleanups and full storage control
   - Full-library exact SHA-256 duplicate verification
   - Fast review of oversized videos and old screenshots (>30 days)
   - 5.9 MB, pure OLED dark UI, 100% on-device privacy
 
 ```text
-Seeing 'Storage space running out'? Midiastore is a focused, lightweight (5.9 MB) Android storage cleaner built for speed and privacy.
+Seeing 'Storage space running out'? Midiastore is a focused Android storage cleaner built for speed and privacy.
 
 Why Midiastore:
-• Ultra-lightweight (5.9 MB): installs fast even when storage is nearly full.
+• Compact app: installs even when storage is nearly full.
 • Exact SHA-256 Duplicates: proves byte-for-byte identical copies before you delete.
 • Large Videos & Old Screenshots: surface the biggest space hogs in seconds.
 • Zero Auto-Delete: you review every candidate and confirm via Android's official system dialog.
-• 100% On-Device: built on Android Scoped Storage — your media never leaves your phone.
+• 100% on your phone: built on Android storage APIs — your media never leaves your phone.
 ```
 
 ## es-419
 - **Título:** `Midiastore: Limpiar Memoria`
-- **Descrição Curta:** `Limpiador ligero (5,9 MB): duplicados SHA-256 y videos grandes. 100% local.`
+- **Descrição Curta:** `Limpiador ligero: duplicados SHA-256 y videos grandes. 100% local.`
 - **Paywall Headline:** Desbloquea limpiezas ilimitadas y control total de tu memoria
   - Detección exacta de duplicados por SHA-256 en toda tu galería
   - Revisión rápida de videos gigantes y capturas antiguas (>30 días)
   - Solo 5,9 MB, diseño OLED oscuro y 100% privado en tu teléfono
 
 ```text
-¿Tu Android dice 'Almacenamiento lleno'? Midiastore es un limpiador de almacenamiento puro, rápido (solo 5,9 MB) y 100% privado.
+¿Tu Android dice 'Almacenamiento lleno'? Midiastore es un limpiador de almacenamiento puro y 100% privado.
 
 Lo que hace diferente a Midiastore:
-• Solo 5,9 MB: sin bloatware ni promesas falsas.
+• Aplicación compacta: sin espacio innecesario ni promesas falsas.
 • Duplicados Exactos (SHA-256): detecta copias idénticas byte a byte.
 • Videos Grandes y Capturas Antiguas: recupera gigabytes en minutos.
 • Control Total: nunca borra archivos automáticamente; siempre revisas y confirmas con Android.

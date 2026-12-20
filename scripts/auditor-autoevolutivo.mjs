@@ -20,7 +20,10 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
-const supabaseToken = "sbp_v0_d61bbc0f218c0c8ae5d530431302f765df7d0815";
+const supabaseToken = process.env.SUPABASE_ACCESS_TOKEN;
+if (!supabaseToken) {
+  throw new Error("SUPABASE_ACCESS_TOKEN ausente: configure o token antes de executar esta auditoria.");
+}
 const projectRef = "usmqtnlsaavxqguwrtix";
 
 const OFFICIAL_PRICES = {

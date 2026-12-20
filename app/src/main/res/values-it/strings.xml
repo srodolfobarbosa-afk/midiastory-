@@ -60,7 +60,7 @@ Totale: %3$s</string>
     <string name="revalidation_none_eligible">Nessun elemento selezionato ha superato il nuovo controllo prima dell’operazione (%1$d modificati o protetti).</string>
     <string name="trash_operation_result">Spostati nel cestino: %1$d su %2$d elementi. Questi file potrebbero continuare a occupare spazio finché non vengono eliminati definitivamente.</string>
     <string name="trash_operation_cancelled_or_unconfirmed">Operazione annullata o parziale: %1$d su %2$d elementi confermati nel cestino.</string>
-    <string name="trash_unsupported_on_device">Il cestino di sistema richiede Android 11 o superiore (API 30). Usa l’eliminazione definitiva.</string>
+    <string name="trash_unsupported_on_device">Il cestino di sistema richiede Android 11 o superiore. Usa l’eliminazione definitiva.</string>
     <string name="delete_operation_result">Eliminati e verificati: %1$d su %2$d elementi (%3$s liberati).</string>
     <string name="restore_operation_result">Ripristinati e verificati: %1$d elementi · %2$d ancora in attesa.</string>
     <string name="export_review_summary">Esporta rapporto (Pro)</string>

@@ -1,14 +1,14 @@
 <div align="center">
 
-# 🧹🌍 Midiastore (`com.rdf112.midiastore`)
-### Pro Phone Cleaner · Local Media Studio · Worldwide Offline Hub & Mystery Vault
+# Midiastore (`com.rdf112.midiastore`)
+### Limpador de armazenamento Android · revisão segura · privacidade no aparelho
 
 [![Android API](https://img.shields.io/badge/Android-29%20to%2036-00E5B0?style=for-the-badge&logo=android&logoColor=070B14)](https://developer.android.com)
 [![Languages](https://img.shields.io/badge/Global%20Locales-14%20Languages%20(incl.%20AR--RTL)-38BDF8?style=for-the-badge)](app/src/main/res/xml/locales_config.xml)
 [![Scoped Storage](https://img.shields.io/badge/Scoped%20Storage-100%25%20Compliant-10B981?style=for-the-badge)](app/src/main/AndroidManifest.xml)
-[![Play Billing](https://img.shields.io/badge/Google%20Play%20Billing-8.3.0-FFD54F?style=for-the-badge&logo=googleplay&logoColor=070B14)](app/build.gradle.kts)
+[![Play Billing](https://img.shields.io/badge/Google%20Play%20Billing-9.2.1-FFD54F?style=for-the-badge&logo=googleplay&logoColor=070B14)](app/build.gradle.kts)
 
-**Clean up gigabytes safely with official Android confirmation — and carry useful offline global tools, accessible Senior Easy Mode, retro arcade classics, and a hidden riddle & card-magic lab everywhere you go.**
+**Libere armazenamento com revisão humana e confirmação oficial do Android.**
 
 </div>
 
@@ -16,21 +16,19 @@
 
 ## ✨ What makes Midiastore different from ordinary cleaners
 
-| Pillar | Highlights (Implemented on-device) |
+| Aba | Função |
 |---|---|
-| 🧹 **Real Free Phone Cleaner** | 1-tap cleanup scan with **thumbnails & review checkboxes**, exact duplicates (**streaming SHA-256**), large files (`>10 MB`), older media (`+30d`), **WhatsApp Cleaner**, official Android Trash & permanent delete consent. |
-| 🎨 **Free Local Media Studio** | Live photo filters, **Video ➔ M4A audio extractor**, **EXIF/GPS privacy scrubber**, **Designer QR Studio (5 luxury card styles)**, Photos-to-A4 PDF, and direct public web video saver. |
-| 🌍 **Worldwide & Inclusive Hub** | **14 native locales** (`PT-BR, EN, ES, DE, FR, HI, JA, ZH-CN, AR-RTL, RU, ID, BN, KO`), **1-tap Senior Easy Mode (`👓 Aa+`)** for large text/buttons, offline **World Clock (16 hubs)**, **Global Currency Converter (offline + live rates)**, **Live Weather & Travel/Restaurant Maps guide**. |
-| 🎮🔮 **Offline Arcade & Mystery Lab** | Play **Retro Snake** & **Falling Blocks Puzzle** 100% offline on the bus or flight — plus a **5-Tap Secret Logo Easter Egg**, **3 unlockable riddles**, mathematical **21-Card Mind Reader Magic**, and **Illusionist Magic Dice**! |
-| 👑 **Pro VIP Edition (174 Countries)** | Transforms the interface into **Royal Black & 24K Gold VIP Theme**, unlocking **Pro Word Search (100% Offline + Daily Date Puzzle)**, **Pro Private Notes Vault**, **Pro Smart Calculator + Storage Estimator**, **Strong Password & Wi-Fi QR Vault**, **90-day Unused Apps finder**, and **Audited Reports**. |
+| **Limpar** | Varredura, arquivos grandes, mídia antiga e revisão antes da remoção. |
+| **Arquivos** | Navegação por fotos, vídeos e áudio com cobertura parcial explícita. |
+| **Pro** | Recursos pagos habilitados somente após confirmação pelo backend. |
 
 ---
 
 ## Posicionamento e modelo comercial confirmados: Pro + Freemium
 
-O Midiastore é um **limpador inteligente de celular (phone cleaner) + suíte global de utilidades diárias** com apresentação premium em 6 abas espaçosas (`Início`, `Limpeza`, `Arquivos`, `Estúdio`, `Mundo` e `Pro VIP`). O plano gratuito inclui análise das mídias acessíveis no aparelho via MediaStore, localização de arquivos grandes, itens antigos e cópias exatas por SHA-256, revisão manual, limpeza com confirmação oficial do Android, Estúdio de Mídia local e o Hub Mundial Offline. Recursos não implementados — como detecção de desfoque e análise de similaridade visual — continuam no roadmap e não devem ser anunciados.
+O Midiastore é um limpador de armazenamento Android organizado em três abas: **Limpar, Arquivos e Pro**. O plano gratuito inclui análise das mídias acessíveis, localização de arquivos grandes, itens antigos e cópias exatas por SHA-256, revisão manual e confirmação oficial do Android antes da remoção.
 
-A verificação de assinatura/compras usa Google Play Billing (`billing:8.3.0`) com validação de `purchaseToken` via Edge Function (`verify-play-purchase` + Google Play Developer API v3) e requer testes completos de compra, restauração e reembolso com License Testers antes da liberação comercial. Segurança, proteção do original e consentimento do Android permanecem gratuitos.
+A verificação de assinatura/compras usa Google Play Billing (`billing-ktx:9.2.1`) com validação de `purchaseToken` via Edge Function (`verify-play-purchase` + Google Play Developer API v3). Compra, restauração, reembolso e renovação exigem validação ponta a ponta antes da liberação comercial.
 
 **Status:** pre-production hardening (closed testing & P0 verification in progress). Consulte [`docs/RELEASE_BLOCKERS.md`](docs/RELEASE_BLOCKERS.md) e [`docs/ROADMAP_GLOBAL_V3.md`](docs/ROADMAP_GLOBAL_V3.md) antes de promover qualquer build para produção na Google Play Console.
 
@@ -39,14 +37,15 @@ A verificação de assinatura/compras usa Google Play Billing (`billing:8.3.0`) 
 | Field | Current source configuration | Evidence / qualification |
 |---|---|---|
 | Commercial name | Midiastore | Owner confirmed the Play Console listing name |
-| Google Play package | `com.rdf112.midiastore` | Confirmed in Play Console (`app/build.gradle.kts`) |
+| Google Play package | `com.rdf112.midiastore` | Confirmed in source configuration |
 | Android namespace | `com.rdf112.sweep` | Internal Kotlin/R namespace; do not confuse it with applicationId |
-| versionCode | `22` | Current `app/build.gradle.kts` value (`targetSdk 36`, `compileSdk 36`) |
-| versionName | `2.5.0` | Current `app/build.gradle.kts` value |
+| versionCode | `38` | Current `app/build.gradle.kts` value |
+| versionName | `3.1.0` | Current `app/build.gradle.kts` value |
 | minSdk / targetSdk | `29` / `36` | Current source configuration |
 | compileSdk | `36` | Current source configuration |
 | Java / Kotlin JVM | `17` | Current source configuration |
-| Billing Library | `8.3.0` | `com.android.billingclient:billing:8.3.0` + Edge Function token validation |
+| Billing Library | `9.2.1` | `com.android.billingclient:billing-ktx:9.2.1` + Edge Function token validation |
+| Manifest capabilities | `ACTION_SEND (image/*)`, `RECORD_AUDIO`, `POST_NOTIFICATIONS`, `PACKAGE_USAGE_STATS` | Declared in `app/src/main/AndroidManifest.xml` |
 | Supported Locales | 14 directories (`values` + 13 locales) | Includes `ar` (RTL), `bn`, `de`, `en`, `es`, `fr`, `hi`, `in`, `ja`, `ko`, `pt-rBR`, `ru`, `zh-rCN` |
 
 The source project retains the legacy `com.rdf112.sweep` namespace and resource names for compatibility with the reconstructed code. The installable application identity is `com.rdf112.midiastore`. Do not change `applicationId`, signing certificate, versionCode or Play listing without the owner's explicit approval.
