@@ -3,7 +3,7 @@
 ## Dores de Concorrentes (1–2★) Atacadas
 - Anúncios invasivos a cada toque -> UX limpa OLED sem interrupções agressivas
 - Apagou fotos sem permissão -> Revisão humana + diálogo oficial Android MediaStore
-- App pesado/bloatware (80-150 MB) -> Apenas 5,9 MB otimizados com R8
+- App pesado/bloatware (80-150 MB) -> aplicação compacta otimizada com R8
 - Medo de privacidade/nuvem -> Varredura e hash SHA-256 100% on-device
 
 ## Validação Oficial Google Play (Título ≤ 30 | Curta ≤ 80)
@@ -41,7 +41,7 @@ Por que escolher o Midiastore:
 - **Paywall Headline:** Unlock unlimited cleanups and full storage control
   - Full-library exact SHA-256 duplicate verification
   - Fast review of oversized videos and old screenshots (>30 days)
-  - 5.9 MB, pure OLED dark UI, 100% on-device privacy
+  - Compact app, pure OLED dark UI, 100% privacy on your phone
 
 ```text
 Seeing 'Storage space running out'? Midiastore is a focused Android storage cleaner built for speed and privacy.
@@ -60,7 +60,7 @@ Why Midiastore:
 - **Paywall Headline:** Desbloquea limpiezas ilimitadas y control total de tu memoria
   - Detección exacta de duplicados por SHA-256 en toda tu galería
   - Revisión rápida de videos gigantes y capturas antiguas (>30 días)
-  - Solo 5,9 MB, diseño OLED oscuro y 100% privado en tu teléfono
+  - App compacta, diseño OLED oscuro y 100% privado en tu teléfono
 
 ```text
 ¿Tu Android dice 'Almacenamiento lleno'? Midiastore es un limpiador de almacenamiento puro y 100% privado.
@@ -75,36 +75,36 @@ Lo que hace diferente a Midiastore:
 
 ## hi-IN
 - **Título:** `Midiastore: स्टोरेज क्लीनर`
-- **Descrição Curta:** `5.9 MB हल्का क्लीनर: SHA-256 डुप्लीकेट और बड़े वीडियो सुरक्षित हटाएं।`
+- **Descrição Curta:** `हल्का क्लीनर: SHA-256 डुप्लीकेट और बड़े वीडियो सुरक्षित हटाएं।`
 - **Paywall Headline:** अनलिमिटेड क्लीनअप और स्टोरेज पर पूरा नियंत्रण पाएं
   - पूरी गैलरी में सटीक SHA-256 डुप्लीकेट जांच
   - बड़े वीडियो और पुराने स्क्रीनशॉट की तेज़ पहचान
-  - सिर्फ 5.9 MB, 100% ऑफ़लाइन और पूरी तरह सुरक्षित
+  - कंपैक्ट ऐप, 100% ऑफ़लाइन और पूरी तरह सुरक्षित
 
 ```text
-क्या आपका Android फ़ोन बार-बार 'Storage Full' दिखा रहा है? Midiastore सिर्फ 5.9 MB का हल्का, तेज़ और 100% प्राइवेट स्टोरेज क्लीनर है।
+क्या आपका Android फ़ोन बार-बार 'Storage Full' दिखा रहा है? Midiastore हल्का, तेज़ और 100% प्राइवेट स्टोरेज क्लीनर है।
 
 मुख्य विशेषताएं:
-• सिर्फ 5.9 MB: कम स्टोरेज में भी आसानी से इंस्टॉल होता है।
+• कम स्टोरेज में भी आसानी से इंस्टॉल होता है।
 • सटीक SHA-256 डुप्लीकेट: केवल बिल्कुल एक जैसी कॉपी दिखाता है।
 • बड़े वीडियो और पुराने स्क्रीनशॉट तुरंत खोजें।
 • आपकी अनुमति के बिना कुछ भी डिलीट नहीं होता।
-• 100% ऑन-डिवाइस स्कैन: आपकी फ़ोटो कभी सर्वर पर अपलोड नहीं होतीं।
+• 100% डिवाइस पर स्कैन: आपकी फ़ोटो कभी सर्वर पर अपलोड नहीं होतीं।
 ```
 
 ## de-DE
 - **Título:** `Midiastore: Speicher Reiniger`
-- **Descrição Curta:** `Nur 5,9 MB: Exakte SHA-256 Duplikate & große Videos sicher löschen. Lokal.`
+- **Descrição Curta:** `Leicht: Exakte SHA-256 Duplikate & große Videos sicher löschen. Lokal.`
 - **Paywall Headline:** Unbegrenzte Bereinigungen & volle Speicherkontrolle
   - Exakte SHA-256 Duplikaterkennung auf dem gesamten Gerät
   - Große Videos und alte Screenshots (>30 Tage) sofort prüfen
-  - Nur 5,9 MB, OLED-Design, 100 % lokal ohne Cloud-Upload
+  - Kompaktes OLED-Design, 100 % lokal ohne Cloud-Upload
 
 ```text
-Android-Speicher voll? Midiastore ist ein schlanker (5,9 MB), privater Speicherreiniger ohne Bloatware.
+Android-Speicher voll? Midiastore ist ein schlanker, privater Speicherreiniger.
 
 Vorteile:
-• Nur 5,9 MB klein und blitzschnell.
+• Leicht und schnell einsatzbereit.
 • Exakte SHA-256 Duplikatprüfung statt unsicherer Schätzungen.
 • Große Videos & alte Screenshots übersichtlich prüfen.
 • Kein automatisches Löschen: Jede Löschung erfolgt erst nach Ihrer Bestätigung im Android-Systemdialog.
@@ -113,17 +113,17 @@ Vorteile:
 
 ## fr-FR
 - **Título:** `Midiastore: Nettoyeur Stockage`
-- **Descrição Curta:** `Léger (5,9 Mo) : doublons SHA-256 et grosses vidéos. 100 % privé sur mobile.`
+- **Descrição Curta:** `Nettoyeur léger : doublons SHA-256 et grosses vidéos. 100 % privé sur mobile.`
 - **Paywall Headline:** Débloquez le nettoyage illimité et le contrôle total
   - Détection exacte des doublons par SHA-256 sur tout l'appareil
   - Repérage rapide des grosses vidéos et anciennes captures (>30 j)
-  - 5,9 Mo, interface OLED noire, 100 % hors ligne et privé
+  - App compacte, interface OLED noire, 100 % hors ligne et privé
 
 ```text
-Stockage Android saturé ? Midiastore est un nettoyeur de stockage léger (5,9 Mo), rapide et 100 % privé.
+Stockage Android saturé ? Midiastore est un nettoyeur de stockage léger, rapide et 100 % privé.
 
 Points forts :
-• Seulement 5,9 Mo : sans bloatware.
+• Application compacte et sans bloatware.
 • Doublons exacts (SHA-256) : comparaison fiable octet par octet.
 • Grosses vidéos et anciennes captures identifiées en quelques secondes.
 • Aucune suppression automatique : vous vérifiez et validez via le dialogue officiel Android.

@@ -70,6 +70,29 @@ class AndroidOutcomeTelemetryStore(context: Context) {
         prefs.edit().clear().apply()
     }
 
+    fun recordFunnelEvent(eventName: String) {
+        val safeName = eventName.takeIf {
+            it in setOf(
+                "first_open",
+                "permission_result_granted",
+                "permission_result_partial",
+                "permission_result_denied",
+                "first_scan_started",
+                "first_scan_completed",
+                "first_clean_completed",
+                "paywall_viewed",
+                "billing_verify_result_started",
+                "billing_verify_result_success",
+                "billing_verify_result_failure",
+            )
+        } ?: return
+        val key = "funnel_${safeName}"
+        prefs.edit().putInt(key, prefs.getInt(key, 0) + 1).apply()
+    }
+
+    fun getFunnelEventCount(eventName: String): Int =
+        prefs.getInt("funnel_$eventName", 0).coerceAtLeast(0)
+
     fun loadSnapshot(): OutcomeFlywheelSnapshot {
         return OutcomeFlywheelSnapshot(
             missionsExecutedCount = prefs.getInt(KEY_MISSIONS_COUNT, 0),
