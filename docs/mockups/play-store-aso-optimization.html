@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Midiastore — Mockup Play Store</title>
+  <style>
+    :root { color-scheme: dark; --bg:#000; --panel:#1c1c1e; --line:#303035; --blue:#0a84ff; --text:#f5f5f7; --muted:#a6a6ad; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#09090b; color:var(--text); font-family:"Segoe UI",sans-serif; }
+    main { max-width:1180px; margin:auto; padding:32px 20px 56px; }
+    h1 { margin:0 0 8px; font-size:28px; }
+    .intro { color:var(--muted); margin:0 0 24px; }
+    .grid { display:grid; grid-template-columns:repeat(4, minmax(220px, 1fr)); gap:14px; }
+    .slide { aspect-ratio:9/16; border:1px solid var(--line); border-radius:8px; background:var(--bg); padding:22px 16px; display:flex; flex-direction:column; }
+    .brand { color:var(--text); font-weight:800; font-size:20px; }
+    .brand span { color:var(--blue); }
+    .badge { align-self:flex-start; margin:28px 0 12px; border:1px solid var(--blue); color:#75baff; border-radius:999px; padding:7px 10px; font-size:11px; font-weight:800; }
+    h2 { margin:0; font-size:34px; line-height:1.04; }
+    p { color:var(--muted); font-size:14px; line-height:1.45; }
+    .mock { margin-top:auto; height:46%; border:1px solid var(--line); border-radius:18px; background:var(--panel); padding:14px; }
+    .ring { width:82px; height:82px; border:10px solid var(--blue); border-right-color:#303035; border-radius:50%; margin:8px auto 16px; }
+    .line { height:12px; border-radius:8px; background:#343439; margin:10px 0; }
+    .line.blue { width:82%; background:var(--blue); }
+    .line.short { width:58%; }
+    .cta { margin-top:12px; border-radius:9px; background:var(--blue); text-align:center; padding:12px; font-weight:800; }
+    @media(max-width:900px){ .grid{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:520px){ .grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Mockup aprovado para a ficha Play Store</h1>
+  <p class="intro">Sequência de descoberta: problema real, ação concreta, segurança e resultado.</p>
+  <div class="grid">
+    <section class="slide">
+      <div class="brand">Midia<span>store</span></div>
+      <div class="badge">VEJA O QUE OCUPA ESPAÇO</div>
+      <h2>Descubra o que pesa no seu celular</h2>
+      <p>Veja fotos, vídeos e arquivos. Você decide o que remover.</p>
+      <div class="mock"><div class="ring"></div><div class="line blue"></div><div class="line"></div><div class="line short"></div><div class="cta">Revisar arquivos</div></div>
+    </section>
+    <section class="slide">
+      <div class="brand">Midia<span>store</span></div>
+      <div class="badge">LIMPEZA EM 2 TOQUES</div>
+      <h2>Encontre vídeos pesados e arquivos antigos</h2>
+      <p>Analise miniaturas reais antes de qualquer limpeza.</p>
+      <div class="mock"><div class="line blue"></div><div class="line"></div><div class="line"></div><div class="line short"></div><div class="cta">Escolher candidatos</div></div>
+    </section>
+    <section class="slide">
+      <div class="brand">Midia<span>store</span></div>
+      <div class="badge">REVISÃO SEGURA</div>
+      <h2>Remova cópias sem apagar o original</h2>
+      <p>Identifique duplicatas e confirme toda remoção no Android.</p>
+      <div class="mock"><div class="line blue"></div><div class="line"></div><div class="line"></div><div class="line short"></div><div class="cta">Confirmar no Android</div></div>
+    </section>
+    <section class="slide">
+      <div class="brand">Midia<span>store</span></div>
+      <div class="badge">RESULTADO REAL</div>
+      <h2>Limpe com controle e privacidade</h2>
+      <p>Revise cada item. Nada é apagado automaticamente.</p>
+      <div class="mock"><div class="ring"></div><div class="line blue"></div><div class="line"></div><div class="cta">Baixar no Google Play</div></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

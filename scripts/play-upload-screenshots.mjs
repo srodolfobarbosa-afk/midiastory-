@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * Sincroniza as 14 fichas da Google Play Store (100% Limpador Puro OLED, <=30 chars título, <=80 chars shortDescription),
  * envia os 56 phoneScreenshots (4 slides 1080x1920 x 14 idiomas) e os 14 featureGraphics (1024x500)
@@ -18,8 +18,8 @@ const packageName = "com.rdf112.midiastore";
 
 const STORE_LISTINGS_14 = {
   "pt-BR": {
-    title: "Midiastore",
-    shortDescription: "Limpador leve (< 8 MB): duplicatas SHA-256, vídeos grandes e revisão segura.",
+    title: "Midiastore: Limpar Memória",
+    shortDescription: "Limpe fotos e vídeos: veja o que ocupa espaço e confirme antes de excluir.",
     fullDescription:
       "Celular avisando 'Armazenamento cheio'? O Midiastore é um limpador de armazenamento puro, leve (menos de 8 MB) e 100% privado no seu aparelho.\n\n" +
       "POR QUE ESCOLHER O MIDIASTORE:\n" +
@@ -42,8 +42,8 @@ const STORE_LISTINGS_14 = {
       "• 100% Local (Scoped Storage): os seus ficheiros nunca são enviados para a nuvem.",
   },
   "en-US": {
-    title: "Midiastore",
-    shortDescription: "Fast < 8 MB cleaner: exact SHA-256 duplicates & large videos. 100% on-device.",
+    title: "Midiastore: Storage Cleaner",
+    shortDescription: "Free up storage safely; review photos, videos and large files before deletion.",
     fullDescription:
       "Seeing 'Storage space running out'? Midiastore is a focused, ultra-lightweight (< 8 MB) Android storage cleaner built for speed, transparency, and privacy.\n\n" +
       "WHY MIDIASTORE:\n" +
@@ -150,8 +150,8 @@ const STORE_LISTINGS_14 = {
       "• 100% на устройстве (Scoped Storage): без отправки файлов в облако и без автоудаления.",
   },
   "id": {
-    title: "Midiastore",
-    shortDescription: "Pembersih ringan < 8 MB: duplikat SHA-256 akurat & video besar. 100% lokal.",
+    title: "Midiastore: Bersihkan Memori",
+    shortDescription: "Hapus foto dan video aman. Tinjau dulu lalu konfirmasi setiap penghapusan.",
     fullDescription:
       "Memori Android penuh? Midiastore adalah pembersih penyimpanan yang ringan (< 8 MB), cepat, dan 100% privat di perangkat Anda.\n\n" +
       "KEUNGGULAN UTAMA:\n" +

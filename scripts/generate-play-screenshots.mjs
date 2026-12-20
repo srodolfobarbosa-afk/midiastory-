@@ -38,28 +38,28 @@ const LOCALES = {
     featureChips: ["100% No aparelho", "SHA-256", "< 8 MB"],
     slides: [
       {
-        badge: "RAIO-X DO APARELHO",
-        title: "Veja onde está seu\nespaço em segundos",
-        subtitle: "Mapa real de fotos, vídeos e áudios direto no aparelho, sem enviar nada à nuvem.",
-        chips: ["100% No aparelho", "Scoped Storage", "Menos de 8 MB"],
+        badge: "VEJA O QUE OCUPA ESPAÇO",
+        title: "Descubra o que pesa\nno seu celular",
+        subtitle: "Veja fotos, vídeos e arquivos que ocupam espaço. Você decide o que remover.",
+        chips: ["Revise antes de apagar", "Fotos e vídeos", "Privacidade no aparelho"]
       },
       {
         badge: "LIMPEZA EM 2 TOQUES",
-        title: "Ache vídeos gigantes e\npesados para revisar",
-        subtitle: "Você confere cada miniatura proposta e decide o que manter antes de qualquer ação.",
-        chips: ["Arquivos grandes", "Itens +30 dias", "Controle total"],
+        title: "Encontre vídeos pesados\ne arquivos antigos",
+        subtitle: "Analise miniaturas reais e escolha o que manter antes de qualquer limpeza.",
+        chips: ["Vídeos grandes", "Capturas antigas", "Você escolhe"]
       },
       {
-        badge: "SHA-256 + LIXEIRA",
-        title: "Cópias idênticas e\nexclusão segura",
-        subtitle: "Hash SHA-256 exato + confirmação nativa do Android com suporte à lixeira.",
-        chips: ["Hash SHA-256", "Lixeira Android 11+", "Sem exclusão oculta"],
+        badge: "REVISÃO SEGURA",
+        title: "Remova cópias repetidas\nsem apagar o original",
+        subtitle: "Identifique duplicatas e confirme toda remoção no Android. Nada é apagado sozinho.",
+        chips: ["Duplicatas exatas", "Original protegido", "Confirmação Android"]
       },
       {
-        badge: "100% PRIVADO & PRO",
-        title: "Limpador OLED (< 8 MB)\ne varredura global Pro",
-        subtitle: "Menos de 8 MB, zero exclusão automática, 100% local e planos Google Play.",
-        chips: ["Preto OLED", "Zero Nuvem", "Planos Google Play"],
+        badge: "RESULTADO REAL",
+        title: "Limpe com controle e\nprivacidade total",
+        subtitle: "Acesso direto ao que ocupa espaço, revisão humana e opção Pro somente quando fizer sentido.",
+        chips: ["Limpeza revisada", "Dados no aparelho", "Google Play"]
       },
     ],
   },
@@ -106,28 +106,28 @@ const LOCALES = {
     featureChips: ["100% On-Device", "SHA-256", "< 8 MB"],
     slides: [
       {
-        badge: "ON-DEVICE STORAGE MAP",
-        title: "See what fills your\nstorage in seconds",
-        subtitle: "Clear breakdown of photos, videos and audio processed privately on your phone.",
-        chips: ["100% On-Device", "Scoped Storage", "Under 8 MB"],
+        badge: "FIND WHAT TAKES SPACE",
+        title: "Discover what weighs\ndown your phone",
+        subtitle: "See photos, videos and files using storage. You decide what stays.",
+        chips: ["Review before delete", "Photos and videos", "Private on-device"]
       },
       {
-        badge: "2-TAP REVIEW CLEANUP",
-        title: "Spot heavy & old\nvideos fast",
-        subtitle: "Review real thumbnails yourself before moving or deleting anything.",
-        chips: ["Large Files", "Old Media (+30d)", "You Stay in Control"],
+        badge: "2-TAP CLEANUP",
+        title: "Find heavy videos\nand old files",
+        subtitle: "Review real thumbnails and choose what to keep before every cleanup.",
+        chips: ["Large videos", "Old screenshots", "You decide"]
       },
       {
-        badge: "SHA-256 + TRASH",
-        title: "Exact SHA-256 copies\n& safe removal",
-        subtitle: "Byte-exact SHA-256 matching plus Android system confirmation and Trash restore.",
-        chips: ["Exact SHA-256", "Android Trash", "Zero Auto-Delete"],
+        badge: "SAFE REVIEW",
+        title: "Remove repeated copies\nwithout losing originals",
+        subtitle: "Find duplicates and confirm every removal in Android. Nothing deletes automatically.",
+        chips: ["Exact duplicates", "Original protected", "Android confirmation"]
       },
       {
-        badge: "PURE OLED CLEANER PRO",
-        title: "Ultra-light (< 8 MB) &\nfull-library Pro scan",
-        subtitle: "Under 8 MB, zero auto-delete, 100% local OLED UI & official Google Play plans.",
-        chips: ["Pure OLED UI", "No Cloud Upload", "Google Play Billing"],
+        badge: "REAL RESULT",
+        title: "Clean storage with\ncontrol and privacy",
+        subtitle: "Get straight to storage-heavy files, review each item and choose Pro if it fits.",
+        chips: ["Reviewed cleanup", "Data stays on phone", "Google Play"]
       },
     ],
   },

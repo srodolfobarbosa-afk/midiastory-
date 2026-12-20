@@ -18,7 +18,7 @@
 
 ## pt-BR
 - **Título:** `Midiastore: Limpar Memória`
-- **Descrição Curta:** `Libere espaço com segurança: duplicatas SHA-256 e vídeos grandes.`
+- **Descrição Curta:** `Limpe fotos e vídeos: veja o que ocupa espaço e confirme antes de excluir.`
 - **Paywall Headline:** Desbloqueie limpezas ilimitadas e controle total do seu espaço
   - Varredura global completa de duplicatas exatas (SHA-256)
   - Filtros avançados de vídeos gigantes e capturas antigas (>30 dias)
@@ -37,7 +37,7 @@ Por que escolher o Midiastore:
 
 ## en-US
 - **Título:** `Midiastore: Storage Cleaner`
-- **Descrição Curta:** `Fast storage cleaner: exact SHA-256 duplicates & large videos. 100% private.`
+- **Descrição Curta:** `Free up storage safely; review photos, videos and large files before deletion.`
 - **Paywall Headline:** Unlock unlimited cleanups and full storage control
   - Full-library exact SHA-256 duplicate verification
   - Fast review of oversized videos and old screenshots (>30 days)
