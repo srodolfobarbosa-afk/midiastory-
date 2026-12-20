@@ -38,7 +38,10 @@ import { generateTerminalFeed } from "./generate-terminal-data.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
-const token = process.env.SUPABASE_ACCESS_TOKEN || "sbp_v0_d61bbc0f218c0c8ae5d530431302f765df7d0815";
+const token = process.env.SUPABASE_ACCESS_TOKEN;
+if (!token) {
+  throw new Error("SUPABASE_ACCESS_TOKEN ausente: configure o token antes de executar esta fábrica.");
+}
 const projectRef = process.env.SUPABASE_PROJECT_REF || "usmqtnlsaavxqguwrtix";
 const campaignFile = path.join(projectRoot, "docs", "campaigns", "lista-20-testadores-google-play.txt");
 

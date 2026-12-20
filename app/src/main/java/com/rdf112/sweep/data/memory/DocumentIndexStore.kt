@@ -288,7 +288,10 @@ class DocumentIndexStore internal constructor(
     fun count(): Int = withConnection { db -> db.prepare("SELECT COUNT(*) FROM documents").use { if (it.step()) it.getInt(0) else 0 } }
 
     override fun close() = synchronized(lock) {
-        connection?.close()
+        connection?.let { db ->
+            runCatching { db.execSQL("PRAGMA wal_checkpoint(TRUNCATE)") }
+            db.close()
+        }
         connection = null
         closed = true
     }

@@ -79,7 +79,7 @@ Total: %3$s</string>
     <string name="date_unavailable">Tanggal tidak tersedia</string>
     <string name="size_unavailable">Ukuran tidak tersedia</string>
     <string name="pro_card_title">MIDIASTORE PRO</string>
-    <string name="pro_status_free">Paket saat ini: Gratis ? Analisis penting dan pembersihan aman sudah termasuk.</string>
+    <string name="pro_status_free">Paket saat ini: Gratis — analisis penting dan pembersihan aman sudah termasuk.</string>
     <string name="pro_status_active">Midiastore Pro aktif</string>
     <string name="pro_status_pending">Pembelian menunggu konfirmasi di Google Play</string>
     <string name="pro_card_subtitle">Pembersihan esensial gratis selamanya. Pilih paket Pro untuk diagnostik lanjutan, apps jarang dipakai (+90 hari) &amp; laporan teraudit.</string>

@@ -60,9 +60,6 @@ android {
         versionCode = 38
         versionName = "3.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        ndk {
-            abiFilters += "arm64-v8a"
-        }
     }
 
     compileOptions {
@@ -99,6 +96,10 @@ android {
             matchingFallbacks += listOf("debug")
         }
         release {
+            ndk {
+                abiFilters.clear()
+                abiFilters += "arm64-v8a"
+            }
             manifestPlaceholders["appLabel"] = "@string/app_name"
             // Ativa o otimizador R8 oficial do Google para redução de APK e geração de símbolos
             isMinifyEnabled = true

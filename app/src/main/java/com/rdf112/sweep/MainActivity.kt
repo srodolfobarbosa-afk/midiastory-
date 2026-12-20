@@ -237,6 +237,10 @@ class MainActivity : AppCompatActivity() {
         pendingVideoCompressAfterPermission = false
         homeComposeState.value = homeComposeState.value.copy(needsMediaPermissionPrompt = !hasFullVisualAccess())
         if (hasAnyVisualPermission()) {
+            outcomeTelemetry.recordFunnelEvent(
+                if (hasFullVisualAccess()) "permission_result_granted" else "permission_result_partial",
+            )
+            outcomeTelemetry.recordFunnelEvent("first_scan_started")
             firstLaunchWelcomeOpen.value = false
             // The user saw the system sheet and decided; never nag again with our own sheet in this session.
             if (!hasFullVisualAccess()) {
@@ -257,6 +261,7 @@ class MainActivity : AppCompatActivity() {
                 videoCompressPending -> openVideoCompressorCandidatesSheet()
             }
         } else {
+            outcomeTelemetry.recordFunnelEvent("permission_result_denied")
             pendingKindAfterPermission = null
             pendingOutcomeMission = null
             openInteractiveDialogOnMissionFinish = false
@@ -686,6 +691,7 @@ class MainActivity : AppCompatActivity() {
         billingGateway = AndroidPlayBillingGateway(applicationContext)
         trashCoordinator = AndroidTrashOperationCoordinator(applicationContext)
         outcomeTelemetry = AndroidOutcomeTelemetryStore(applicationContext)
+        outcomeTelemetry.recordFunnelEvent("first_open")
         inAppReviewCoordinator = InAppReviewCoordinator(this)
         whatsAppCleaner = WhatsAppCleanerDataSource(applicationContext)
         viewModel = ViewModelProvider(
@@ -714,6 +720,7 @@ class MainActivity : AppCompatActivity() {
 
         // Se o usuário já concedeu permissão antes, inicia a leitura automaticamente sem tela vazia!
         if (hasAnyMediaPermission()) {
+            outcomeTelemetry.recordFunnelEvent("first_scan_started")
             viewModel.startSession()
         }
 
@@ -2190,6 +2197,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun buildProPaywallSection(): LinearLayout = LinearLayout(this).apply {
+        outcomeTelemetry.recordFunnelEvent("paywall_viewed")
         orientation = LinearLayout.VERTICAL
         setPadding(dp(2), dp(4), dp(2), dp(16))
 
@@ -2615,6 +2623,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderBillingState(state: ProAccessSummaryState) {
+        when (state) {
+            ProAccessSummaryState.PRO_GRANTED -> outcomeTelemetry.recordFunnelEvent("billing_verify_result_success")
+            ProAccessSummaryState.PENDING_PAYMENT -> outcomeTelemetry.recordFunnelEvent("billing_verify_result_started")
+            ProAccessSummaryState.FREE_NO_ACTIVE_PURCHASE,
+            ProAccessSummaryState.RECONCILIATION_REQUIRED -> outcomeTelemetry.recordFunnelEvent("billing_verify_result_failure")
+        }
         if (!::proStatusBadge.isInitialized) return
         if (::bottomNavContainer.isInitialized) {
             navFilesBtn.visibility = View.VISIBLE
@@ -2957,6 +2971,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun requestPlanPurchase(productId: String) {
         val launched = billingGateway.launchPurchaseFlow(this, productId)
+        outcomeTelemetry.recordFunnelEvent(
+            if (launched) "billing_verify_result_started" else "billing_verify_result_failure",
+        )
         val message = getString(
             when {
                 launched -> R.string.billing_flow_started
@@ -5449,6 +5466,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, errMsg, Toast.LENGTH_SHORT).show()
             return
         }
+        outcomeTelemetry.recordFunnelEvent("first_scan_completed")
         autoRetriedStaleMission = null
         missionRetryButton.visibility = View.GONE
 
@@ -5895,6 +5913,7 @@ class MainActivity : AppCompatActivity() {
                 window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
             } catch (_: Exception) {}
             outcomeTelemetry.recordConfirmedFreedBytes(confirmedBytes)
+            outcomeTelemetry.recordFunnelEvent("first_clean_completed")
             val lifetimeBytesNow = outcomeTelemetry.loadSnapshot().totalConfirmedFreedBytes
             reviewPrompted = inAppReviewCoordinator.requestReviewIfAppropriate(confirmedBytes, lifetimeBytesNow)
         }
