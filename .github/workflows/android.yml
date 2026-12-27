@@ -77,10 +77,10 @@ jobs:
           SWEEP_EXPECTED_API_LEVEL: ${{ matrix.api-level }}
         with:
           api-level: ${{ matrix.api-level }}
-          # The instrumented suite exercises Android framework/MediaStore APIs,
-          # not Play Services. Use the lean AOSP image to avoid GMS first-boot
-          # work destabilizing the emulator and killing the instrumentation process.
-          target: default
+          # The app ships ARM64 native code only. Use the Google APIs image so
+          # x86_64 CI emulators can install/run the ARM64 APK through native
+          # translation; the default AOSP image reports zero compatible devices.
+          target: google_apis
           arch: x86_64
           profile: pixel_2
           cores: 2

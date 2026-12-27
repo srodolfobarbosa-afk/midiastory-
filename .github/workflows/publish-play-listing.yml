@@ -1,0 +1,50 @@
+name: Publish approved Play store listing
+
+on:
+  push:
+    branches:
+      - codex/aso-listing-funnel-fixes-2026-12-26
+    paths:
+      - .github/workflows/publish-play-listing.yml
+      - scripts/play-aso-15-idiomas.mjs
+      - scripts/verify-release-metadata.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-approved-play-listing
+  cancel-in-progress: false
+
+jobs:
+  publish-listing:
+    if: contains(github.event.head_commit.message, '[publish-aso]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout approved listing source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Load Play service account securely
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          test -n "$PLAY_SERVICE_ACCOUNT_JSON"
+          mkdir -p .secrets
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > .secrets/play-service-account.json
+          chmod 600 .secrets/play-service-account.json
+
+      - name: Validate metadata and publish listing
+        run: |
+          node scripts/verify-release-metadata.mjs
+          node scripts/play-aso-15-idiomas.mjs --commit
+
+      - name: Remove temporary service account file
+        if: always()
+        run: rm -f .secrets/play-service-account.json
