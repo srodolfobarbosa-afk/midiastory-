@@ -86,6 +86,16 @@ class LocalCryptoVaultInstrumentedTest {
                     }
                     assertEquals(2, count)
                 }
+                rawDb.prepare("SELECT COUNT(*) FROM documents_fts WHERE documents_fts MATCH ?").use { stmt ->
+                    stmt.bindText(1, "roteador")
+                    assertTrue(stmt.step())
+                    assertEquals(1, stmt.getInt(0))
+                }
+                rawDb.prepare("SELECT COUNT(*) FROM documents_fts WHERE documents_fts MATCH ?").use { stmt ->
+                    stmt.bindText(1, "senha")
+                    assertTrue(stmt.step())
+                    assertEquals(0, stmt.getInt(0))
+                }
             }
         } finally {
             tempDbFile.delete()

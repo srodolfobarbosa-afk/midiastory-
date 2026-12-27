@@ -91,6 +91,7 @@ class DocumentIndexStore internal constructor(
                         VALUES ('delete', old.rowid, old.display_name, old.extracted_text);
                     END""".trimIndent(),
                 )
+                migrateLegacyPlaintextRows(db)
                 db.execSQL(
                     """CREATE TRIGGER IF NOT EXISTS documents_au AFTER UPDATE ON documents BEGIN
                         INSERT INTO documents_fts(documents_fts, rowid, display_name, extracted_text)
@@ -99,7 +100,6 @@ class DocumentIndexStore internal constructor(
                         VALUES (new.rowid, new.display_name, new.extracted_text);
                     END""".trimIndent(),
                 )
-                migrateLegacyPlaintextRows(db)
             }
         }
     }
@@ -127,6 +127,12 @@ class DocumentIndexStore internal constructor(
             }
         }
         if (legacyRows.isEmpty()) return
+
+        // Legacy rows may predate the external-content FTS index. Its UPDATE
+        // trigger would try to remove terms that were never indexed, which
+        // makes FTS5 report a malformed index. Encrypt first with that trigger
+        // paused, then rebuild from the now-safe documents table.
+        db.execSQL("DROP TRIGGER IF EXISTS documents_au")
         db.prepare("UPDATE documents SET encrypted_text = ?, extracted_text = '' WHERE media_uri = ?").use { update ->
             for ((uri, plain) in legacyRows) {
                 val cipherPayload = cryptoVault.encryptInstantMemory(plain, uri)
@@ -136,6 +142,7 @@ class DocumentIndexStore internal constructor(
                 update.reset()
             }
         }
+        db.execSQL("INSERT INTO documents_fts(documents_fts) VALUES('rebuild')")
     }
 
     fun upsert(document: IndexedDocument) = withConnection { db ->
