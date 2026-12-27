@@ -3803,3 +3803,13 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memory #Local
 
 ---
+
+### 📍 [27/12/2026, 03:10:09] Publicar metadata ASO e corrigir locale indonésio da Play API
+- **📖 Estudou / Leu:** Gráfico informado pelo proprietário com impressões por navegação e pagas/diretas, métrica de conversão 13%, script ASO e documentação oficial de localização Google Play
+- **⚙️ Tentou / Executou:** Publicação por GitHub Actions usando PLAY_SERVICE_ACCOUNT_JSON, com gate local, workflow restrito e commits 4683281 e 4a9806a
+- **⚠️ Erros Encontrados:** Play API rejeitou id-ID com HTTP 400 por idioma não suportado; primeira edição foi descartada sem commit; token Supabase local ausente
+- **🔧 Como Corrigiu:** Mapeado Indonésio para id; adicionada allowlist Play de 15 locales; segunda publicação confirmou editCommitted true para todos os locales; handoff e relatório atualizados
+- **🎯 Conclusão:** Metadata foi submetida com sucesso via Play API, sem upload de AAB; 13% precisa ser identificado como CTR ou conversão visitante-instalação e comparado aos peers; impressões não provam aquisições
+- *Registro Supabase:* Memory #Local
+
+---

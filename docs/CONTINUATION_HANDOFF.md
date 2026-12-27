@@ -1,8 +1,9 @@
 ## Follow-up 2026-12-27 — publicação ASO e diagnóstico do funil
 
-- Branch `codex/aso-listing-funnel-fixes-2026-12-26`; PR #7 aberto. Commit `4683281` tentou publicar via GitHub Actions usando o segredo `PLAY_SERVICE_ACCOUNT_JSON`.
-- A Play API rejeitou `id-ID` com HTTP 400 (`The requested language is not currently supported`) e o script descartou o edit sem commit. Nenhuma alteração de ficha foi publicada nessa tentativa.
-- Corrigi o locale para `id` (a documentação oficial de localização do Play lista Indonésio como `id`) e acrescentei validação estática dos 15 códigos antes do próximo envio.
+- Branch `codex/aso-listing-funnel-fixes-2026-12-26`; PR #7 aberto. A publicação foi executada pelo GitHub Actions com o segredo `PLAY_SERVICE_ACCOUNT_JSON`.
+- A primeira tentativa rejeitou `id-ID` com HTTP 400 e descartou o edit sem commit. Corrigi para `id`, código de Indonésio aceito na documentação oficial da Play, e acrescentei uma allowlist estática para impedir regressão.
+- A segunda tentativa, commit `4a9806a`, concluiu com sucesso no run [52066748186](https://github.com/srodolfobarbosa-afk/midiastory-/actions/runs/52066748186). A Play API confirmou `editCommitted: true` e atualizou os 15 locales, inclusive `pt-BR`, `en-US` e `id`.
+- O commit da API confirma submissão da ficha; propagação visível na Play pode levar tempo. Não foi enviado AAB nem alterada release Android.
 - O gate de metadados passou para 3.1.0/vc38, ABI `arm64-v8a`, 15 locales. `node --check`, dry-run local e `git diff --check` passaram. Gradle/testes não foram executados.
 - Supabase segue inacessível neste terminal por falta de `SUPABASE_ACCESS_TOKEN`; não expor nem solicitar credenciais no chat. A credencial Play existe no GitHub Actions e não está disponível como arquivo local.
 - Relato do Console (texto fornecido pelo proprietário): navegação 21 impressões em 01/12, pico 154 em 19/12, 88 em 24/12; “Pagas e diretas” 144 em 22/12, 104 em 23/12, 5 em 24/12; sem registro em 30/11 e 25/12; conversão mencionada em 13%. Não há CSV bruto.
