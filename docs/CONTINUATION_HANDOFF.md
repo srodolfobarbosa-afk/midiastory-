@@ -1,3 +1,12 @@
+## Follow-up 2026-12-26 — auditoria de aquisição e metadata da loja
+
+- Branch local: `codex/aso-listing-funnel-fixes-2026-12-26`; alterações ainda não commitadas nem enviadas.
+- Fonte de release: histórico dos commits `a3160ac`/`abd2dc7` registra v3.0.1 (vc37); tag `v3.1.0` e Gradle registram v3.1.0 (vc38). Isso não comprova track/publicação no Play Console.
+- As fontes `scripts/play-update-store-listings.mjs` e `scripts/play-aso-15-idiomas.mjs` foram alinhadas ao limpador, receberam `id-ID` e ficaram com prévia local sem credenciais/rede. Escrita de ficha requer `--commit`; fila de reviews tem flag de escrita separada. Nenhum script de publicação foi executado.
+- `scripts/verify-release-metadata.mjs` e `.github/workflows/store-metadata-contract.yml` conferem versão/vc, ABI registrado no changelog, locales requeridos e claims proibidos. Gate local passou para v3.1.0 (vc38), `arm64-v8a`, `pt-BR`, `en-US`, `id-ID`.
+- Não alterei ABI/minSdk: falta export do catálogo de dispositivos e o AAR LiteRT-LM 0.20.1 não está no cache local para verificar suporte a 32-bit. Não rodei Gradle nem testes; `node --check` passou para os dois scripts de ficha e o gate.
+- Próxima evidência necessária: exports de Aquisição da ficha, Android vitals e retenção/desinstalações por país e versão. Revisar metadata contra a ficha viva antes de qualquer `--commit`.
+
 ## Checkpoint 2026-12-09 — pacote de retenção offline v3.0
 
 - Base de trabalho: `feat/v3.0.0-cerebro-offline`, HEAD de entrada `57eedf3`.

@@ -1,7 +1,7 @@
 # 🧭 ÍNDICE MESTRE OFICIAL — ECOSSISTEMA MIDIASTORE & FRIDAY IA
 
 > **Ponto Único de Entrada Documental (`Single Source of Truth`)**  
-> **Atualizado em:** `2026-11-24` | **Baseline Produção (26/11):** `tag v2.8.2-carbon-baseline` (`vc 34`, `7,26 MB` AAB) | **Branch Evolução Motor:** `feat/v2.9.0-motor-app`
+> **Atualizado em:** 2026-12-26 | **Fonte local mais recente:** 	ag v3.1.0 (c38, 12/12) | **Play Console:** track/listing não verificados nesta auditoria | **Branch de correção local:** codex/aso-listing-funnel-fixes-2026-12-26
 
 ---
 

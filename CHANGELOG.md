@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.1.0 (vc 38) — 2026-12-12
+
+- The `v3.1.0` source tag records versionCode 38. This entry documents repository history; it does not confirm a Play Console track or listing publication.
+- ABIs: arm64-v8a.
+- The tagged source adds grouped downloads through the Storage Access Framework, a 16 KB page-size gate, and Media3 face-shield/flexible-update integration.
+
+## v3.0.1 (vc 37) — 2026-12-11
+
+- Source history at commits `a3160ac` and `abd2dc7` records versionCode 37 / versionName 3.0.1 and fixes to the permission prompt/settings guide.
+- No Play Console publication or track state is inferred from these source commits.
+
 ## v0.3 — integração de paginação incremental (candidato de desenvolvimento para 1.1.1)
 
 - Conecta contratos de página/sessão do módulo `:domain` a um adaptador Android `ContentResolver`.

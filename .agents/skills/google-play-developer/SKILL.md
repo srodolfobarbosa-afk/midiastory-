@@ -58,7 +58,9 @@ O projeto possui credenciais de Service Account configuradas em `.secrets/play-s
 
 ### Scripts Disponíveis:
 - `scripts/play-console-api.mjs`: Teste de conexão e listagem de edições.
-- `scripts/play-update-store-listings.mjs`: Atualização de títulos, descrições curtas e completas nos 8 idiomas suportados.
+- `scripts/play-update-store-listings.mjs`: Prévia local por padrão; `--commit` envia somente títulos e descrições após revisão explícita. Inclui `pt-BR`, `en-US` e `id-ID`.
+- `scripts/play-aso-15-idiomas.mjs`: Fonte ASO de 15 idiomas; prévia local por padrão, `--commit` atualiza a ficha e fila de reviews exige flags próprios.
+- Idiomas da Play Developer API usam tags BCP-47 (ex.: `id-ID`). Não execute `--commit` nem publique metadata sem aprovação explícita do proprietário.
 - `scripts/play-setup-products.mjs`: Configuração do produto In-App Lifetime (`midiastore_pro_lifetime`).
 - `scripts/play-promote-tracks.mjs`: Promoção do bundle entre faixas (Internal → Alpha/Closed → Production).
 

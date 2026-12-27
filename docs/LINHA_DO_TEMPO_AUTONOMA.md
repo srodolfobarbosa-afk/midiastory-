@@ -3793,3 +3793,13 @@ Checklist executado antes das interações: `.tmp/qa/full-real-user-20261126/che
 - *Registro Supabase:* Memória local
 
 ---
+
+### 📍 [26/12/2026, 18:24:02] Corrigir metadata ASO local e gate de release
+- **📖 Estudou / Leu:** Auditoria Play Console de 2026-12-26, histórico Git das versões 3.0.1 e 3.1.0, duas fontes de metadata e locale BCP-47
+- **⚙️ Tentou / Executou:** Centralizar listings em 15 locales, remover claims não comprovados, separar preview local de escrita remota, acrescentar gate e atualizar handoff
+- **⚠️ Erros Encontrados:** Copy Studio e recursos fora do escopo, claim de menos de 7 MB e cache, ausencia de id-ID explícito, fontes de listing divergentes e changelog/handoff desatualizados
+- **🔧 Como Corrigiu:** Metadata canônica no script ASO, updater reutiliza o mesmo mapa, --commit explícito, escrita de reviews isolada, gate de versionCode/versionName/ABI/locales/claims e release records v3.0.1/v3.1.0
+- **🎯 Conclusão:** Gate local passou, sintaxe JavaScript passou; Play Console não foi publicado, ABI não mudou por falta de dados do catálogo e suporte AAR, exports de Aquisição/Vitals/Retenção ainda necessários
+- *Registro Supabase:* Memory #Local
+
+---
