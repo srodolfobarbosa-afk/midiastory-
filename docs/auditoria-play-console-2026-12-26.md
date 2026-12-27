@@ -6,7 +6,7 @@ Escopo somente leitura. `git status` mostrou `main...origin/main` sem alteraçõ
 
 | Prioridade | Fato observado | Hipótese / limite |
 |---|---|---|
-| 1 — conversão da ficha | `scripts/play-update-store-listings.mjs:179-220` descreve o app como “Studio” e anuncia editor/ferramentas. O mapa de idiomas não contém `id`/`id-ID`; o script envia somente os idiomas configurados e faz commit do edit (`:351-360`, `:425-432`). | Se esse script foi usado ou se o texto ainda corresponde à ficha ao vivo, há desalinhamento de produto e falta de copy indonésio, ambos capazes de reduzir conversão. O estado atual da ficha não está disponível no repositório. A direção aprovada pelo proprietário é limpador de armazenamento, sem Studio/editor. |
+| 1 — conversão da ficha | `scripts/play-update-store-listings.mjs:179-220` descrevia o app como “Studio” e anunciava editor/ferramentas. O mapa de idiomas não continha Indonésio; a primeira publicação confirmou que a Play API aceita `id`, mas rejeita `id-ID`. | A cópia foi alinhada ao limpador e agora inclui Indonésio em `id`. O efeito em conversão precisa ser medido na Play; não atribuir os 13% à copy sem separar impressão, visitante e aquisição. |
 | 2 — métrica confundida com aquisição | O identificador informado é `ACTIVE_USERS_ALL_UNIQUE_PER_INTERVAL`. | Esse nome representa usuários ativos únicos por intervalo; não comprova instalações novas. Os números informados de 6–22/dia não podem ser classificados como downloads até exportar Aquisição. |
 | 3 — compatibilidade potencial | `app/build.gradle.kts:58-64` define `minSdk=29` e restringe ABI a `arm64-v8a`. | Android anterior ao 10 e aparelhos somente 32-bit podem ficar fora do alcance. O impacto em BR/ID depende do catálogo de dispositivos e da distribuição real; não está provado. |
 | 4 — alcance vs. conversão sem separação | Não há export de impressões, visitantes, aquisições, origem ou taxa de conversão no material consultado. | Ainda não dá para saber se falta tráfego/visibilidade ou se a ficha recebe visitas e converte pouco. Não atribuir o problema ao código antes dessa separação. |
@@ -28,7 +28,7 @@ Escopo somente leitura. `git status` mostrou `main...origin/main` sem alteraçõ
 
 ## 4. Próximos 3 PRs mínimos
 
-1. **Alinhar a ficha de loja:** remover claims de Studio/editor e adicionar copy `id-ID` coerente com recursos realmente lançados. Aceite: título, descrição curta/longa e locale passam validação estática; prévia do diff não anuncia recurso ausente; publicação remota fica fora do PR.
+1. **Alinhar a ficha de loja:** remover claims de Studio/editor e adicionar copy `id` coerente com recursos realmente lançados. Aceite: título, descrição curta/longa e locale passam validação estática; prévia do diff não anuncia recurso ausente; publicação remota fica fora do PR.
 2. **Fechar a lacuna de compatibilidade:** usar relatório de dispositivos antes de ampliar ABI. Se houver aparelhos relevantes excluídos e as dependências nativas suportarem, incluir o ABI apropriado. Aceite: AAB lista os ABIs acordados, catálogo mostra cobertura esperada e instalação/inferência são verificadas nos ABIs incluídos.
 3. **Adicionar gate de consistência de release:** validar em CI `versionName/versionCode`, notas da release, ABIs e locales presentes na fonte de metadata. Aceite: o gate falha quando a documentação ou listing source não representa a versão/capacidades do app.
 
@@ -44,9 +44,16 @@ Escopo somente leitura. `git status` mostrou `main...origin/main` sem alteraçõ
 ## Follow-up de correção local — 2026-12-26
 
 - O histórico Git confirma `v3.0.1` em `a3160ac`/`abd2dc7` com vc37; a tag `v3.1.0` confirma vc38. Nenhum dos dois dados confirma publicação/track no Console.
-- Foi encontrada uma segunda fonte ASO, `scripts/play-aso-15-idiomas.mjs`, com claims antigos de `<7 MB`, cache, fotos parecidas/IA e compressor. Ela agora é a fonte canônica de 15 locales, incluindo `id-ID`; `play-update-store-listings.mjs` reutiliza o mesmo mapa. A copy descreve somente uso de armazenamento, arquivos grandes, duplicatas SHA-256, revisão/consentimento Android e análise local.
+- Foi encontrada uma segunda fonte ASO, `scripts/play-aso-15-idiomas.mjs`, com claims antigos de `<7 MB`, cache, fotos parecidas/IA e compressor. Ela agora é a fonte canônica de 15 locales, incluindo `id` (Indonésio); `play-update-store-listings.mjs` reutiliza o mesmo mapa. A copy descreve somente uso de armazenamento, arquivos grandes, duplicatas SHA-256, revisão/consentimento Android e análise local.
 - Os dois scripts agora fazem prévia local sem credenciais, rede ou escrita. Atualizar a ficha requer `--commit`; o script de 15 idiomas separa a leitura de reviews e a escrita da fila. Não executei os scripts nem publiquei metadata.
-- Adicionei `scripts/verify-release-metadata.mjs` e `.github/workflows/store-metadata-contract.yml`. O gate local passou: Gradle/changelog 3.1.0 (vc38), ABI `arm64-v8a`, locales `pt-BR`, `en-US`, `id-ID`, sem claims Studio/editor/cache/tamanho não verificado. Sintaxe JavaScript verificada; Gradle/testes não executados.
+- Adicionei `scripts/verify-release-metadata.mjs` e `.github/workflows/store-metadata-contract.yml`. O gate local passou: Gradle/changelog 3.1.0 (vc38), ABI `arm64-v8a`, locales `pt-BR`, `en-US`, `id`, sem claims Studio/editor/cache/tamanho não verificado. Sintaxe JavaScript verificada; Gradle/testes não executados.
 - Não ampliei ABIs: o AAR LiteRT-LM 0.20.1 não está em cache local e ainda faltam dados do catálogo de dispositivos. O campo `language` da Android Publisher API usa tags BCP-47 ([documentação oficial de listings](https://developers.google.com/android-publisher/api-ref/rest/v3/edits.listings)).
 - A ficha ao vivo continua sem validação. Antes de usar `--commit`, comparar os textos com a listing atual e revisar os exports de Aquisição, Vitals e Retenção listados acima.
 - O registro de memória Supabase não foi salvo porque `SUPABASE_ACCESS_TOKEN` não está disponível; o resumo foi acrescentado à timeline local.
+
+## Atualização 2026-12-27 — dados de conversão e bloqueio de locale
+
+- O proprietário informou 13% de conversão e estes pontos do gráfico: navegação no Play 21 impressões em 01/12, 154 em 19/12 e 88 em 24/12; “Pagas e diretas” 144 em 22/12, 104 em 23/12 e 5 em 24/12. Faltam registros exibidos em 30/11 e 25/12. Sem CSV, não há contagem de visitantes, cliques ou aquisições para fechar o funil.
+- O Play atualizou os relatórios de Store listing em julho de 2026: CTR é visitantes que clicaram Install/Open/Pre-register; a métrica legada “Store listing conversion rate” é visitantes que instalaram. Os 13% precisam ser comparados com a mediana e quartis do peer set antes de serem chamados de baixos.
+- A primeira tentativa real de publicar a ficha falhou com HTTP 400 porque a API rejeitou `id-ID`; o script apagou o edit e não publicou alterações. A documentação de localização da Play lista Indonésio como `id`. O código agora usa `id` e valida a lista de locales antes de publicar.
+- A Play define “Paid and direct” como aquisições provenientes de anúncio, referral ou busca de marca. Confirme o título exato do gráfico: essa categoria por si só não prova que os picos de impressões vieram de Google Ads.

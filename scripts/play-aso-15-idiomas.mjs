@@ -22,7 +22,11 @@ const TITLE_MAX = 30;
 const SHORT_MAX = 80;
 const FULL_MAX = 4000;
 const REVIEW_REPLY_MAX = 350;
-const REQUIRED_LISTING_LOCALES = ["pt-BR", "en-US", "id-ID"];
+const SUPPORTED_PLAY_LISTING_LOCALES = new Set([
+  "pt-BR", "en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-PT", "hi-IN",
+  "ja-JP", "zh-CN", "ar", "ru-RU", "id", "bn-BD", "ko-KR",
+]);
+const REQUIRED_LISTING_LOCALES = ["pt-BR", "en-US", "id"];
 
 // Linter estrito de conformidade Google Play Metadata Policy + Engenharia Midiastore (fronteiras Unicode reais \p{L}\p{N})
 const FORBIDDEN_METADATA_PATTERNS = [
@@ -160,7 +164,7 @@ export const LISTINGS_BY_LOCALE = {
       "Вы сами выбираете, что удалить. Перед удалением Android запросит подтверждение.\n\n" +
       "Медиафайлы анализируются на устройстве.",
   },
-  "id-ID": {
+  "id": {
     title: "Midiastore: Bersihkan ruang",
     shortDescription: "Lihat ruang tersedia, temukan file besar, dan tinjau duplikat SHA-256.",
     fullDescription:
@@ -213,6 +217,7 @@ export function lintAllListings(listingsMap) {
     const fullLen = [...item.fullDescription].length;
     const issues = [];
 
+    if (!SUPPORTED_PLAY_LISTING_LOCALES.has(lang)) issues.push("UNSUPPORTED_PLAY_LISTING_LOCALE");
     if (titleLen > TITLE_MAX) issues.push(`TITLE_TOO_LONG (${titleLen}/${TITLE_MAX})`);
     if (shortLen > SHORT_MAX) issues.push(`SHORT_TOO_LONG (${shortLen}/${SHORT_MAX})`);
     if (fullLen > FULL_MAX) issues.push(`FULL_TOO_LONG (${fullLen}/${FULL_MAX})`);

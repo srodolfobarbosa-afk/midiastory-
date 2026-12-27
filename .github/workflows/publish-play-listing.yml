@@ -6,6 +6,8 @@ on:
       - codex/aso-listing-funnel-fixes-2026-12-26
     paths:
       - .github/workflows/publish-play-listing.yml
+      - scripts/play-aso-15-idiomas.mjs
+      - scripts/verify-release-metadata.mjs
 
 permissions:
   contents: read

@@ -1,11 +1,13 @@
-## Follow-up 2026-12-26 — auditoria de aquisição e metadata da loja
+## Follow-up 2026-12-27 — publicação ASO e diagnóstico do funil
 
-- Branch local: `codex/aso-listing-funnel-fixes-2026-12-26`; alterações ainda não commitadas nem enviadas.
-- Fonte de release: histórico dos commits `a3160ac`/`abd2dc7` registra v3.0.1 (vc37); tag `v3.1.0` e Gradle registram v3.1.0 (vc38). Isso não comprova track/publicação no Play Console.
-- As fontes `scripts/play-update-store-listings.mjs` e `scripts/play-aso-15-idiomas.mjs` foram alinhadas ao limpador, receberam `id-ID` e ficaram com prévia local sem credenciais/rede. Escrita de ficha requer `--commit`; fila de reviews tem flag de escrita separada. Nenhum script de publicação foi executado.
-- `scripts/verify-release-metadata.mjs` e `.github/workflows/store-metadata-contract.yml` conferem versão/vc, ABI registrado no changelog, locales requeridos e claims proibidos. Gate local passou para v3.1.0 (vc38), `arm64-v8a`, `pt-BR`, `en-US`, `id-ID`.
-- Não alterei ABI/minSdk: falta export do catálogo de dispositivos e o AAR LiteRT-LM 0.20.1 não está no cache local para verificar suporte a 32-bit. Não rodei Gradle nem testes; `node --check` passou para os dois scripts de ficha e o gate.
-- Próxima evidência necessária: exports de Aquisição da ficha, Android vitals e retenção/desinstalações por país e versão. Revisar metadata contra a ficha viva antes de qualquer `--commit`.
+- Branch `codex/aso-listing-funnel-fixes-2026-12-26`; PR #7 aberto. Commit `4683281` tentou publicar via GitHub Actions usando o segredo `PLAY_SERVICE_ACCOUNT_JSON`.
+- A Play API rejeitou `id-ID` com HTTP 400 (`The requested language is not currently supported`) e o script descartou o edit sem commit. Nenhuma alteração de ficha foi publicada nessa tentativa.
+- Corrigi o locale para `id` (a documentação oficial de localização do Play lista Indonésio como `id`) e acrescentei validação estática dos 15 códigos antes do próximo envio.
+- O gate de metadados passou para 3.1.0/vc38, ABI `arm64-v8a`, 15 locales. `node --check`, dry-run local e `git diff --check` passaram. Gradle/testes não foram executados.
+- Supabase segue inacessível neste terminal por falta de `SUPABASE_ACCESS_TOKEN`; não expor nem solicitar credenciais no chat. A credencial Play existe no GitHub Actions e não está disponível como arquivo local.
+- Relato do Console (texto fornecido pelo proprietário): navegação 21 impressões em 01/12, pico 154 em 19/12, 88 em 24/12; “Pagas e diretas” 144 em 22/12, 104 em 23/12, 5 em 24/12; sem registro em 30/11 e 25/12; conversão mencionada em 13%. Não há CSV bruto.
+- Não interpretar 13% como impressão→instalação sem confirmar o nome do relatório. A métrica atual de Store listing CTR mede visitantes que clicaram em Install/Open/Pre-register; a métrica legada Store listing conversion rate mede visitantes que instalaram. O Console permite comparar CTR com mediana e quartis de pares e segmentar por país, idioma e origem.
+- A documentação oficial classifica `Paid and direct` como aquisições de anúncio, referral ou busca pela marca; o gráfico descrito como impressões precisa ser conferido pelo nome exato da métrica antes de atribuir o pico a anúncios.
 
 ## Checkpoint 2026-12-09 — pacote de retenção offline v3.0
 

@@ -38,7 +38,7 @@ async function getAccessToken() {
 const listingsByLanguage = LISTINGS_BY_LOCALE;
 
 function validateListings() {
-  const requiredLocales = ["pt-BR", "en-US", "id-ID"];
+  const requiredLocales = ["pt-BR", "en-US", "id"];
   for (const locale of requiredLocales) {
     if (!listingsByLanguage[locale]) throw new Error("Required listing locale missing: " + locale);
   }
